@@ -663,6 +663,7 @@ body.dark-theme #fam2-root,body.dark-theme .f2-ov{--bg:#0f172a;--card:#1e293b;--
 .f2-mpc.sel i,.f2-chk.on{background:#06b6d4;border-color:#06b6d4;color:#fff}
 .f2-mpbar{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}.f2-mpbar button{background:var(--card);border-radius:12px;padding:7px 11px;font-size:12px;font-weight:800}.f2-mpbar button.ok{background:#16a34a;color:#fff}.f2-mpbar button.no{background:#ef4444;color:#fff}.f2-mpbar button:disabled{opacity:.45}
 .f2-lg{display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:14px;padding:10px 12px;margin:0 14px 8px}.f2-lg>span:first-child{font-size:24px;line-height:1.1}.f2-lg b{display:block;font-size:14px}.f2-lg small{display:block;color:var(--sub);font-weight:600;margin-top:2px}.f2-lg .t{margin-left:auto;font-size:11px;color:var(--sub);white-space:nowrap}
+.f2-rivals .f2-riv{content-visibility:auto;contain-intrinsic-size:auto 64px}.f2-lk{text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}.f2-lg .f2-lk,.f2-evt .f2-lk{color:#06b6d4;font-weight:800}.f2-stoln{color:#ef4444!important;font-weight:800!important;margin-top:2px}.f2-lg .f3-remb{width:40px;height:40px;flex:none;cursor:pointer}.f2-lg small b,.f2-lg small u{display:inline!important}
 .f2-invrow{background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px}.f2-invrow .f2-riv{padding:0;background:transparent;margin:0 0 8px}
 .f2-sec2{margin:14px 0 4px;font-weight:900;font-size:15px;text-align:center}
 .f2-buy2{display:flex;flex-direction:column;gap:6px}.f2-buy2 button{font-size:13px!important;padding:6px 12px!important}
@@ -1825,6 +1826,10 @@ body.fam-full main{padding-bottom:0!important}
             <span class="text-xl">🎁</span>
             <span class="text-[11px]">Hediye</span>
         </button>
+        <button onclick="openModal('modal-wardrobe')" id="nav-wardrobe" class="flex flex-col items-center gap-0.5 text-slate-400 font-bold">
+            <span class="text-xl">👗</span>
+            <span class="text-[11px]">Karakter</span>
+        </button>
         <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center gap-0.5 text-slate-400 font-bold">
             <span class="text-xl">👤</span>
             <span class="text-[11px]">Benim</span>
@@ -2489,88 +2494,22 @@ body.fam-full main{padding-bottom:0!important}
     </div>
 
     <!-- 8B. KARAKTER & GİYDİRME STÜDYOSU MODALI -->
-    <div id="modal-wardrobe" onclick="closeModalOnBackdrop(event, 'modal-wardrobe')" class="hidden fixed inset-0 modal-backdrop z-40 flex items-end sm:items-center justify-center">
-        <div class="bg-white w-full max-w-[440px] rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-            <div class="p-4 bg-gradient-to-r from-indigo-600 via-purple-700 to-fuchsia-700 text-white flex items-center justify-between">
-                <div>
-                    <h3 class="font-black text-base">🧊 3D Karakter &amp; Giydirme Stüdyosu</h3>
-                    <p class="text-xs text-indigo-100">3D karakteri döndür, jetonla özel set satın al ve giy!</p>
-                </div>
-                <button onclick="closeModal('modal-wardrobe')" class="w-8 h-8 rounded-full bg-white/20 font-bold">✕</button>
-            </div>
-            <div class="p-4 overflow-y-auto space-y-4 no-scrollbar">
-                <!-- 3D Karakter Sahnesi -->
-                <div class="bg-gradient-to-b from-slate-900 via-indigo-950 to-purple-950 rounded-3xl p-3 text-center text-white relative border border-indigo-400/30 shadow-inner">
-                    <div class="flex items-center justify-between px-1 mb-1.5">
-                        <span class="text-[10px] font-bold uppercase tracking-widest text-amber-300">3D Sahnede Döndür (Sürükle)</span>
-                        <span class="text-[11px] font-black text-amber-300">🪙 <span id="wardrobe-coins-display">50</span></span>
-                    </div>
-                    <div id="wardrobe-3d-canvas-wrap" class="w-full h-56 rounded-2xl overflow-hidden bg-slate-950/70 border border-white/10 relative cursor-grab active:cursor-grabbing">
-                        <canvas id="wardrobe-3d-canvas" class="w-full h-full block"></canvas>
-                        <canvas id="wardrobe-2d-fallback-canvas" class="hidden w-full h-full block"></canvas>
-                    </div>
-                    <div class="mt-2 flex items-center justify-between gap-2 px-1">
-                        <span class="text-xs font-extrabold text-indigo-200 truncate" id="wardrobe-summary-text">Kraliyet Altın Seti</span>
-                        <button onclick="reset3DCameraView()" class="text-[10px] font-bold bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-lg shrink-0">Açıyı Sıfırla</button>
-                    </div>
-                </div>
-
-                <!-- Ekran Görüntüsüne Uygun Dükkan / Benim + Kamera Odak + Kaydet Barı -->
-                <div class="bg-slate-900 text-white rounded-2xl p-2.5 flex items-center justify-between gap-2 border border-indigo-400/25">
-                    <div class="flex items-center gap-1 bg-slate-800/90 p-1 rounded-xl">
-                        <button id="wardrobe-tab-shop" onclick="switchWardrobeMode('shop')" class="px-3 py-1.5 rounded-lg text-[11px] font-black bg-cyan-300 text-slate-950 transition">
-                            Dükkan
-                        </button>
-                        <button id="wardrobe-tab-mine" onclick="switchWardrobeMode('mine')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition">
-                            Benim
-                        </button>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <button onclick="focus3DCamera('head')" title="Kafa Odak" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-xs font-black border border-white/10">
-                            🙂
-                        </button>
-                        <button onclick="focus3DCamera('body')" title="Kıyafet Odak" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-xs font-black border border-white/10">
-                            🧥
-                        </button>
-                        <button onclick="saveWardrobeCharacter()" class="px-3.5 py-1.5 rounded-xl bg-cyan-300 hover:bg-cyan-200 text-slate-950 text-xs font-black shadow active:scale-95 transition">
-                            Kaydet
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Kategori İkon Çubuğu (Kombin / Tişört / Pantolon / Ayakkabı / Kanat / Efekt) -->
-                <div class="grid grid-cols-6 gap-1.5 bg-slate-900/95 p-2 rounded-2xl border border-indigo-300/20 text-white">
-                    <button id="wcat-outfit" onclick="selectWardrobeCategory('outfit')" class="py-2 rounded-xl bg-cyan-300 text-slate-950 flex flex-col items-center justify-center text-xs font-black transition" title="Kombin &amp; Set">
-                        <span>🧥</span>
-                        <span class="text-[9px] mt-0.5">Set</span>
-                    </button>
-                    <button id="wcat-tshirt" onclick="selectWardrobeCategory('tshirt')" class="py-2 rounded-xl bg-white/10 text-slate-200 hover:bg-white/15 flex flex-col items-center justify-center text-xs font-bold transition" title="Tişört">
-                        <span>👕</span>
-                        <span class="text-[9px] mt-0.5">Üst</span>
-                    </button>
-                    <button id="wcat-pants" onclick="selectWardrobeCategory('pants')" class="py-2 rounded-xl bg-white/10 text-slate-200 hover:bg-white/15 flex flex-col items-center justify-center text-xs font-bold transition" title="Pantolon">
-                        <span>👖</span>
-                        <span class="text-[9px] mt-0.5">Alt</span>
-                    </button>
-                    <button id="wcat-shoes" onclick="selectWardrobeCategory('shoes')" class="py-2 rounded-xl bg-white/10 text-slate-200 hover:bg-white/15 flex flex-col items-center justify-center text-xs font-bold transition" title="Ayakkabı">
-                        <span>👟</span>
-                        <span class="text-[9px] mt-0.5">Ayak</span>
-                    </button>
-                    <button id="wcat-wing" onclick="selectWardrobeCategory('wing')" class="py-2 rounded-xl bg-white/10 text-slate-200 hover:bg-white/15 flex flex-col items-center justify-center text-xs font-bold transition" title="Kanat">
-                        <span>🪽</span>
-                        <span class="text-[9px] mt-0.5">Kanat</span>
-                    </button>
-                    <button id="wcat-acc" onclick="selectWardrobeCategory('acc')" class="py-2 rounded-xl bg-white/10 text-slate-200 hover:bg-white/15 flex flex-col items-center justify-center text-xs font-bold transition" title="Gözlük &amp; Efekt">
-                        <span>🕶️</span>
-                        <span class="text-[9px] mt-0.5">Efekt</span>
-                    </button>
-                </div>
-
-                <!-- Karakter Seçenekleri Listesi -->
-                <div id="wardrobe-items-grid" class="grid grid-cols-2 gap-2"></div>
-            </div>
-        </div>
+    <div id="modal-wardrobe" class="hidden fixed inset-0 z-50 flex flex-col text-white" style="background:linear-gradient(180deg,#2a2563,#4c3a9a 55%,#1b1648)">
+  <div class="flex items-center justify-between px-3 pt-3">
+    <button onclick="closeModal('modal-wardrobe')" class="w-9 h-9 rounded-full bg-white/15 font-black text-lg">‹</button>
+    <div class="bg-black/30 rounded-full px-3 py-1.5 text-xs font-black text-amber-300">🪙 <span id="wardrobe-coins-display">50</span></div>
+  </div>
+  <div id="wd-stage" class="flex-1 min-h-0 flex items-center justify-center py-1"></div>
+  <div class="px-3 flex items-center justify-between gap-2">
+    <div class="flex bg-black/30 rounded-xl p-1">
+      <button id="wd-m-shop" onclick="wdMode('shop')" class="px-3 py-1.5 rounded-lg text-[11px] font-black">Dükkan</button>
+      <button id="wd-m-mine" onclick="wdMode('mine')" class="px-3 py-1.5 rounded-lg text-[11px] font-black">Benim</button>
     </div>
+    <button id="wd-save" onclick="wdSave()" class="px-4 py-2 rounded-xl bg-cyan-300 text-slate-950 text-xs font-black active:scale-95 transition">Kaydet</button>
+  </div>
+  <div id="wd-cats" class="flex overflow-x-auto gap-1.5 px-3 py-2 no-scrollbar"></div>
+  <div id="wd-grid" class="grid grid-cols-4 gap-2 px-3 pb-4 overflow-y-auto content-start" style="height:33vh"></div>
+</div>
 
     <!-- 8C. KARAKTER YAKINDA EKRANI MODALI -->
     <!-- PROFİL FOTOĞRAFI BÜYÜTME -->
@@ -2591,7 +2530,7 @@ body.fam-full main{padding-bottom:0!important}
             </div>
             <div class="p-4 space-y-3">
                 <div>
-                    <label class="text-xs font-bold text-slate-600">Cinsiyet</label>
+                    <label class="text-xs font-bold text-slate-600">Cinsiyet <span class="text-rose-500">(sadece bir kez seçilir, sonra değişmez)</span></label>
                     <div class="grid grid-cols-2 gap-2 mt-1">
                         <button type="button" id="onb-gender-male" onclick="selectOnboardingGender('male')" class="py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 text-xs font-black text-slate-700">👦 Erkek</button>
                         <button type="button" id="onb-gender-female" onclick="selectOnboardingGender('female')" class="py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 text-xs font-black text-slate-700">👧 Kadın</button>
@@ -3547,13 +3486,7 @@ body.fam-full main{padding-bottom:0!important}
             showToast("🔒 Google ile giriş şu an kapalı.");
             return;
         }
-        if (modalId === "modal-wardrobe") {
-            const soonEl = document.getElementById("modal-wardrobe-soon");
-            if (soonEl) {
-                soonEl.classList.remove("hidden");
-                return;
-            }
-        }
+        if (modalId === "modal-wardrobe") { setTimeout(function(){ try { wdOpen(); } catch (e) {} }, 0); }
         const el = document.getElementById(modalId);
         if (!el) return;
         el.classList.remove("hidden");
@@ -4032,6 +3965,8 @@ body.fam-full main{padding-bottom:0!important}
             coins: Number(baseState.coins || 0),
             ownedFrames: Array.isArray(baseState.ownedFrames) ? baseState.ownedFrames.slice(0, 15) : ["default"],
             selectedFrameId: baseState.selectedFrameId || "default",
+            char: baseState.char || null,
+            gender: baseState.gender || "",
             ownedCars: Array.isArray(baseState.ownedCars) ? baseState.ownedCars.slice(0, 10) : ["audi_a7_white"],
             selectedCarId: baseState.selectedCarId || "audi_a7_white",
             level: Number.isFinite(Number(baseState.level)) ? Math.max(0, Math.min(100, Math.floor(Number(baseState.level)))) : 0,
@@ -11365,7 +11300,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     });
     const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o && o.v === 1) F2 = o; } catch (e) {} };
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(F2)); } catch (e) {} };
-    const feed = (who, text, t) => { F2.feed.unshift({ t: t || Date.now(), who, text }); if (F2.feed.length > 80) F2.feed.length = 80; };
+    const feed = (who, text, t, x) => { F2.feed.unshift({ t: t || Date.now(), who, text, x }); if (F2.feed.length > 80) F2.feed.length = 80; };
     const pushLog = (key, e) => { F2[key] = F2[key] || []; F2[key].unshift(e); if (F2[key].length > 120) F2[key].length = 120; };
     const logApp = (a, act, by, role) => pushLog("appLog", { t: Date.now(), name: a.name, avatar: a.avatar || "🧑", charm: a.charm || 0, act, by: by || "", role: role || "" });
     const tmFmt = t => { try { return new Date(t).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; } };
@@ -11514,9 +11449,9 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     };
     /* Gelen baskın: kim saldırdı, ne alındı kaydedilir (Çal Geçmişi) */
     const raidIn = (rv, retal, quiet) => {
-        const by = pick(BOT_NAMES) + (Math.random() < 0.5 ? "" : rnd(1, 99)); let kind = "empty", amt = 0;
-        if (F2.shieldVal > 0) { amt = Math.min(F2.shieldVal, rnd(1, 4)); F2.shieldVal -= amt; kind = "shield"; feed(rv.name, `ailesinden ${by} bize saldırdı! Koruma kalkanı ${amt} azaldı (kalan: ${fmt(F2.shieldVal)})`); }
-        else { const lost = Math.min(Math.floor(Number(state.family.vault || 0) * 0.03), 3000); if (lost > 0) { state.family.vault -= lost; amt = lost; kind = "fund"; feed(rv.name, `ailesinden ${by} kalkansız hazinemizden ${fmt(lost)} Aile Fonu çaldı!`); } else feed(rv.name, `ailesinden ${by} saldırdı ama hazinede alınacak fon yoktu`); }
+        const by = pick(BOT_NAMES) + (Math.random() < 0.5 ? "" : rnd(1, 99)); let kind = "empty", amt = 0; const fd = txt => feed(rv.name, txt, undefined, { by, fid: rv.id });
+        if (F2.shieldVal > 0) { amt = Math.min(F2.shieldVal, rnd(1, 4)); F2.shieldVal -= amt; kind = "shield"; fd(`ailesinden ${by} bize saldırdı! Koruma kalkanı ${amt} azaldı (kalan: ${fmt(F2.shieldVal)})`); }
+        else { const lost = Math.min(Math.floor(Number(state.family.vault || 0) * 0.03), 3000); if (lost > 0) { state.family.vault -= lost; amt = lost; kind = "fund"; fd(`ailesinden ${by} kalkansız hazinemizden ${fmt(lost)} Aile Fonu çaldı!`); } else fd(`ailesinden ${by} saldırdı ama hazinede alınacak fon yoktu`); }
         pushLog("raidLog", { t: Date.now(), dir: "in", fam: rv.name, famId: rv.id, by, kind, amt, retal: !!retal });
         if (!quiet) { toast(`🏴‍☠️ ${rv.name} ailesi ${retal ? "karşılık verdi" : "bize saldırdı"}!`);
         try { sysMsg(`${rv.name} ailesinden ${by} ${retal ? "karşılık olarak " : ""}bize saldırdı 🏴‍☠️`); } catch (e) {} }
@@ -11738,8 +11673,13 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         if (m) return { av: avIn(m), act: `data-a="profile" data-id="${esc(m.id)}"` };
         if (who === "Aile") { const f = state.family || {}; return { av: f.emblemPhoto ? `<img src="${esc(f.emblemPhoto)}" alt="">` : esc(f.emblem || "👑"), act: `data-a="famSelf"` }; }
         const r = (state.rivalFamilies || []).find(x => x.name === who);
-        if (r) return { av: `<img src="${esc(r.emblemPhoto || famPic(r.emblem || "🏰", r.id))}" alt="">`, act: `data-a="rivInfo" data-id="${esc(r.id)}"` };
+        if (r) return { av: `<img src="${esc(r.emblemPhoto || famPic(r.emblem || "🏰", r.id))}" alt="">`, act: `data-a="rivFam" data-id="${esc(r.id)}"` };
         return { av: "👤", act: `data-a="goneMem" data-n="${esc(who)}"` };
+    };
+    const feedTxt = e => {
+        let t = esc(e.text);
+        if (e.x && e.x.by) { const b = esc(e.x.by), i = t.indexOf(b); if (i > -1) t = t.slice(0, i) + `<u class="f2-lk" data-a="raidBy" data-id="${esc("g|" + e.x.fid + "|" + e.x.by)}">${b}</u>` + t.slice(i + b.length); }
+        return t;
     };
     const feedRows = list => {
         let out = "", last = 0;
@@ -11747,7 +11687,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
             if (!last || last - e.t > 600000) out += `<div class="f2-time"><span>${hhmm(e.t)}</span></div>`;
             last = e.t;
             const w = feedWho(e.who);
-            out += `<div class="f2-ev${w ? " tap" : ""}" ${w ? w.act : ""}><div class="f2-evav">${w ? w.av : "👤"}</div><div class="f2-evt">${e.who ? `<b>⊰${esc(e.who)}</b>, ` : ""}${esc(e.text)}</div></div>`;
+            out += `<div class="f2-ev${w ? " tap" : ""}" ${w ? w.act : ""}><div class="f2-evav">${w ? w.av : "👤"}</div><div class="f2-evt">${e.who ? `<b>⊰${esc(e.who)}</b>, ` : ""}${feedTxt(e)}</div></div>`;
         });
         return out || `<p class="f2-empty">Henüz bir an yok.</p>`;
     };
@@ -11930,13 +11870,15 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         const perm = F2.stealPerm;
         if (perm === "none") return toast("🔒 Çalma özelliği Yönet bölümünden kapatılmış!");
         if (perm === "leaders" && !canManage()) return toast("🔒 Çalma aletini sadece yetkililer kullanabilir!");
-        const rv = (state.rivalFamilies || []).slice().sort((x, y) => Number(y.vault || 0) - Number(x.vault || 0));
+        const lastIn = {}; (F2.raidLog || []).forEach(e => { if (e.dir === "in" && e.famId && (!lastIn[e.famId] || e.t > lastIn[e.famId])) lastIn[e.famId] = e.t; });
+        const agoTxt = t => { const m = Math.max(0, Math.floor((Date.now() - t) / 60000)); return m < 1 ? "Az önce" : m < 60 ? `${m} dakika önce` : m < 1440 ? `${Math.floor(m / 60)} saat önce` : `${Math.floor(m / 1440)} gün önce`; };
+        const rv = (state.rivalFamilies || []).slice().sort((x, y) => { const a = lastIn[x.id] || 0, b = lastIn[y.id] || 0; if (!!a !== !!b) return a ? -1 : 1; if (a !== b) return b - a; return Number(y.vault || 0) - Number(x.vault || 0); });
         const tab = UI.stealTab || "list", nlog = (F2.raidLog || []).length;
         const tabs = `<div class="f2-seg" style="margin:4px 0 10px"><button class="${tab === "list" ? "on" : ""}" data-a="stealTab" data-t="list">🏴‍☠️ Çal</button><button class="${tab === "hist" ? "on" : ""}" data-a="stealTab" data-t="hist">📜 Geçmiş (${nlog})</button></div>`;
         if (tab === "hist") return sheet(`<h3>🏴‍☠️ Çal Geçmişi</h3>${tabs}<div class="f2-rivals">${raidsHtml()}</div><div class="f2-one"><button data-a="closeSheet">Kapat</button></div>`);
         sheet(`<h3>🏴‍☠️ Rakip Ailelere Baskın <small style="font-size:12px;opacity:.7">(${rv.length} aile)</small></h3>${tabs}<div class="f2-hint">Çalma Aleti: <b>${Number(state.family.raiders || 0)}</b> • İstediğin aileyi seç ve <b>Çal</b>'a bas. Rakip kalkanları gizli: kalkan varsa alet önce kalkanı kırar, yoksa hazineden fon çalar.</div>
             <input id="f2-rvq" type="search" placeholder="Aile ara…" autocomplete="off" oninput="var q=this.value.toLocaleLowerCase('tr');document.querySelectorAll('#fam2-sheet .f2-riv').forEach(function(e){e.style.display=e.dataset.n.indexOf(q)>-1?'':'none'})">
-            <div class="f2-rivals">${rv.map(r => `<div class="f2-riv" data-n="${esc(String(r.name).toLocaleLowerCase("tr"))}"><span class="f3-remb"><img src="${esc(r.emblemPhoto || famPic(r.emblem || "🏰", r.id))}" alt=""></span><div><b>${esc(r.name)}</b><small><b class="f2-lvc-${lvTone(Number(r.level) || 1)}">Lv.${r.level}</b> • 👛 ${fmt(r.vault)}</small></div><button data-a="stealGo" data-id="${esc(r.id)}" ${Number(r.vault || 0) <= 0 ? "disabled" : ""}>${Number(r.vault || 0) <= 0 ? "Fon bitti" : "Çal"}</button></div>`).join("")}</div>
+            <div class="f2-rivals">${rv.map(r => `<div class="f2-riv" data-n="${esc(String(r.name).toLocaleLowerCase("tr"))}"><span class="f3-remb" data-a="raidFam" data-id="${esc(r.id)}" style="cursor:pointer"><img src="${esc(r.emblemPhoto || famPic(r.emblem || "🏰", r.id))}" alt=""></span><div style="flex:1;min-width:0"><b data-a="raidFam" data-id="${esc(r.id)}" style="cursor:pointer">${esc(r.name)}</b><small><b class="f2-lvc-${lvTone(Number(r.level) || 1)}">Lv.${r.level}</b> • 👛 ${fmt(r.vault)}</small>${lastIn[r.id] ? `<small class="f2-stoln">🏴‍☠️ ${agoTxt(lastIn[r.id])} ailenden çalındı</small>` : ""}</div><button data-a="stealGo" data-id="${esc(r.id)}" ${Number(r.vault || 0) <= 0 ? "disabled" : ""}>${Number(r.vault || 0) <= 0 ? "Fon bitti" : "Çal"}</button></div>`).join("")}</div>
             <div class="f2-one"><button data-a="closeSheet">Kapat</button></div>`);
     };
     const doSteal = id => {
@@ -11952,22 +11894,34 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         F2.ours = F2.ours || {}; F2.ours[r.id] = (F2.ours[r.id] || 0) + 1; /* bizim attığımız çal sayısı: karşılık en fazla bu kadar olur */
         F2.retal = F2.retal || []; F2.retal.push({ at: Date.now() + rnd(20, 180) * 1000, rid: ent.id, famId: r.id, yes: Math.random() < 0.5 });
         const qv = ($("f2-rvq") || {}).value || "";
-        save(); syncUI(); stealSheet();
-        const nq = $("f2-rvq"); if (nq && qv) { nq.value = qv; nq.dispatchEvent(new Event("input")); }
+        save(); syncUI();
+        /* Hızlı güncelleme: 700+ satırlık liste baştan çizilmez, sadece değişen yerler güncellenir */
+        try {
+            const sh = $("fam2-sheet"), hb = sh && sh.querySelector(".f2-hint b");
+            if (hb) hb.textContent = Number(state.family.raiders || 0);
+            const gb = sh && sh.querySelector('[data-a="stealGo"][data-id="' + r.id + '"]');
+            if (gb) { const row = gb.closest(".f2-riv"), sm = row && row.querySelector("small"); if (sm) sm.innerHTML = `<b class="f2-lvc-${lvTone(Number(r.level) || 1)}">Lv.${r.level}</b> • 👛 ${fmt(r.vault)}`; if (Number(r.vault || 0) <= 0) { gb.disabled = true; gb.textContent = "Fon bitti"; } }
+            const hist = sh && sh.querySelector('[data-a="stealTab"][data-t="hist"]'); if (hist) hist.textContent = `📜 Geçmiş (${(F2.raidLog || []).length})`;
+        } catch (e) { stealSheet(); }
     };
     const raidRow = e => {
         const rt = { wait: "⏳ Karşılık bekleniyor", yes: "↩️ Karşılık verdiler", no: "🕊️ Karşılık vermediler" };
+        const rvl = (state.rivalFamilies || []).find(x => x.id === e.famId);
+        const famLk = `<u class="f2-lk" data-a="raidFam" data-id="${esc(e.famId)}">${esc(e.fam)}</u>`;
+        const byId = e.dir === "out" ? "u_self" : "g|" + e.famId + "|" + e.by;
+        const byLk = `<u class="f2-lk" data-a="raidBy" data-id="${esc(byId)}">${esc(e.by)}</u>`;
         let ic, h, sub;
         if (e.dir === "out") {
             ic = e.kind === "shield" ? "🛡️" : "💰";
-            h = e.kind === "shield" ? `${esc(e.fam)} ailesinin kalkanı kırıldı` : `${esc(e.fam)} ailesinden ${fmt(e.amt)} Aile Fonu çalındı`;
-            sub = `Çalan: <b>${esc(e.by)}</b> • Alan: ${e.kind === "shield" ? "—" : "Aile Hazinesi"}${e.retal ? " • " + rt[e.retal] : ""}`;
+            h = e.kind === "shield" ? `${famLk} ailesinin kalkanı kırıldı` : `${famLk} ailesinden ${fmt(e.amt)} Aile Fonu çalındı`;
+            sub = `Çalan: <b>${byLk}</b> • Alan: ${e.kind === "shield" ? "—" : "Aile Hazinesi"}${e.retal ? " • " + rt[e.retal] : ""}`;
         } else {
             ic = e.kind === "shield" ? "🛡️" : e.kind === "fund" ? "🏴‍☠️" : "🫥";
-            h = e.kind === "shield" ? `${esc(e.fam)} ailesi kalkanımızı ${fmt(e.amt)} azalttı` : e.kind === "fund" ? `${esc(e.fam)} ailesi ${fmt(e.amt)} Aile Fonu çaldı` : `${esc(e.fam)} ailesi saldırdı, alınacak fon yoktu`;
-            sub = `Saldıran: <b>${esc(e.by)}</b> (${esc(e.fam)})${e.kind === "fund" ? " • Alan: rakip aile" : ""}${e.retal ? " • ↩️ Karşılık saldırısı" : " • Durduk yere saldırı"}`;
+            h = e.kind === "shield" ? `${famLk} ailesi kalkanımızı ${fmt(e.amt)} azalttı` : e.kind === "fund" ? `${famLk} ailesi ${fmt(e.amt)} Aile Fonu çaldı` : `${famLk} ailesi saldırdı, alınacak fon yoktu`;
+            sub = `Saldıran: <b>${byLk}</b> (${famLk})${e.kind === "fund" ? " • Alan: rakip aile" : ""}${e.retal ? " • ↩️ Karşılık saldırısı" : " • Durduk yere saldırı"}`;
         }
-        return `<div class="f2-lg"><span>${ic}</span><div><b>${e.dir === "out" ? "📤 " : "📥 "}${h}</b><small>${sub}</small></div><span class="t">${tmFmt(e.t)}</span></div>`;
+        const lead = rvl ? `<span class="f3-remb" data-a="raidFam" data-id="${esc(e.famId)}"><img src="${esc(rivPic(rvl))}" alt=""></span>` : `<span>${ic}</span>`;
+        return `<div class="f2-lg">${lead}<div><b>${e.dir === "out" ? "📤 " : "📥 "}${h}</b><small>${sub}</small></div><span class="t">${tmFmt(e.t)}</span></div>`;
     };
     const raidsHtml = () => {
         const tab = UI.raidTab || "all", all = F2.raidLog || [], list = all.filter(e => tab === "all" || e.dir === tab);
@@ -12648,8 +12602,23 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     const mPhoto = m => (m && (m.self || m.id === "u_self")) ? (state.customPhoto || "") : ((m && m.photo) || "");
     const avIn = m => { const p = mPhoto(m); return p ? `<img src="${esc(p)}" alt="">` : esc((m && m.avatar) || "🧑"); };
     const evAv = who => { if (!who) return "👤"; if (who === myName()) return avIn({ self: true, avatar: myAvatar() }); return avIn(F2.roster.find(x => x.name === who) || { avatar: "👤" }); };
-    const findMember = id => allMembers().find(x => x.id === id);
-    const famPic = (e, seed) => {
+    /* Çal atan kişiler: ailede olmayan oyuncular için profil üretilir (id = g|aileId|isim) */
+    const GUESTS = {};
+    const guestMember = id => {
+        if (typeof id !== "string" || id.slice(0, 2) !== "g|") return null;
+        if (GUESTS[id]) return GUESTS[id];
+        const p = id.split("|"), h = hash(id);
+        return (GUESTS[id] = { id, name: p.slice(2).join("|"), avatar: BOT_AV[h % BOT_AV.length], role: "member", wk: 0, tot: 0, awk: 0, atot: 0, charm: h % 60000, guest: true, famId: p[1] });
+    };
+    const findMember = id => allMembers().find(x => x.id === id) || guestMember(id);
+    const guestFamRow = m => {
+        const r = (state.rivalFamilies || []).find(x => x.id === m.famId); if (!r) return `<p class="f3-dim">Bu oyuncunun ailesi yok.</p>`;
+        const lv = Math.max(1, Math.min(11, Number(r.level) || 1));
+        return `<div class="f3-tap" data-a="rivFam" data-id="${esc(r.id)}"><div class="f3-fcard"><div class="f3-fc-h"><b>Aile</b><i>›</i></div><div class="f3-fc-b"><span class="f3-remb" style="width:64px;height:64px;display:inline-flex;flex:none"><img src="${esc(rivPic(r))}" alt=""></span><div class="f3-fc-i"><div class="f3-fc-n"><b>${esc(r.name)}</b>${roleTag("member")}</div><div class="f3-fc-t"><span class="f2-lv lv-${lvTone(lv)}">🛡️ ${lv}</span></div></div></div></div></div>`;
+    };
+    const FP_CACHE = {};
+    const famPic = (e, seed) => { const k = e + "|" + seed; return FP_CACHE[k] || (FP_CACHE[k] = famPicRaw(e, seed)); };
+    const famPicRaw = (e, seed) => {
         const h = hash(String(seed || e)) % 360;
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="g" cx="30%" cy="25%" r="90%"><stop offset="0" stop-color="hsl(${h},85%,72%)"/><stop offset="1" stop-color="hsl(${(h + 40) % 360},70%,34%)"/></radialGradient></defs><rect width="100" height="100" fill="url(#g)"/><text x="50" y="68" font-size="54" text-anchor="middle">${e}</text></svg>`;
         return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
@@ -12995,7 +12964,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         const top = wl.slice(0, 2), kW = m.wk, kT = m.tot, aW = m.awk, aT = m.atot;
         return `<div class="f3-hero"><button class="f3-hb" data-a="pgClose" data-id="fam2-prof">‹</button>${mine ? `<button class="f3-hb f3-set f3-pt" data-a="profTheme">${state.profLight ? "🌙" : "☀️"}</button><button class="f3-hb f3-set" data-a="openSettings">⚙️</button>` : ""}<div class="f3-hero-av">${ph ? `<img src="${esc(ph)}" alt="">` : esc(m.avatar || "🧑")}</div></div>
         <div class="f3-psheet">
-            <div class="f3-pn"><span class="f3-nm2">⊰${esc(m.name)}</span>${mine ? " <small>(Sen)</small>" : ""}${tagBadge()}</div>
+            <div class="f3-pn"><span class="f3-nm2">⊰${esc(m.name)}</span>${mine ? " <small>(Sen)</small>" : ""}${m.guest ? "" : tagBadge()}</div>
             <div class="f3-pc">🇹🇷 Türkiye</div>
             <div class="f3-chips">${mine ? `<span class="f3-vip f3-tap" data-a="vipTiers" data-id="${esc(m.id)}">👑 ${vip > 0 ? "VIP " + vip : "Normal Üye"}</span>` : ""}<span class="f3-lvchip f3-tap" data-a="lvTiers" data-id="${esc(m.id)}">Lv.${memLevel(m)}</span><span class="f3-cz f3-tap" data-a="charmTiers" data-id="${esc(m.id)}">${ti.icon} ${fmt(charm)}</span></div>
             <div class="f3-pid">ID:${esc(memId(m))} <button data-a="copyId" data-id="${esc(m.id)}">⧉</button></div>
@@ -13008,7 +12977,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
             <div class="f3-wall f3-tap" data-a="wallAll" data-id="${esc(m.id)}"><div class="f3-wall-ic">${top.length ? top.map(x => `<span>${x.icon}</span>`).join("") : "<span>🎁</span>"}</div><div><b>${fmt(tot)}</b><small>Hediye</small></div><div><b>${wl.length}</b><small>Çeşit</small></div></div>
             ${mine ? `<button class="f3-stat" data-a="gameStats"><span>🎮 Oyun İstatistikleri</span><i>›</i></button>` : ""}
             <div class="f3-h"><b>Aile</b></div>
-            <div class="f3-tap" data-a="goFam">${famCardHtml(m.role, false)}</div>
+            ${m.guest ? guestFamRow(m) : `<div class="f3-tap" data-a="goFam">${famCardHtml(m.role, false)}</div>`}
         </div>
         <div class="f3-pa">${mine ? `<button class="f3-pa-b" style="background:linear-gradient(90deg,#6366f1,#8b5cf6);flex:.6" data-a="openSettings">⚙️ Ayarlar</button>` : `<button class="f3-pa-b" style="background:linear-gradient(90deg,#38bdf8,#22d3ee)" data-a="friendAdd" data-id="${esc(m.id)}">➕ Arkadaş Ekle</button>`}<button class="f3-pa-b" style="background:linear-gradient(90deg,#fb7185,#f43f5e)" data-a="gpOpen" data-id="${esc(m.id)}">🎁 ${mine ? "Kendime Hediye" : "Hediye Et"}</button></div>`;
     };
@@ -13291,6 +13260,9 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         adGift: () => { closeOv("fam2-ad"); pickMemberSheet(); },
         profile: d => { closeSheet(); openProfile(d.id); },
         famSelf: () => { closeSheet(); UI.tab = "home"; render(); },
+        rivFam: d => { try { closeSheet(); } catch (e) {} A.famView({ id: d.id }); const p = $("fam2-fv"); if (p) p.style.zIndex = 80; },
+        raidFam: d => A.rivFam(d),
+        raidBy: d => { try { closeSheet(); } catch (e) {} if (!findMember(d.id)) return; openProfile(d.id); },
         goneMem: d => toast(`ℹ️ ${d.n || "Bu üye"} artık ailede değil.`),
         rivInfo: d => {
             const r = (state.rivalFamilies || []).find(x => x.id === d.id); if (!r) return;
@@ -14755,5 +14727,163 @@ body.dark-theme #modal-accounts .acct-badge{background:#312e81;color:#c7d2fe}bod
 })();
 </script>
 
+<script>
+(function(){
+const COL=[['Beyaz','#f8fafc'],['Siyah','#1f2937'],['Kırmızı','#ef4444'],['Bordo','#9f1239'],['Pembe','#f472b6'],['Fuşya','#d946ef'],['Mor','#8b5cf6'],['Lila','#c4b5fd'],['Lacivert','#1e3a8a'],['Mavi','#3b82f6'],['Turkuaz','#06b6d4'],['Yeşil','#16a34a'],['Nane','#6ee7b7'],['Sarı','#facc15'],['Turuncu','#f97316'],['Kahve','#78350f'],['Bej','#d6b98c'],['Gri','#9ca3af'],['Altın','#f5c542'],['Gümüş','#d1d5db']];
+const MET=[['Altın','#fbbf24'],['Gümüş','#d1d5db'],['Gül Altın','#f4a58a'],['Pembe','#f472b6'],['Mavi','#60a5fa'],['Mor','#a78bfa'],['Kırmızı','#ef4444'],['Yeşil','#34d399'],['Siyah','#111827'],['Beyaz','#f8fafc']];
+const SCH=[['Mavi','#8ecbff','#bfe3ff','#f59e0b'],['Altın','#f5c542','#8a5a14','#fff7d1'],['Kırmızı','#dc2626','#7f1d1d','#fbbf24'],['Siyah','#1f2937','#0b0f1a','#c0c8ff'],['Beyaz','#f8fafc','#e2e8f0','#fbbf24'],['Yeşil','#16a34a','#14532d','#fde047'],['Mor','#8b5cf6','#4c1d95','#fbcfe8'],['Pembe','#f9a8d4','#f472b6','#ffffff'],['Turuncu','#f97316','#9a3412','#fef08a'],['Turkuaz','#06b6d4','#155e75','#e0f2fe']];
+const NAT=[['Kahve','#5b3a29'],['Siyah','#1f1f24'],['Koyu Kahve','#3b2417'],['Kumral','#8a5a3c'],['Sarı','#f2c94c'],['Kızıl','#c2410c'],['Bal','#d9a441'],['Gri','#9ca3af'],['Gümüş','#e5e7eb'],['Beyaz','#fafafa']];
+const HUES=[['Kırmızı',0],['Turuncu',24],['Limon',60],['Yeşil',130],['Turkuaz',178],['Mavi',215],['Mor',270],['Fuşya',305],['Pembe',335]];
+const LV=[['Çok Koyu',70,18],['Koyu',70,28],['Mat',50,40],['Orta',70,48],['Canlı',85,52],['Parlak',95,58],['Açık',85,68],['Pastel',80,78],['Neon',100,62],['Buz',60,88]];
+const TOPS={m:[['Tişört','tee','👕'],['Sweatshirt','long','🧥'],['Atlet','vest','🎽'],['Çizgili','stripe','👔'],['Polo','polo','👕']],f:[['Bluz','long','👚'],['Tişört','tee','👕'],['Askılı','vest','👚'],['Çizgili','stripe','👚'],['Puantiyeli','dots','👚']]};
+const BOTS={m:[['Pantolon','pants','👖'],['Şort','shorts','🩳'],['Kapri','capri','👖'],['Kargo','cargo','👖'],['Eşofman','sweat','👖']],f:[['Etek','skirt','👗'],['Mini Etek','mini','👗'],['Uzun Etek','long','👗'],['Pantolon','pants','👖'],['Şort','shorts','🩳']]};
+const SHS={m:[['Spor','low','👟'],['Bot','boot','🥾'],['Bilekli','high','👟'],['Kalın Taban','platform','👟'],['Çizgili','sole','👟']],f:[['Spor','low','👟'],['Bot','boot','🥾'],['Topuklu','heel','👠'],['Platform','platform','👡'],['Babet','sole','🥿']]};
+const HB={m:[['Kısa','short'],['Dik','spiky'],['Kabarık','fluffy'],['Yandan Ayrık','side'],['Kazıtılmış','buzz'],['Mohawk','mohawk'],['Afro','afro'],['Undercut','undercut'],['Kabarık Perçem','quiff'],['Geriye Taralı','slick']],f:[['Uzun','long'],['Omuz','shoulder'],['Küt','bob'],['At Kuyruğu','pony'],['Topuz','bun'],['İki Topuz','twinbun'],['Örgü','braid'],['Pixie','pixie'],['Kıvırcık','curly'],['Çift Kuyruk','pigtails']]};
+const HM=['','Düz Kâkül','Yan Kâkül','Ortadan Ayrık','Perçem','Favori','Röfle','Ombre','Parlak','Dalgalı'];
+const HC10=[['Siyah','#1f2937'],['Beyaz','#f8fafc'],['Kırmızı','#ef4444'],['Mavi','#2563eb'],['Yeşil','#16a34a'],['Pembe','#f472b6'],['Sarı','#facc15'],['Mor','#8b5cf6'],['Kahve','#78350f'],['Altın','#fbbf24']];
+const HT={m:[['Kep','cap','🧢'],['Fötr','fedora','🎩'],['Bere','beanie','🧶'],['Kovboy','cowboy','🤠'],['Kasket','flat','🧢'],['Balıkçı','bucket','👒'],['Silindir','tophat','🎩'],['Taç','crown','👑'],['Bandana','bandana','🏴'],['Kulaklık','phones','🎧']],f:[['Kep','cap','🧢'],['Fötr','fedora','🎩'],['Bere','beanie','🧶'],['Fransız Bere','beret','🎨'],['Güneş Şapkası','sunhat','👒'],['Balıkçı','bucket','👒'],['Taç','crown','👑'],['Kurdele','ribbon','🎀'],['Saç Bandı','headband','💗'],['Çiçek Tacı','flowers','🌸']]};
+const GLS={m:['round','square','aviator','visor','tiny','hex','wayfarer','goggle','sport','thick'],f:['round','cat','heart','star','flower','butterfly','visor','hex','oversize','tiny']};
+const GLN={round:'Yuvarlak',square:'Kare',aviator:'Aviator',visor:'Vizör',tiny:'Minik',hex:'Altıgen',wayfarer:'Wayfarer',goggle:'Goggle',sport:'Spor',thick:'Kalın Çerçeve',cat:'Kedi Gözü',heart:'Kalp',star:'Yıldız',flower:'Çiçek',butterfly:'Kelebek',oversize:'Büyük'};
+const GTX={heart:'♥',star:'★',flower:'✿',butterfly:'❖'};
+const NK=[['İnci','pearl'],['Zincir','chain'],['Gerdanlık','choker'],['Kalp','heart','♥'],['Elmas','diamond','◆'],['Yıldız','star','★'],['Çiçek','flower','✿'],['Ay','moon','☾'],['Damla','drop','●'],['Haç','cross','✚']];
+const WGS=[['Melek','angel'],['Yarasa','bat'],['Kelebek','butterfly'],['Peri','fairy'],['Tüy','feather']];
+const WP={angel:'M72 118C30 70 4 96 8 140C14 118 30 118 38 132C26 140 30 166 52 160C48 176 70 178 80 160Z',bat:'M72 118L20 80L30 110L8 112L34 134L22 160L56 146L72 150Z',butterfly:'M72 118C40 60 0 90 20 130C0 150 30 180 60 150C66 140 70 130 72 124Z',fairy:'M72 120C50 70 20 40 10 60C0 90 40 130 72 130Z',feather:'M72 118C40 100 10 120 6 170C30 150 50 160 72 150Z'};
+const SETS={m:[['Prens','🤴',{cape:1,sash:1,bow:1}],['Kral','👑',{cape:1,bow:1}],['Smokin','🎩',{bow:1}],['Sokak','🧢',{short:1}],['Asker','🪖',{short:1,sash:1}],['Spor','⚽',{short:1}],['Samuray','🥷',{cape:1,sash:1}],['Büyücü','🧙',{cape:1}],['Korsan','🏴‍☠️',{short:1,sash:1,bow:1}],['Gece','🌙',{}]],f:[['Prenses','👸',{dress:1,bow:1}],['Peri','🧚',{dress:1,sash:1}],['Balo','💃',{dress:1,long:1,bow:1}],['Okul','🎒',{dress:1,mini:1}],['Sokak','🧢',{short:1}],['Spor','🏀',{short:1}],['Kimono','👘',{dress:1,long:1,sash:1}],['Kraliçe','👑',{dress:1,long:1,cape:1}],['Sevimli','🎀',{dress:1,mini:1,bow:1}],['Yıldız','⭐',{dress:1,sash:1,cape:1}]]};
+const BASE={set:20000,top:3000,bottom:3000,shoes:3000,hair:2000,color:1000,glasses:4000,neck:8000,wing:50000,hat:6000},STEP={set:3000,top:400,bottom:400,shoes:400,hair:300,color:200,glasses:500,neck:800,wing:5000,hat:600},FREE=['top','bottom','shoes','hair','color'];
+const rot=(a,k)=>a.slice(k).concat(a.slice(0,k));
+const ITEMS=[],CI={},BY={m:{},f:{}};
+function gen(g){const cnt={};const add=(cat,name,ic,o)=>{const idx=cnt[cat]===undefined?0:cnt[cat]+1;cnt[cat]=idx;const it=Object.assign({id:g+'_'+cat+idx,cat,g,name,ic,price:(idx===0&&FREE.includes(cat))?0:Math.round((BASE[cat]+idx*STEP[cat])/100)*100},o);ITEMS.push(it);CI[it.id]=it;(BY[g][cat]=BY[g][cat]||[]).push(it);};
+SETS[g].forEach(t=>SCH.forEach(s=>add('set',s[0]+' '+t[0],t[1],Object.assign({c:s[1],c2:s[2],t:s[3]},t[2]))));
+TOPS[g].forEach(s=>COL.forEach(c=>add('top',c[0]+' '+s[0],s[2],{c:c[1],kind:s[1]})));
+BOTS[g].forEach(s=>rot(COL,8).forEach(c=>add('bottom',c[0]+' '+s[0],s[2],{c:c[1],kind:s[1]})));
+SHS[g].forEach(s=>COL.forEach(c=>add('shoes',c[0]+' '+s[0],s[2],{c:c[1],kind:s[1]})));
+HB[g].forEach(b=>HM.forEach((a,ai)=>add('hair',a?b[0]+' · '+a:b[0],'💇',{sh:b[1],md:ai})));
+HT[g].forEach(t=>HC10.forEach(c=>add('hat',c[0]+' '+t[0],t[2],{kind:t[1],c:c[1]})));
+NAT.forEach(c=>add('color',c[0],'',{c:c[1]}));HUES.forEach(h=>LV.forEach(l=>add('color',h[0]+' '+l[0],'',{c:`hsl(${h[1]},${l[1]}%,${l[2]}%)`})));
+GLS[g].forEach(k=>MET.forEach(c=>add('glasses',c[0]+' '+GLN[k],'🕶️',{kind:k,c:c[1]})));
+if(g==='f')NK.forEach(n=>MET.forEach(c=>add('neck',c[0]+' '+n[0],'📿',{kind:n[1],tx:n[2],c:c[1]})));
+WGS.forEach(w=>['Küçük','Büyük'].forEach((z,zi)=>MET.forEach(c=>add('wing',c[0]+' '+w[0]+' ('+z+')','🪽',{shape:w[1],sc:zi?1.15:.8,c:c[1]}))));}
+gen('m');gen('f');
+const KEY={set:'set',top:'top',bottom:'bottom',shoes:'shoes',hair:'hairStyle',color:'hairColor',glasses:'glasses',neck:'necklace',wing:'wings',hat:'hat'};
+const CATS=[['set','🧥','Set'],['top','👕','Üst'],['bottom','👖','Alt'],['shoes','👟','Ayak'],['hair','💇','Saç'],['color','🎨','Renk'],['hat','🎩','Şapka'],['glasses','🕶️','Gözlük'],['neck','📿','Kolye'],['wing','🪽','Kanat']];
+const isGirl=()=>state.gender==='female',GK=()=>isGirl()?'f':'m';
+const DEF=g=>({set:'',top:g+'_top0',bottom:g+'_bottom0',shoes:g+'_shoes0',hairStyle:g+'_hair0',hairColor:g+'_color0',glasses:'',necklace:'',wings:'',hat:''});
+function CH(){if(!state.char||typeof state.char!=='object')state.char={owned:[],look:{}};const c=state.char,g=GK(),d=DEF(g);if(!Array.isArray(c.owned))c.owned=[];c.owned=c.owned.filter(id=>CI[id]);const L=Object.assign({},d,c.look||{});Object.keys(d).forEach(k=>{if(L[k]&&(!CI[L[k]]||CI[L[k]].g!==g))L[k]=d[k];});c.look=L;return c;}
+const owned=it=>!it||it.price===0||CH().owned.includes(it.id);
+const lum=h=>{if(!h||h[0]!=='#')return 128;const n=parseInt(h.slice(1),16);return .3*(n>>16)+.59*((n>>8)&255)+.11*(n&255);};
+const CAP='M63 72Q58 24 100 24Q142 24 137 72Q128 46 100 46Q72 46 63 72Z',C=(h,d)=>`<path d="${d}" fill="${h}"/>`;
+const circ=(h,a)=>`<g fill="${h}">${a.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${p[2]}"/>`).join('')}</g>`;
+const HS={short:{f:h=>C(h,CAP)},spiky:{f:h=>C(h,'M63 72L62 40L76 50L82 26L94 44L104 22L114 44L126 28L130 50L142 40L137 72Q128 46 100 46Q72 46 63 72Z')},fluffy:{f:h=>circ(h,[[70,44,17],[100,32,19],[130,44,17],[62,68,12],[138,68,12]])},side:{f:h=>C(h,'M62 74Q56 22 104 24Q146 26 138 70Q130 54 112 48Q88 62 62 74Z')},buzz:{f:h=>C(h,'M66 66Q66 32 100 32Q134 32 134 66Q124 50 100 50Q76 50 66 66Z')},mohawk:{f:h=>C(h,'M66 66Q66 40 100 40Q134 40 134 66Q124 52 100 52Q76 52 66 66Z')+C(h,'M92 46L90 12Q100 0 110 12L108 46Z')},
+undercut:{f:h=>C(h,'M70 62Q66 24 100 22Q134 24 130 62Q120 40 100 42Q80 40 70 62Z')+C(h,'M64 70Q64 54 70 54L70 66Z')},quiff:{f:h=>C(h,'M64 70Q58 30 96 18Q124 10 138 40Q142 56 136 70Q126 46 100 46Q78 46 64 70Z')},slick:{f:h=>C(h,'M64 70Q64 30 100 28Q136 30 136 70Q122 40 100 40Q80 42 64 70Z')+'<path d="M76 36Q100 30 124 36" stroke="rgba(255,255,255,.4)" stroke-width="2.5" fill="none"/>'},
+long:{b:h=>C(h,'M62 64Q60 18 100 18Q140 18 138 64L148 152Q100 164 52 152Z'),f:h=>C(h,CAP)+C(h,'M63 72Q60 100 56 128L68 126Q70 96 76 62ZM137 72Q140 100 144 128L132 126Q130 96 124 62Z')},pony:{b:h=>C(h,'M126 40Q176 50 166 124Q158 92 134 80Z'),f:h=>C(h,CAP)},bun:{b:h=>circ(h,[[100,20,17]]),f:h=>C(h,CAP)},afro:{b:h=>circ(h,[[100,52,50]]),f:h=>C(h,CAP)},
+bob:{b:h=>C(h,'M60 64Q58 20 100 20Q142 20 140 64L142 110Q100 118 58 110Z'),f:h=>C(h,CAP)},shoulder:{b:h=>C(h,'M60 64Q58 20 100 20Q140 20 140 64L146 128Q100 136 54 128Z'),f:h=>C(h,CAP)},twinbun:{b:h=>circ(h,[[66,26,14],[134,26,14]]),f:h=>C(h,CAP)},braid:{b:h=>`<path d="M130 50Q160 90 150 140Q146 170 140 190" stroke="${h}" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M130 50Q160 90 150 140Q146 170 140 190" stroke="rgba(0,0,0,.25)" stroke-width="14" fill="none" stroke-dasharray="2 7"/>`,f:h=>C(h,CAP)},pixie:{f:h=>C(h,'M62 74Q56 24 100 22Q144 24 138 74Q130 50 112 52Q100 60 88 50Q70 52 62 74Z')},curly:{f:h=>circ(h,[[66,50,13],[84,34,14],[104,30,14],[124,36,14],[138,54,13],[62,72,10],[140,74,10]])},pigtails:{b:h=>C(h,'M64 50Q20 60 30 130Q40 100 66 80Z')+C(h,'M136 50Q180 60 170 130Q160 100 134 80Z'),f:h=>C(h,CAP)}};
+function hmod(i,h){switch(i){
+case 1:return`<path d="M64 56Q100 34 136 56L136 62Q124 54 100 60Q76 54 64 62Z" fill="${h}"/>`;
+case 2:return`<path d="M64 62Q68 36 118 42Q132 50 138 64Q112 52 64 62Z" fill="${h}"/>`;
+case 3:return'<path d="M100 24L100 48" stroke="rgba(0,0,0,.4)" stroke-width="2.5"/>';
+case 4:return`<path d="M100 46Q92 62 104 68Q110 56 100 46Z" fill="${h}"/>`;
+case 5:return`<path d="M63 70L63 92L69 92L71 68ZM137 70L137 92L131 92L129 68Z" fill="${h}"/>`;
+case 6:return'<path d="M80 30Q84 38 82 46M100 26V44M120 30Q116 38 118 46" stroke="rgba(255,255,255,.45)" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+case 7:return'<path d="M63 72Q72 46 100 46Q128 46 137 72Q128 54 100 54Q72 54 63 72Z" fill="rgba(0,0,0,.3)"/>';
+case 8:return'<path d="M78 36Q100 26 124 36" stroke="rgba(255,255,255,.55)" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+case 9:return'<path d="M68 42Q78 34 88 42T108 42T128 42M72 52Q82 44 92 52T112 52T132 52" stroke="rgba(0,0,0,.28)" stroke-width="2.5" fill="none" stroke-linecap="round"/>';}return'';}
+function hat(k,c){const D='rgba(0,0,0,.25)';switch(k){
+case'cap':return`<path d="M62 56Q64 18 100 18Q136 18 138 56Z" fill="${c}"/><path d="M62 56H150" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`;
+case'fedora':return`<ellipse cx="100" cy="44" rx="54" ry="9" fill="${c}"/><path d="M72 44Q74 8 100 8Q126 8 128 44Z" fill="${c}"/><rect x="72" y="34" width="56" height="6" fill="${D}"/>`;
+case'beanie':return`<path d="M64 58Q66 12 100 12Q134 12 136 58Z" fill="${c}"/><rect x="62" y="50" width="76" height="11" rx="5" fill="${D}"/><circle cx="100" cy="10" r="6" fill="${c}"/>`;
+case'cowboy':return`<path d="M40 46Q100 66 160 46Q152 36 138 42Q100 52 62 42Q48 36 40 46Z" fill="${c}"/><path d="M70 44Q66 8 100 14Q134 8 130 44Q100 54 70 44Z" fill="${c}"/><path d="M72 40Q100 48 128 40" stroke="${D}" stroke-width="4" fill="none"/>`;
+case'flat':return`<ellipse cx="100" cy="36" rx="38" ry="14" fill="${c}"/><path d="M62 46Q100 60 138 46L138 51Q100 65 62 51Z" fill="${D}"/>`;
+case'bucket':return`<path d="M70 50Q72 12 100 12Q128 12 130 50Z" fill="${c}"/><path d="M52 52Q100 66 148 52L136 44Q100 54 64 44Z" fill="${c}"/>`;
+case'tophat':return`<rect x="78" y="2" width="44" height="42" rx="3" fill="${c}"/><ellipse cx="100" cy="46" rx="52" ry="8" fill="${c}"/><rect x="78" y="32" width="44" height="7" fill="${D}"/>`;
+case'crown':return`<path d="M72 36L76 12L88 28L100 8L112 28L124 12L128 36Z" fill="${c}" stroke="#b45309"/>`;
+case'bandana':return`<path d="M63 56Q100 40 137 56L137 66Q100 52 63 66Z" fill="${c}"/><circle cx="137" cy="62" r="5" fill="${c}"/>`;
+case'phones':return`<path d="M62 70Q62 14 100 14Q138 14 138 70" stroke="${c}" stroke-width="5" fill="none"/><rect x="54" y="62" width="12" height="22" rx="5" fill="${c}"/><rect x="134" y="62" width="12" height="22" rx="5" fill="${c}"/>`;
+case'beret':return`<ellipse cx="108" cy="34" rx="42" ry="15" fill="${c}" transform="rotate(-8 108 34)"/><circle cx="112" cy="20" r="3.5" fill="${c}"/>`;
+case'sunhat':return`<ellipse cx="100" cy="44" rx="64" ry="12" fill="${c}"/><path d="M72 44Q74 10 100 10Q126 10 128 44Z" fill="${c}"/><rect x="72" y="34" width="56" height="6" fill="${D}"/>`;
+case'ribbon':return`<path d="M118 34L134 22L134 46ZM118 34L102 22L102 46Z" fill="${c}"/><circle cx="118" cy="34" r="5" fill="${c}"/>`;
+case'headband':return`<path d="M64 62Q100 18 136 62" stroke="${c}" stroke-width="6" fill="none"/>`;
+case'flowers':return[[68,54],[76,40],[90,32],[110,32],[124,40],[132,54]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="${c}"/><circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="#fde047"/>`).join('');}return'';}
+const T=s=>s+`<g transform="translate(200 0) scale(-1 1)">${s}</g>`,GF='rgba(255,255,255,.18)';
+function glasses(k,c){const S=`stroke="${c}" stroke-width="2.5"`;switch(k){case'round':return T(`<circle cx="86" cy="74" r="12" fill="${GF}" ${S}/>`)+`<path d="M98 74H102" ${S}/>`;case'tiny':return T(`<circle cx="86" cy="74" r="8" fill="${GF}" ${S}/>`)+`<path d="M94 74H106" ${S}/>`;case'oversize':return T(`<circle cx="85" cy="74" r="15" fill="${GF}" ${S}/>`);case'goggle':return T(`<circle cx="86" cy="74" r="13" fill="${c}" fill-opacity=".5" stroke="#111827" stroke-width="2"/>`);case'square':return T(`<rect x="73" y="64" width="26" height="20" rx="4" fill="${GF}" ${S}/>`)+`<path d="M99 72H101" ${S}/>`;case'thick':return T(`<rect x="73" y="64" width="26" height="20" rx="4" fill="${GF}" stroke="${c}" stroke-width="4.5"/>`)+`<path d="M99 72H101" ${S}/>`;case'hex':return T(`<polygon points="86,62 97,68 97,80 86,86 75,80 75,68" fill="${GF}" ${S}/>`)+`<path d="M97 74H103" ${S}/>`;case'wayfarer':return T(`<path d="M72 64H99L97 82H76Z" fill="${c}" fill-opacity=".45" stroke="${c}" stroke-width="3.5"/>`)+`<path d="M99 68H101" ${S}/>`;case'aviator':return T(`<path d="M72 66Q86 62 100 68Q98 86 84 86Q72 84 72 66Z" fill="${c}" fill-opacity=".45" ${S}/>`)+`<path d="M99 68H101" ${S}/>`;case'cat':return T(`<path d="M72 66L70 60L98 70Q96 84 84 84Q72 82 72 66Z" fill="${GF}" ${S}/>`)+`<path d="M98 72H102" ${S}/>`;case'visor':return`<rect x="68" y="62" width="64" height="22" rx="9" fill="${c}" opacity=".65" stroke="#1e3a8a" stroke-width="1.5"/>`;case'sport':return`<rect x="70" y="66" width="60" height="14" rx="7" fill="${c}" opacity=".75" stroke="#111827" stroke-width="1.5"/>`;}return T(`<text x="86" y="84" font-size="26" text-anchor="middle" fill="${c}">${GTX[k]||'♥'}</text>`);}
+function lower(k,pc,sk){const legs=y=>`<rect x="76" y="206" width="22" height="${y-206}" rx="9" fill="${pc}"/><rect x="102" y="206" width="22" height="${y-206}" rx="9" fill="${pc}"/>`,skin=y=>`<rect x="78" y="${y-6}" width="18" height="${316-y}" rx="7" fill="${sk}"/><rect x="104" y="${y-6}" width="18" height="${316-y}" rx="7" fill="${sk}"/>`,skirt=y=>`<path d="M64 200L136 200L${136+(y-200)*.16} ${y}L${64-(y-200)*.16} ${y}Z" fill="${pc}"/>`;
+switch(k){case'shorts':return skin(262)+legs(262);case'capri':return skin(284)+legs(284);case'mini':return skin(244)+skirt(244);case'skirt':return skin(272)+skirt(272);case'long':return skirt(312);case'cargo':return legs(310)+'<rect x="78" y="232" width="8" height="10" rx="2" fill="rgba(0,0,0,.22)"/><rect x="114" y="232" width="8" height="10" rx="2" fill="rgba(0,0,0,.22)"/>';case'sweat':return legs(310)+'<rect x="76" y="206" width="3" height="104" fill="rgba(255,255,255,.7)"/><rect x="121" y="206" width="3" height="104" fill="rgba(255,255,255,.7)"/>';}return legs(310);}
+function foot(cx,k,c){let s='';if(k==='boot')s+=`<rect x="${cx-10}" y="290" width="20" height="24" rx="7" fill="${c}"/>`;if(k==='high')s+=`<rect x="${cx-10}" y="298" width="20" height="16" rx="6" fill="${c}"/>`;if(k==='heel')s+=`<rect x="${cx+(cx<100?8:-12)}" y="316" width="4" height="12" fill="${c}"/>`;
+s+=`<ellipse cx="${cx}" cy="${k==='heel'?312:314}" rx="${k==='heel'?15:18}" ry="${k==='heel'?7:9}" fill="${c}" stroke="rgba(0,0,0,.2)"/>`;if(k==='platform')s+=`<rect x="${cx-18}" y="316" width="36" height="8" rx="4" fill="#f8fafc" stroke="rgba(0,0,0,.2)"/>`;if(k==='sole')s+=`<path d="M${cx-17} 318H${cx+17}" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;return s;}
+function svg(L,girl){const g=girl?'f':'m',D=DEF(g),q=(id,k)=>CI[id]||CI[D[k]]||null;
+const st=CI[L.set]||null,tp=q(L.top,'top'),bt=q(L.bottom,'bottom'),sh=q(L.shoes,'shoes'),hs=q(L.hairStyle,'hairStyle'),hc=(q(L.hairColor,'hairColor')||{c:'#5b3a29'}).c,gl=CI[L.glasses]||null,nk=girl?(CI[L.necklace]||null):null,wg=CI[L.wings]||null,ht=CI[L.hat]||null;
+const sk='#f3c9a5',tc=st?st.c:tp.c,tk=st?'long':tp.kind,lk=st?(st.dress?(st.long?'long':st.mini?'mini':'skirt'):'pants'):bt.kind,pc=st?st.c2:bt.c;
+const tee=['tee','polo','dots'].includes(tk),vest=tk==='vest',sl=vest?0:(tee?36:92),dressSet=st&&st.dress,coat=st&&!st.dress&&!st.short,ty=coat?252:216,oc=lum(tc)>150?'#1f2937':'#ffffff',H=HS[hs.sh]||HS.short;
+let s='<svg viewBox="0 0 200 340" xmlns="http://www.w3.org/2000/svg" style="height:100%;max-width:100%"><ellipse cx="100" cy="326" rx="62" ry="8" fill="rgba(0,0,0,.25)"/>';
+if(wg){const w=`<g transform="translate(72 118) scale(${wg.sc}) translate(-72 -118)"><path d="${WP[wg.shape]}" fill="${wg.c}" stroke="rgba(0,0,0,.3)" stroke-width="2"/></g>`;s+=w+`<g transform="translate(200 0) scale(-1 1)">${w}</g>`;}
+if(st&&st.cape)s+=`<path d="M64 108L36 302Q100 324 164 302L136 108Z" fill="${st.c}" stroke="${st.t}" stroke-width="3"/>`;
+if(H.b)s+=H.b(hc);
+s+=lower(lk,pc,sk)+foot(87,sh.kind,sh.c)+foot(113,sh.kind,sh.c)+`<rect x="92" y="90" width="16" height="22" fill="${sk}"/>`;
+const arm=vest?sk:tc,hand=coat||(st&&!st.dress&&!st.short)?'#fff':sk;
+s+=`<rect x="44" y="108" width="20" height="92" rx="10" fill="${tee||vest?sk:arm}"/><rect x="136" y="108" width="20" height="92" rx="10" fill="${tee||vest?sk:arm}"/>`;
+if(tee)s+=`<rect x="44" y="108" width="20" height="36" rx="10" fill="${tc}"/><rect x="136" y="108" width="20" height="36" rx="10" fill="${tc}"/>`;
+s+=`<circle cx="54" cy="204" r="9" fill="${hand}"/><circle cx="146" cy="204" r="9" fill="${hand}"/>`;
+const hw=coat?146:140,lw=coat?54:60,vw=vest?[72,128]:[66,134];
+s+=`<path d="M${vw[0]} 106Q100 96 ${vw[1]} 106L${vest?vw[1]+4:hw} ${ty}L${vest?vw[0]-4:lw} ${ty}Z" fill="${tc}"${st?` stroke="${st.t}" stroke-width="3"`:''}/>`;
+if(!st){if(tk==='stripe'){for(let y=120;y<ty-6;y+=14)s+=`<path d="M64 ${y}H136" stroke="${oc}" stroke-opacity=".55" stroke-width="4"/>`;}if(tk==='dots'){for(let y=124;y<ty-6;y+=18)for(let x=76;x<130;x+=18)s+=`<circle cx="${x+(y%36?9:0)}" cy="${y}" r="3" fill="${oc}" fill-opacity=".6"/>`;}if(tk==='polo')s+=`<path d="M88 102L100 124L112 102" fill="${oc}" fill-opacity=".9"/><circle cx="100" cy="134" r="2" fill="${oc}"/>`;else s+=`<path d="M88 102L100 124L112 102Z" fill="${sk}"/>`;}
+else{if(st.sash)s+=`<rect x="70" y="168" width="60" height="18" rx="3" fill="${st.t}"/>`;s+=`<g fill="${st.t}"><circle cx="86" cy="134" r="3"/><circle cx="86" cy="150" r="3"/>${coat?'<circle cx="86" cy="196" r="3"/>':''}</g>`;if(st.bow)s+=`<path d="M88 106L100 120L112 106L112 120L100 114L88 120Z" fill="${st.t}"/>`;else s+=`<path d="M88 102L100 124L112 102Z" fill="${sk}"/>`;}
+if(nk){const pr=nk.kind==='pearl';s+=`<path d="M84 110Q100 ${nk.kind==='choker'?118:136} 116 110" fill="none" stroke="${nk.c}" stroke-width="${pr?5:nk.kind==='choker'?5:2.5}"${pr?' stroke-dasharray="0 7" stroke-linecap="round"':''}/>`;if(nk.tx)s+=`<text x="100" y="140" font-size="16" text-anchor="middle" fill="${nk.c}" stroke="rgba(0,0,0,.25)" stroke-width=".5">${nk.tx}</text>`;}
+s+=`<ellipse cx="100" cy="68" rx="35" ry="39" fill="${sk}"/>`+H.f(hc)+hmod(hs.md,hc)+(ht?hat(ht.kind,ht.c):'');
+s+=`<ellipse cx="86" cy="74" rx="6" ry="7" fill="#fff"/><ellipse cx="114" cy="74" rx="6" ry="7" fill="#fff"/><circle cx="86" cy="75" r="4" fill="#3b82f6"/><circle cx="114" cy="75" r="4" fill="#3b82f6"/><circle cx="86" cy="75" r="1.8" fill="#0f172a"/><circle cx="114" cy="75" r="1.8" fill="#0f172a"/><path d="M78 62Q86 58 94 62M106 62Q114 58 122 62" stroke="#5b3a29" stroke-width="${girl?2:3}" fill="none" stroke-linecap="round"/><path d="M94 92Q100 97 106 92" stroke="#a0523a" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+if(girl)s+=`<path d="M79 70L76 67M121 70L124 67" stroke="#1f1f24" stroke-width="1.6" stroke-linecap="round"/><circle cx="76" cy="86" r="5" fill="#f472b6" opacity=".35"/><circle cx="124" cy="86" r="5" fill="#f472b6" opacity=".35"/>`;
+if(gl)s+=glasses(gl.kind,gl.c);return s+'</svg>';}
+let P={},mode='shop',cat='set';
+function price(L){let t=0;const seen={};Object.keys(L).forEach(k=>{const id=L[k],it=CI[id];if(!it||seen[id])return;if(L.set&&(k==='top'||k==='bottom'))return;if(k==='necklace'&&!isGirl())return;seen[id]=1;if(!owned(it))t+=it.price;});return t;}
+const fmt=n=>n.toLocaleString('tr-TR');
+function stage(){const e=document.getElementById('wd-stage');if(e)e.innerHTML=svg(P,isGirl());const t=price(P),b=document.getElementById('wd-save');if(b)b.innerHTML=t>0?`Kaydet · ${fmt(t)} 🪙`:'Kaydet';}
+function cats(){const e=document.getElementById('wd-cats');e.innerHTML=CATS.filter(c=>c[0]!=='neck'||isGirl()).map(c=>`<button onclick="wdCat('${c[0]}')" class="shrink-0 px-3 py-2 rounded-xl flex flex-col items-center text-xs font-black ${cat===c[0]?'bg-cyan-300 text-slate-950':'bg-white/10 text-slate-200'}"><span>${c[1]}</span><span class="text-[9px]">${c[2]}</span></button>`).join('');}
+function grid(){const e=document.getElementById('wd-grid'),k=KEY[cat];let list=(BY[GK()][cat]||[]);if(mode==='mine')list=list.filter(owned);
+let h='';if(['glasses','neck','wing','set','hat'].includes(cat))h+=`<button onclick="wdPick('')" class="rounded-xl p-2 bg-white/10 text-center ${!P[k]?'ring-2 ring-cyan-300':''}"><div class="text-2xl h-10 flex items-center justify-center">🚫</div><div class="text-[10px] font-bold">Yok</div></button>`;
+h+=list.map(i=>{const o=owned(i);return `<button onclick="wdPick('${i.id}')" class="rounded-xl p-2 bg-white/10 text-center ${P[k]===i.id?'ring-2 ring-cyan-300':''}"><div class="h-10 flex items-center justify-center">${i.c?`<span style="width:32px;height:32px;border-radius:50%;background:${i.c};border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:15px">${cat==='color'?'':i.ic}</span>`:`<span class="text-2xl">${i.ic}</span>`}</div><div class="text-[9px] font-bold leading-tight" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:22px">${i.name}</div><div class="text-[10px] font-black ${o?'text-emerald-300':'text-amber-300'}">${o?'Sahip':'🪙 '+fmt(i.price)}</div></button>`;}).join('');
+e.innerHTML=h||'<div class="col-span-4 text-center text-xs text-slate-300 py-6">Burada henüz bir şey yok.</div>';}
+function modeBtns(){['shop','mine'].forEach(m=>{const b=document.getElementById('wd-m-'+m);b.className='px-3 py-1.5 rounded-lg text-[11px] font-black '+(mode===m?'bg-cyan-300 text-slate-950':'text-slate-300');});}
+window.wdMode=m=>{mode=m;modeBtns();grid();};
+window.wdCat=c=>{cat=c;cats();grid();};
+window.wdPick=id=>{const k=KEY[cat];P[k]=id;if(cat==='top'||cat==='bottom')P.set='';stage();grid();};
+window.wdSave=()=>{const t=price(P);if(t>Number(state.coins||0)){showToast('⚠️ '+fmt(t)+' 🪙 gerekli, altının yetmiyor!');return;}
+const c=CH();Object.keys(P).forEach(k=>{const it=CI[P[k]];if(it&&!owned(it)&&!((k==='top'||k==='bottom')&&P.set)&&!(k==='necklace'&&!isGirl()))c.owned.push(it.id);});
+state.coins=Number(state.coins||0)-t;c.look=Object.assign({},P);try{syncUI();}catch(e){}try{saveToLocalStorage();}catch(e){}stage();grid();pf();showToast(t>0?'✨ Karakter kaydedildi! -'+fmt(t)+' 🪙':'✅ Karakter kaydedildi!');};
+window.wdOpen=()=>{if(!state.gender){closeModal('modal-wardrobe');askGender();return;}P=Object.assign({},CH().look);mode='shop';cat='set';modeBtns();cats();grid();stage();};
+function pf(){const e=document.getElementById('char-slide-stage');if(e)e.innerHTML=svg(CH().look,isGirl());}
+function pager(){const tab=document.getElementById('tab-profile');if(!tab||document.getElementById('char-pager'))return;const card=tab.firstElementChild;if(!card)return;
+const p=document.createElement('div');p.id='char-pager';p.className='no-scrollbar';p.style.cssText='display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;-webkit-overflow-scrolling:touch';
+const s1=document.createElement('div');s1.style.cssText='min-width:100%;scroll-snap-align:start;flex:0 0 100%';tab.insertBefore(p,card);s1.appendChild(card);p.appendChild(s1);
+const s2=document.createElement('div');s2.style.cssText='min-width:100%;scroll-snap-align:start;flex:0 0 100%';
+s2.innerHTML='<div class="rounded-3xl p-4 text-white text-center shadow-sm" style="background:linear-gradient(180deg,#2a2563,#4c3a9a 60%,#1b1648);height:100%"><div class="text-xs font-black text-cyan-200">✨ Karakterim</div><div id="char-slide-stage" style="height:320px;display:flex;justify-content:center"></div><button onclick="openModal(\'modal-wardrobe\')" class="w-full py-2.5 rounded-xl bg-cyan-300 text-slate-950 text-xs font-black active:scale-95 transition">👗 Karakteri Giydir</button></div>';
+p.insertBefore(s2,s1);
+const d=document.createElement('div');d.id='char-dots';d.className='flex justify-center gap-1.5 -mt-1';d.innerHTML='<span class="w-2 h-2 rounded-full bg-slate-300"></span><span class="w-2 h-2 rounded-full bg-indigo-600"></span>';tab.insertBefore(d,p.nextSibling);
+p.addEventListener('scroll',()=>{const i=p.scrollLeft>p.clientWidth/2?1:0;d.children[0].className='w-2 h-2 rounded-full '+(i?'bg-slate-300':'bg-indigo-600');d.children[1].className='w-2 h-2 rounded-full '+(i?'bg-indigo-600':'bg-slate-300');});pf();}
+const _st=window.switchTab;window.switchTab=function(t){_st.apply(this,arguments);if(t==='profile'){pager();pf();setTimeout(window.charPagerReset,30);}};
+window.charPagerReset=function(){const p=document.getElementById('char-pager');if(!p)return;p.style.scrollSnapType='none';p.scrollLeft=p.clientWidth+12;setTimeout(function(){p.style.scrollSnapType='x mandatory';},60);};
+try{pager();}catch(e){}
+if(currentActiveTab==='profile'){pf();setTimeout(window.charPagerReset,30);}
+window.wdRefresh=function(){if(cat==='neck'&&!isGirl())cat='set';try{P=Object.assign({},CH().look);cats();grid();stage();}catch(e){}pf();};
+window.askGender=function(){let m=document.getElementById('modal-gender');
+if(!m){m=document.createElement('div');m.id='modal-gender';m.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(2,6,23,.92);display:none;align-items:center;justify-content:center;padding:16px';
+m.innerHTML='<div class="bg-white w-full rounded-3xl p-5 text-center space-y-3" style="max-width:360px"><div class="text-3xl">🧍</div><h3 class="font-black text-base text-slate-900">Cinsiyetini Seç</h3><p class="text-[11px] text-slate-500">Karakterin ve kıyafet seçenekleri buna göre belirlenir.</p><p class="text-[11px] font-black text-rose-600">⚠️ Bu seçim sadece bir kez yapılır, sonradan değiştirilemez.</p><div class="grid grid-cols-2 gap-2"><button onclick="setGender(\'male\')" class="py-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-sm font-black text-slate-700 active:scale-95">👦 Erkek</button><button onclick="setGender(\'female\')" class="py-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-sm font-black text-slate-700 active:scale-95">👧 Kadın</button></div></div>';
+document.body.appendChild(m);}m.style.display='flex';};
+window.setGender=function(g){if(state.gender==='male'||state.gender==='female')return;state.gender=g;if(!state.customPhoto&&['👤','🧑','👩'].includes(state.avatar))state.avatar=g==='female'?'👩':'🧑';
+document.getElementById('modal-gender').style.display='none';try{syncUI();}catch(e){}try{saveToLocalStorage();}catch(e){}wdRefresh();showToast(g==='female'?'👧 Cinsiyet: Kadın':'👦 Cinsiyet: Erkek');};
+setTimeout(function(){try{const ob=document.getElementById('modal-onboarding');if(state&&state.profileSetupDone&&!state.gender&&ob&&ob.classList.contains('hidden'))askGender();}catch(e){}},1200);
+
+/* Profil sayfası: fotoğrafa dokun -> karakter (tamamı) */
+(function(){let heroOn=false;
+const st=document.createElement('style');st.textContent='.f3-hero .f3-hero-av[data-ch]{font-size:0!important;overflow:hidden!important;box-sizing:border-box!important;padding:12px 0 8px!important;align-items:center!important;justify-content:center!important}.f3-hero .f3-hero-av[data-ch] svg{width:100%!important;height:100%!important;max-width:none!important;display:block}.f3-hero-av{cursor:pointer}';document.head.appendChild(st);
+const mine=av=>!!(av.parentElement&&av.parentElement.querySelector('.f3-set'));
+function hit(x,y){const l=document.querySelectorAll('.f3-hero-av');for(const a of l){const r=a.getBoundingClientRect();if(r.width>0&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom&&mine(a)){const pg=a.closest('.f2-pg');if(!pg||getComputedStyle(pg).display!=='none')return a;}}return null;}
+function charHtml(){return svg(CH().look,isGirl()).replace('style="height:100%;max-width:100%"','style="width:100%;height:100%;display:block"');}
+function on(av){if(av.dataset.ch)return;av.__orig=av.innerHTML;av.dataset.ch='1';av.innerHTML=charHtml();}
+function off(av){if(!av.dataset.ch)return;av.innerHTML=av.__orig||'';delete av.dataset.ch;}
+function toggle(av){if(!heroOn&&!state.gender){askGender();return;}heroOn=!heroOn;heroOn?on(av):off(av);}
+document.addEventListener('click',e=>{const a=hit(e.clientX,e.clientY);if(!a)return;e.preventDefault();e.stopPropagation();toggle(a);},true);
+let q=null;new MutationObserver(()=>{if(!heroOn)return;clearTimeout(q);q=setTimeout(()=>{document.querySelectorAll('.f3-hero-av:not([data-ch])').forEach(a=>{if(mine(a))on(a);});},30);}).observe(document.body,{childList:true,subtree:true});
+window.__heroTest={get on(){return heroOn;}};
+})();
+})();
+</script>
 </body>
 </html>
