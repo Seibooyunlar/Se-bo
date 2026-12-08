@@ -13967,7 +13967,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         </div>
         <div class="f3-pa">${mine ? `<button class="f3-pa-b" style="background:linear-gradient(90deg,#6366f1,#8b5cf6);flex:.6" data-a="openSettings">⚙️ Ayarlar</button>` : `<button class="f3-pa-b" style="background:linear-gradient(90deg,#38bdf8,#22d3ee)" data-a="friendAdd" data-id="${esc(m.id)}">➕ Arkadaş Ekle</button>`}<button class="f3-pa-b" style="background:linear-gradient(90deg,#fb7185,#f43f5e)" data-a="gpOpen" data-id="${esc(m.id)}">🎁 ${mine ? "Kendime Hediye" : "Hediye Et"}</button></div>`;
     };
-    const openProfile = id => { if (!findMember(id)) return; PF.id = id; openPage("fam2-prof", profHtml); const p = $("fam2-prof"); p.classList.add("f3-pp"); p.classList.toggle("f3-self", !!(findMember(id) || {}).self); p.classList.toggle("f3-dark", !state.profLight); p.classList.toggle("f3-nov", !!(findMember(id) || {}).self && memVip(findMember(id)) < 1); p.style.zIndex = 78; p.scrollTop = 0; };
+    const openProfile = id => { if (!findMember(id)) return; PF.id = id; openPage("fam2-prof", profHtml); const p = $("fam2-prof"); p.classList.add("f3-pp"); p.classList.toggle("f3-self", !!(findMember(id) || {}).self); p.classList.toggle("f3-dark", !state.profLight); p.classList.toggle("f3-nov", memVip(findMember(id)) < 1); p.style.zIndex = 78; p.scrollTop = 0; };
 
     /* ---- Hediye paneli (koyu) ---- */
     const GP = { to: null, tab: "hediye", gid: null, qty: 1 };
