@@ -1816,7 +1816,7 @@ body.dark-theme .mm-post.mm-vb{background:linear-gradient(#2a1d05,#141018)}
                         <span class="text-xs font-bold text-amber-200">🏴‍☠️ Çalma Aleti: <span id="capsule-raider-count">0</span></span>
                     </div>
                     <p class="text-[11px] text-slate-300 leading-relaxed">
-                        Rakibin kalkanı varsa her Çalma Aleti <strong>1 kalkan kırar</strong>. Kalkanı yoksa kasasından <strong>altın ve aktiflik çalar</strong> ve dilediğin rakip üyesini ailene alabilirsin!
+                        Rakibin kalkanı varsa her Çalma Aleti <strong>1 kalkan kırar</strong>. Kalkanı bittiyse ve <strong>sandığı varsa sandık çalar</strong>; sandığı da yoksa kasasından <strong>altın ve aktiflik çalar</strong> ve dilediğin rakip üyesini ailene alabilirsin!
                     </p>
                     <div id="rival-families-list" class="space-y-2">
                         <!-- JS ile dolacak -->
@@ -2132,7 +2132,14 @@ body.dark-theme .mm-post.mm-vb{background:linear-gradient(#2a1d05,#141018)}
                     </div>
                     <div id="my-preview-cars-list" class="space-y-1.5"></div>
                 </div>
-                <button type="button" onclick="openGameStatsFromPreview()" class="w-full flex items-center justify-between bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-2xl px-3.5 py-2.5 active:scale-[0.98] transition">
+                <div class="rounded-2xl p-3 space-y-2" style="background:linear-gradient(135deg,#0f172a,#1e293b);border:1px solid rgba(245,197,66,.45)">
+                    <div class="flex items-center justify-between text-[11px] font-black text-amber-300">
+                        <span>🏅 Ünvanlarım (<span id="my-preview-titles-count">0</span>/10)</span>
+                        <button type="button" onclick="openTitlesFromPreview()" class="text-[10px] font-black text-amber-200 underline">Nasıl kazanılır? ›</button>
+                    </div>
+                    <div id="my-preview-titles-list" class="flex flex-wrap gap-1.5"></div>
+                </div>
+        <button type="button" onclick="openGameStatsFromPreview()" class="w-full flex items-center justify-between bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-2xl px-3.5 py-2.5 active:scale-[0.98] transition">
                     <span class="text-xs font-black">🎮 Oyun İstatistikleri</span>
                     <span class="text-[11px] font-bold opacity-90">Oynanan • Kazanılan • Yenilen ›</span>
                 </button>
@@ -2334,9 +2341,29 @@ body.dark-theme .mm-post.mm-vb{background:linear-gradient(#2a1d05,#141018)}
                 </div>
                 <button onclick="closeModal('modal-app-quests')" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-bold">✕</button>
             </div>
+            <div class="px-4 pt-4">
+                <button type="button" onclick="openTitlesQuests()" class="w-full flex items-center justify-between rounded-2xl px-4 py-3 text-left active:scale-95 transition-transform" style="background:linear-gradient(135deg,#0f172a,#1e293b);border:1px solid rgba(245,197,66,.55)">
+                    <span class="text-xs font-black text-amber-300">🏅 Ünvan Görevleri<br><span class="text-[10px] font-semibold text-slate-300">Her oyunun özel ünvanını nasıl kazanırsın?</span></span>
+                    <span class="text-amber-300 font-black">›</span>
+                </button>
+            </div>
             <div id="app-quests-list" class="p-4 space-y-2.5 max-h-[70vh] overflow-y-auto no-scrollbar">
                 <!-- Görev kartları JS ile render edilir -->
             </div>
+        </div>
+    </div>
+
+    <!-- ÜNVAN GÖREVLERİ MODALI -->
+    <div id="modal-titles" onclick="closeModalOnBackdrop(event, 'modal-titles')" class="hidden fixed inset-0 modal-backdrop z-50 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-[400px] rounded-3xl overflow-hidden shadow-2xl" style="border:1px solid rgba(245,197,66,.6)">
+            <div class="p-4 text-white flex items-center justify-between" style="background:linear-gradient(135deg,#0f172a,#1e293b 60%,#3b2a05)">
+                <div>
+                    <h3 class="font-black text-sm" style="color:#fcd34d">🏅 Ünvan Görevleri</h3>
+                    <p class="text-[11px] text-slate-300">Ünvanı kazanmak için yapman gerekenler. Kazandığın ünvanlar profilinde görünür.</p>
+                </div>
+                <button onclick="closeModal('modal-titles')" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-bold">✕</button>
+            </div>
+            <div id="titles-list" class="p-4 space-y-2.5 max-h-[70vh] overflow-y-auto no-scrollbar"></div>
         </div>
     </div>
 
@@ -3012,7 +3039,9 @@ body.dark-theme .mm-post.mm-vb{background:linear-gradient(#2a1d05,#141018)}
         claimedGameQuests: [],
         friends: [],
         fullAccountUnlocked: false,
-        googleAccount: null
+        googleAccount: null,
+        ownedTitles: [],
+        titleProg: {}
     };
 
     let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -3723,6 +3752,8 @@ body.dark-theme .mm-post.mm-vb{background:linear-gradient(#2a1d05,#141018)}
         if (modalId === "modal-gift-wall") renderGiftWallModal();
         if (modalId === "modal-bestie") renderBestieModal();
         if (modalId === "modal-app-quests") renderAppQuestsModal();
+        if (modalId === "modal-titles") { try { renderTitlesModal(); } catch (e) {} }
+        if (modalId === "modal-my-profile-preview") { try { renderProfileTitles(); } catch (e) {} }
         if (modalId === "modal-online") renderOnlineModal();
         if (modalId === "modal-settings") { try { fillSettingsProfile(); } catch (e) {} }
         if (modalId === "modal-edit-profile") {
@@ -6996,6 +7027,7 @@ body.dark-theme .mm-post.mm-vb{background:linear-gradient(#2a1d05,#141018)}
         $("am-sab").onclick = () => toggleSab();
 
         const killPlayerReal = (killer, victim) => {
+            if (killer.isMe) { try { window.titleEvent && window.titleEvent("kill"); } catch (e) {} }
             victim.alive = false;
             if (victim.isMe) sfx.death();
             else if (!killer.isMe && Math.hypot(victim.x - me.x, victim.y - me.y) < 380) sfx.kill(0.55);
@@ -10876,7 +10908,7 @@ function syncUI() {
             topVip.className = `text-[10px] font-black px-1.5 py-0.5 rounded-full shadow-sm ${vipLv > 0 ? `vip-badge-${vipLv}` : "bg-amber-400 text-slate-900"}`;
         }
         if (topCharm) { topCharm.textContent = charmTier.icon; applyCharmBadge(topCharm, charmTier.icon); }
-        if (topTitle) { const t = getDisplayTitle(); topTitle.textContent = t; topTitle.classList.toggle("hidden", !t); }
+        if (topTitle) { const t = getDisplayTitle(); topTitle.textContent = t; topTitle.classList.toggle("hidden", !t); try { titleLux(topTitle, t); } catch (e) {} }
         if (topLv) topLv.textContent = String(levelNum);
         if (topCoins) topCoins.textContent = coinsNum.toLocaleString("tr-TR");
         if (shopCoins) shopCoins.textContent = coinsNum.toLocaleString("tr-TR");
@@ -10919,7 +10951,7 @@ function syncUI() {
             pVip.textContent = vipLabelText;
             pVip.className = `text-[10px] font-black px-2 py-0.5 rounded-full ${vipLv > 0 ? `vip-badge-${vipLv}` : "bg-amber-400 text-slate-900"}`;
         }
-        if (pTitle) { const t = getDisplayTitle(); pTitle.textContent = t; pTitle.classList.toggle("hidden", !t); }
+        if (pTitle) { const t = getDisplayTitle(); pTitle.textContent = t; pTitle.classList.toggle("hidden", !t); try { titleLux(pTitle, t); } catch (e) {} }
         if (pId) pId.textContent = state.userId || "247153324";
         const pInfo = document.getElementById("profile-personal-info");
         if (pInfo) { const t = getPersonalInfoText(); pInfo.textContent = t; pInfo.classList.toggle("hidden", !t); }
@@ -11060,7 +11092,7 @@ function openMyProfilePreview() {
             vipEl.textContent = formatVipLabel(vipLv);
             vipEl.className = `text-[10px] font-black px-2 py-0.5 rounded-full ${vipLv > 0 ? `vip-badge-${vipLv}` : "bg-amber-400 text-slate-900"}`;
         }
-        if (titleEl) { const t = getDisplayTitle(); titleEl.textContent = t; titleEl.classList.toggle("hidden", !t); }
+        if (titleEl) { const t = getDisplayTitle(); titleEl.textContent = t; titleEl.classList.toggle("hidden", !t); try { titleLux(titleEl, t); } catch (e) {} }
         if (idEl) idEl.textContent = state.userId || "247153324";
         const infoEl = document.getElementById("my-preview-personal-info");
         if (infoEl) { const t = getPersonalInfoText(); infoEl.textContent = t; infoEl.classList.toggle("hidden", !t); }
@@ -11512,6 +11544,7 @@ function recordGameResult(gameId, won) {
         const st = state.gameStats[gameId] || (state.gameStats[gameId] = { played: 0, won: 0, lost: 0 });
         st.played = Number(st.played || 0) + 1;
         if (won) st.won = Number(st.won || 0) + 1; else st.lost = Number(st.lost || 0) + 1;
+        try { titleCheck(); } catch (e) {}
         saveToLocalStorage();
         try { window.__ttlCheck && window.__ttlCheck(); } catch (e) {}
     } catch (e) { console.error("recordGameResult hatası:", e); }
@@ -12261,17 +12294,21 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     };
     /* Rakip ailelerin koruma kalkanları: seviyeye göre bol ve rastgele dağıtılır, her gün rastgele yenilenir */
     const shieldCap = lv => Math.max(1, Number(lv) || 1) * 12;
+    /* Rakip ailelerin sandıkları: kalkan bitince çalınabilir */
+    const cleanChests = inv => { const o = {}; [0, 1, 2].forEach(k => { o[k] = Math.max(0, Math.floor(Number(inv && inv[k]) || 0)); }); return o; };
+    const chestN = r => { const c = r && r.chests; return c ? [0, 1, 2].reduce((s, k) => s + Math.max(0, Number(c[k]) || 0), 0) : 0; };
     const rivShields = () => {
         const list = state.rivalFamilies; if (!Array.isArray(list)) return;
         list.forEach(r => {
             const lv = Math.max(1, Math.min(11, Number(r.level) || 1));
             if (r.real) return;
             if (r.shV !== 2) { r.shields = rnd(lv * 3, lv * 9); r.shV = 2; }
+            if (r.chV !== 1) { r.chests = cleanChests({ 0: rnd(0, 2 + Math.floor(lv / 3)), 1: lv >= 2 ? rnd(0, 1 + Math.floor(lv / 4)) : 0, 2: lv >= 4 ? rnd(0, Math.floor(lv / 4)) : 0 }); r.chV = 1; }
         });
         const d = dayStr();
         if (state.rivShieldDay !== d) {
             state.rivShieldDay = d;
-            list.forEach(r => { if (r.real) return; const lv = Math.max(1, Math.min(11, Number(r.level) || 1)); if (Math.random() < 0.7) r.shields = Math.min(shieldCap(lv), Number(r.shields || 0) + rnd(1, lv * 3)); });
+            list.forEach(r => { if (r.real) return; const lv = Math.max(1, Math.min(11, Number(r.level) || 1)); if (Math.random() < 0.7) r.shields = Math.min(shieldCap(lv), Number(r.shields || 0) + rnd(1, lv * 3)); if (Math.random() < 0.5) { r.chests = cleanChests(r.chests); r.chests[0] = Math.min(10, r.chests[0] + rnd(1, 1 + Math.floor(lv / 4))); } });
         }
     };
     /* Gelen baskın: kim saldırdı, ne alındı kaydedilir (Çal Geçmişi) */
@@ -12329,14 +12366,14 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         state.deadFams[id] = 1;
         if (Array.isArray(state.rivalFamilies)) state.rivalFamilies = state.rivalFamilies.filter(r => r.id !== id);
     };
-    const rivalFromFam = (f, roster, sh) => { const any = (roster || [])[0]; return { id: f.id, name: f.name, slogan: f.slogan || "", emblem: f.emblem || "🏰", emblemPhoto: f.emblemPhoto || null, level: Number(f.level) || 1, vault: Number(f.vault) || 0, activity: Number(f.activity) || 0, shields: Math.max(0, Number(sh != null ? sh : f.shields) || 0), real: 1, recruitableMember: { name: any ? any.name : "Aras", avatar: any ? any.avatar : "🧑", activity: 3000 } }; };
+    const rivalFromFam = (f, roster, sh, inv) => { const any = (roster || [])[0]; return Object.assign(inv ? { chests: cleanChests(inv) } : {}, { id: f.id, name: f.name, slogan: f.slogan || "", emblem: f.emblem || "🏰", emblemPhoto: f.emblemPhoto || null, level: Number(f.level) || 1, vault: Number(f.vault) || 0, activity: Number(f.activity) || 0, shields: Math.max(0, Number(sh != null ? sh : f.shields) || 0), real: 1, recruitableMember: { name: any ? any.name : "Aras", avatar: any ? any.avatar : "🧑", activity: 3000 } }); };
     const syncVaultRivals = () => {
         if (!Array.isArray(state.rivalFamilies)) return;
         const cur = state.family ? state.family.id : null, vault = state.famVault || {}, dead = state.deadFams || {};
         state.rivalFamilies = state.rivalFamilies.filter(r => !dead[r.id]);
         Object.keys(vault).forEach(id => {
             const sv = vault[id]; if (!sv || !sv.fam || id === cur) return;
-            const i = state.rivalFamilies.findIndex(r => r.id === id), e = rivalFromFam(sv.fam, sv.f2 && sv.f2.roster, sv.f2 ? sv.f2.shieldVal : null);
+            const i = state.rivalFamilies.findIndex(r => r.id === id), e = rivalFromFam(sv.fam, sv.f2 && sv.f2.roster, sv.f2 ? sv.f2.shieldVal : null, sv.f2 ? sv.f2.inv : null);
             if (i < 0) state.rivalFamilies.push(e); else state.rivalFamilies[i] = Object.assign({}, state.rivalFamilies[i], e);
         });
     };
@@ -12746,18 +12783,24 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         const tab = UI.stealTab || "list", nlog = (F2.raidLog || []).length;
         const tabs = `<div class="f2-seg" style="margin:4px 0 10px"><button class="${tab === "list" ? "on" : ""}" data-a="stealTab" data-t="list">🏴‍☠️ Çal</button><button class="${tab === "hist" ? "on" : ""}" data-a="stealTab" data-t="hist">📜 Geçmiş (${nlog})</button></div>`;
         if (tab === "hist") return sheet(`<h3>🏴‍☠️ Çal Geçmişi</h3>${tabs}<div class="f2-rivals">${raidsHtml()}</div><div class="f2-one"><button data-a="closeSheet">Kapat</button></div>`);
-        sheet(`<h3>🏴‍☠️ Rakip Ailelere Baskın <small style="font-size:12px;opacity:.7">(${rv.length} aile)</small></h3>${tabs}<div class="f2-hint">Çalma Aleti: <b>${Number(state.family.raiders || 0)}</b> • İstediğin aileyi seç ve <b>Çal</b>'a bas. Rakip kalkanları gizli: kalkan varsa alet önce kalkanı kırar, yoksa hazineden fon çalar.</div>
+        sheet(`<h3>🏴‍☠️ Rakip Ailelere Baskın <small style="font-size:12px;opacity:.7">(${rv.length} aile)</small></h3>${tabs}<div class="f2-hint">Çalma Aleti: <b>${Number(state.family.raiders || 0)}</b> • İstediğin aileyi seç ve <b>Çal</b>'a bas. Rakip kalkanları gizli: kalkan varsa alet önce kalkanı kırar, kalkan bitince sandığı olan ailelerden 📦 sandık çalar, sandığı da yoksa hazineden fon çalar.</div>
             <input id="f2-rvq" type="search" placeholder="Aile ara…" autocomplete="off" oninput="var q=this.value.toLocaleLowerCase('tr');document.querySelectorAll('#fam2-sheet .f2-riv').forEach(function(e){e.style.display=e.dataset.n.indexOf(q)>-1?'':'none'})">
-            <div class="f2-rivals">${rv.map(r => `<div class="f2-riv" data-n="${esc(String(r.name).toLocaleLowerCase("tr"))}"><span class="f3-remb" data-a="raidFam" data-id="${esc(r.id)}" style="cursor:pointer"><img src="${esc(r.emblemPhoto || famPic(r.emblem || "🏰", r.id))}" alt=""></span><div style="flex:1;min-width:0"><b data-a="raidFam" data-id="${esc(r.id)}" style="cursor:pointer">${esc(r.name)}</b><small><b class="f2-lvc-${lvTone(Number(r.level) || 1)}">Lv.${r.level}</b> • 👛 ${fmt(r.vault)}</small>${lastIn[r.id] ? `<small class="f2-stoln">🏴‍☠️ ${agoTxt(lastIn[r.id])} ailenden çalındı</small>` : ""}</div><button data-a="stealGo" data-id="${esc(r.id)}" ${Number(r.vault || 0) <= 0 ? "disabled" : ""}>${Number(r.vault || 0) <= 0 ? "Fon bitti" : "Çal"}</button></div>`).join("")}</div>
+            <div class="f2-rivals">${rv.map(r => `<div class="f2-riv" data-n="${esc(String(r.name).toLocaleLowerCase("tr"))}"><span class="f3-remb" data-a="raidFam" data-id="${esc(r.id)}" style="cursor:pointer"><img src="${esc(r.emblemPhoto || famPic(r.emblem || "🏰", r.id))}" alt=""></span><div style="flex:1;min-width:0"><b data-a="raidFam" data-id="${esc(r.id)}" style="cursor:pointer">${esc(r.name)}</b><small><b class="f2-lvc-${lvTone(Number(r.level) || 1)}">Lv.${r.level}</b> • 👛 ${fmt(r.vault)}${chestN(r) ? ` • 📦 ${chestN(r)}` : ""}</small>${lastIn[r.id] ? `<small class="f2-stoln">🏴‍☠️ ${agoTxt(lastIn[r.id])} ailenden çalındı</small>` : ""}</div><button data-a="stealGo" data-id="${esc(r.id)}" ${Number(r.vault || 0) <= 0 && !chestN(r) ? "disabled" : ""}>${Number(r.vault || 0) <= 0 && !chestN(r) ? "Fon bitti" : "Çal"}</button></div>`).join("")}</div>
             <div class="f2-one"><button data-a="closeSheet">Kapat</button></div>`);
     };
     const doSteal = id => {
         const r = (state.rivalFamilies || []).find(x => x.id === id); if (!r) return;
         if (Number(state.family.raiders || 0) <= 0) return toast("⚠️ Çalma Aletin yok! Aile Mağazası'ndan alabilirsin.");
-        if (Number(r.vault || 0) <= 0) return toast(`⚠️ ${r.name} ailesinin fonu bitti, çalınacak bir şey yok!`);
+        if (Number(r.vault || 0) <= 0 && !chestN(r)) return toast(`⚠️ ${r.name} ailesinin fonu bitti, çalınacak bir şey yok!`);
         state.family.raiders -= 1;
         const ent = { id: "r" + Date.now().toString(36) + rnd(10, 99), t: Date.now(), dir: "out", fam: r.name, famId: r.id, by: myName(), kind: "fund", amt: 0, retal: "wait" };
         if (Number(r.shields || 0) > 0) { r.shields -= 1; ent.kind = "shield"; ent.amt = 1; myAct(20); feed(myName(), `${r.name} ailesinin kalkanını kırdı`, undefined, { tf: r.id }); toast(`🛡️ ${r.name} kalkanı kırıldı!`); }
+        else if (chestN(r) > 0) {
+            const have = [0, 1, 2].filter(k => Number((r.chests || {})[k]) > 0), k = pick(have), cn = CHESTS[k] ? CHESTS[k].name : "Sandık";
+            r.chests[k] = Number(r.chests[k]) - 1; F2.inv = F2.inv || { 0: 0, 1: 0, 2: 0 }; F2.inv[k] = (F2.inv[k] || 0) + 1;
+            ent.kind = "chest"; ent.amt = 1; ent.chest = k; myAct(60);
+            feed(myName(), `${r.name} ailesinin kalkanı bitince sandığını çaldı: ${cn}!`, undefined, { tf: r.id }); toast(`📦 ${cn} çalındı → Sandıklarım'a eklendi!`);
+        }
         else { const amt = Math.min(Number(r.vault || 0), Math.max(100, Math.min(Math.floor(Number(r.vault || 0) * 0.1), 5000))); r.vault = Math.max(0, Number(r.vault || 0) - amt); state.family.vault = Number(state.family.vault || 0) + amt; ent.amt = amt; myAct(40); feed(myName(), `${r.name} ailesinden ${fmt(amt)} Aile Fonu çaldı!`, undefined, { tf: r.id }); toast(`🏴‍☠️ ${fmt(amt)} 👛 çalındı!`); }
         pushLog("raidLog", ent);
         /* Rakip karşılık verebilir ya da vermeyebilir */
@@ -12770,7 +12813,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
             const sh = $("fam2-sheet"), hb = sh && sh.querySelector(".f2-hint b");
             if (hb) hb.textContent = Number(state.family.raiders || 0);
             const gb = sh && sh.querySelector('[data-a="stealGo"][data-id="' + r.id + '"]');
-            if (gb) { const row = gb.closest(".f2-riv"), sm = row && row.querySelector("small"); if (sm) sm.innerHTML = `<b class="f2-lvc-${lvTone(Number(r.level) || 1)}">Lv.${r.level}</b> • 👛 ${fmt(r.vault)}`; if (Number(r.vault || 0) <= 0) { gb.disabled = true; gb.textContent = "Fon bitti"; } }
+            if (gb) { const row = gb.closest(".f2-riv"), sm = row && row.querySelector("small"); if (sm) sm.innerHTML = `<b class="f2-lvc-${lvTone(Number(r.level) || 1)}">Lv.${r.level}</b> • 👛 ${fmt(r.vault)}${chestN(r) ? ` • 📦 ${chestN(r)}` : ""}`; if (Number(r.vault || 0) <= 0 && !chestN(r)) { gb.disabled = true; gb.textContent = "Fon bitti"; } }
             const hist = sh && sh.querySelector('[data-a="stealTab"][data-t="hist"]'); if (hist) hist.textContent = `📜 Geçmiş (${(F2.raidLog || []).length})`;
         } catch (e) { stealSheet(); }
     };
@@ -12782,9 +12825,9 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         const byLk = `<u class="f2-lk" data-a="raidBy" data-id="${esc(byId)}">${esc(e.by)}</u>`;
         let ic, h, sub;
         if (e.dir === "out") {
-            ic = e.kind === "shield" ? "🛡️" : "💰";
-            h = e.kind === "shield" ? `${famLk} ailesinin kalkanı kırıldı` : `${famLk} ailesinden ${fmt(e.amt)} Aile Fonu çalındı`;
-            sub = `Çalan: <b>${byLk}</b> • Alan: ${e.kind === "shield" ? "—" : "Aile Hazinesi"}${e.retal ? " • " + rt[e.retal] : ""}`;
+            ic = e.kind === "shield" ? "🛡️" : e.kind === "chest" ? "📦" : "💰";
+            h = e.kind === "shield" ? `${famLk} ailesinin kalkanı kırıldı` : e.kind === "chest" ? `${famLk} ailesinden sandık çalındı (${esc(CHESTS[e.chest] ? CHESTS[e.chest].name : "Sandık")})` : `${famLk} ailesinden ${fmt(e.amt)} Aile Fonu çalındı`;
+            sub = `Çalan: <b>${byLk}</b> • Alan: ${e.kind === "shield" ? "—" : e.kind === "chest" ? "Sandıklarım" : "Aile Hazinesi"}${e.retal ? " • " + rt[e.retal] : ""}`;
         } else {
             ic = e.kind === "shield" ? "🛡️" : e.kind === "fund" ? "🏴‍☠️" : "🫥";
             h = e.kind === "shield" ? `${famLk} ailesi kalkanımızı ${fmt(e.amt)} azalttı` : e.kind === "fund" ? `${famLk} ailesi ${fmt(e.amt)} Aile Fonu çaldı` : `${famLk} ailesi saldırdı, alınacak fon yoktu`;
@@ -13947,15 +13990,14 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         const ev = (F2 ? F2.feed : []).filter(e => e.who === m.name).slice(0, 3);
         const evIc = s => /kapsül/i.test(s) ? "🎰" : /fon|bağış|katkı/i.test(s) ? "👛" : /hediye/i.test(s) ? "🎁" : "✨";
         const top = wl.slice(0, 2), kW = m.wk, kT = m.tot, aW = m.awk, aT = m.atot;
-        return `<div class="f3-hero"><button class="f3-hb" data-a="pgClose" data-id="fam2-prof">‹</button>${mine ? `<button class="f3-hb f3-set f3-pt" data-a="profTheme">${state.profLight ? "🌙" : "☀️"}</button><button class="f3-hb f3-set" data-a="openSettings">⚙️</button>` : ""}<div class="f3-hero-av">${ph ? `<img src="${esc(ph)}" alt="">` : esc(m.avatar || "🧑")}</div></div>
+        return `<div class="f3-hero"><button class="f3-hb" data-a="pgClose" data-id="fam2-prof">‹</button>${mine ? `<button class="f3-hb f3-set f3-pt" data-a="profTheme">${state.profLight ? "🌙" : "☀️"}</button><button class="f3-hb f3-set" data-a="openSettings">⚙️</button>` : `<button class="f3-hb f3-pt f3-pto" data-a="profTheme">${state.profLight ? "🌙" : "☀️"}</button>`}<div class="f3-hero-av">${ph ? `<img src="${esc(ph)}" alt="">` : esc(m.avatar || "🧑")}</div></div>
         <div class="f3-psheet">
             <div class="f3-pn"><span class="f3-nm2">⊰${esc(m.name)}</span>${mine ? " <small>(Sen)</small>" : ""}${m.guest ? "" : tagBadge()}</div>
             <div class="f3-pc">🇹🇷 Türkiye</div>
-            <div class="f3-chips">${mine ? `<span class="f3-vip f3-tap" data-a="vipTiers" data-id="${esc(m.id)}">👑 ${vip > 0 ? "VIP " + vip : "Normal Üye"}</span>` : ""}<span class="f3-lvchip f3-tap" data-a="lvTiers" data-id="${esc(m.id)}">Lv.${memLevel(m)}</span><span class="f3-cz f3-tap" style="${charmStyle(ti.icon)}" data-a="charmTiers" data-id="${esc(m.id)}">${ti.icon} ${fmt(charm)}</span></div>
+            <div class="f3-chips"><span class="f3-vip f3-tap" data-a="vipTiers" data-id="${esc(m.id)}">👑 ${vip > 0 ? "VIP " + vip : "Normal Üye"}</span><span class="f3-lvchip f3-tap" data-a="lvTiers" data-id="${esc(m.id)}">Lv.${memLevel(m)}</span><span class="f3-cz f3-tap" style="${charmStyle(ti.icon)}" data-a="charmTiers" data-id="${esc(m.id)}">${ti.icon} ${fmt(charm)}</span></div>
             <div class="f3-pid">ID:${esc(memId(m))} <button data-a="copyId" data-id="${esc(m.id)}">⧉</button></div>
             ${medalRow(m, wl, tot)}
             ${mine && window.__ttlGrid ? window.__ttlGrid() : ""}
-            <span class="f3-vip f3-vip0 f3-tap" data-a="vipTiers" data-id="${esc(m.id)}">${vip > 0 ? "VIP " + vip : "Normal Üye"}</span>
             ${mine ? `<div class="f3-h f3-kes f3-tap" data-a="discAll" data-id="${esc(m.id)}"><b>Keşfet <span>${ev.length}</span></b><i>›</i></div>
             <div class="f3-disc">${ev.length ? ev.map(e => `<div><span>${evIc(e.text)}</span><small>${esc(String(e.text).slice(0, 48))}</small></div>`).join("") : `<p class="f3-dim">Henüz bir an yok.</p>`}</div>` : opBlock(m)}
             ${mine ? momBlock() : ""}
@@ -16794,5 +16836,142 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
 </script>
 
 
+<style>.f3-hb.f3-pto{left:auto!important;right:8px!important;top:16px!important;font-size:28px!important}.f3-dark .f3-hb.f3-pto{top:14px!important;font-size:24px!important}</style>
+
+<script>
+/* ===== Oyun ünvanları: her oyuna özel + "Para Bende" (24 saatte 100.000 altın harca) ===== */
+(function () {
+    var S = function () { return window.state || state; };
+    var P = function () { var s = S(); if (!s.titleProg || typeof s.titleProg !== "object") s.titleProg = {}; return s.titleProg; };
+    var won = function (id) { var g = (S().gameStats || {})[id] || {}; return Number(g.won || 0); };
+    var DAY = 24 * 3600 * 1000, SPEND_GOAL = 100000;
+    function spent24() {
+        var p = P(), now = Date.now(), a = Array.isArray(p.spend) ? p.spend : [];
+        return a.reduce(function (sum, e) { return now - e[0] <= DAY ? sum + e[1] : sum; }, 0);
+    }
+    var TITLE_DEFS = [
+        { id: "seri_katil", game: "🕵️ Katili Bul", icon: "🔪", name: "SERİ KATİL", how: "Katili Bul oyununda KATİL olarak toplam 20 kişiyi öldür.", goal: 20, prog: function () { return Number(P().kills || 0); } },
+        { id: "asfalt_krali", game: "🏎️ 3D Araba Yarışı", icon: "🏁", name: "ASFALT KRALI", how: "3D Araba Yarışı'nda 10 yarış kazan (skor 500 ve üstü).", goal: 10, prog: function () { return won("racing"); } },
+        { id: "dev_solucan", game: "🐍 Solucan Arena", icon: "🐍", name: "DEV SOLUCAN", how: "Solucan Arena'da 10 maç kazan.", goal: 10, prog: function () { return won("worm"); } },
+        { id: "zirhli_komutan", game: "🪖 Tank Düellosu", icon: "🪖", name: "ZIRHLI KOMUTAN", how: "Tank Düellosu'nda 10 düello kazan.", goal: 10, prog: function () { return won("tank"); } },
+        { id: "uno_ustasi", game: "🃏 UNO Parti", icon: "🃏", name: "UNO USTASI", how: "UNO Parti'de 10 el kazan.", goal: 10, prog: function () { return won("uno"); } },
+        { id: "dahi", game: "🧠 Bilgi Testi", icon: "🧠", name: "DAHİ", how: "Bilgi Testi'ni 10 kez kazan (10 sorudan 6 ve üstü doğru).", goal: 10, prog: function () { return won("quiz"); } },
+        { id: "hafiza_ustasi", game: "🧩 Aynısını Bul", icon: "🧩", name: "HAFIZA USTASI", how: "Aynısını Bul'da 10 bölümü tamamla.", goal: 10, prog: function () { return won("match"); } },
+        { id: "gol_krali", game: "⚽ 1v1 Kale Gol", icon: "⚽", name: "GOL KRALI", how: "1v1 Kale Gol'de 10 maç kazan.", goal: 10, prog: function () { return won("goal1v1"); } },
+        { id: "usta_hirsiz", game: "🥷 Soygun Oyunu", icon: "🥷", name: "USTA HIRSIZ", how: "Soygun Oyunu'nda 10 soygunu başarıyla tamamla.", goal: 10, prog: function () { return won("robbery"); } },
+        { id: "para_bende", game: "💰 Genel", icon: "💸", name: "PARA BENDE", how: "24 saat içinde toplam 100.000 🪙 altın harca.", goal: SPEND_GOAL, prog: spent24 }
+    ];
+    var label = function (d) { return d.icon + " " + d.name; };
+    var fmt = function (n) { return Number(n || 0).toLocaleString("tr-TR"); };
+    var owned = function (id) { var s = S(); return Array.isArray(s.ownedTitles) && s.ownedTitles.indexOf(id) >= 0; };
+
+    var st = document.createElement("style");
+    st.textContent = ".title-lux,.gt-lux{display:inline-block;padding:1px 10px;border-radius:99px;font-weight:900!important;letter-spacing:.8px;color:#3b2500!important;-webkit-text-fill-color:#3b2500;background:linear-gradient(110deg,#fff3b0 0%,#f5c542 28%,#c8921b 52%,#ffe08a 74%,#b9800f 100%);background-size:220% 100%;border:1px solid #fff0b8;box-shadow:0 0 0 1px #8a5a00,0 2px 8px rgba(245,197,66,.5),inset 0 1px 0 rgba(255,255,255,.7);text-shadow:0 1px 0 rgba(255,255,255,.55);animation:gtgold 3.2s linear infinite}@keyframes gtgold{0%{background-position:0 0}100%{background-position:220% 0}}.gt-chip{border:0;cursor:pointer;font-size:11px;-webkit-tap-highlight-color:transparent}.gt-chip.on{outline:2px solid #fff;outline-offset:1px}@keyframes gtpop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}";
+    document.head.appendChild(st);
+
+    window.titleLux = function (el, text) {
+        if (!el) return;
+        el.classList.toggle("title-lux", TITLE_DEFS.some(function (d) { return text === label(d); }));
+    };
+
+    function award(d) {
+        var s = S();
+        if (!Array.isArray(s.ownedTitles)) s.ownedTitles = [];
+        if (s.ownedTitles.indexOf(d.id) >= 0) return;
+        s.ownedTitles.push(d.id);
+        var cur = String(s.customTitle || "");
+        if (!cur || cur.indexOf("YENİ ÜYE") >= 0) { s.customTitle = label(d); s.selectedTitleId = d.id; }
+        try { saveToLocalStorage(); } catch (e) {}
+        try { syncUI(); } catch (e) {}
+        try { showToast("🏅 Yeni ünvan: " + label(d)); } catch (e) {}
+        popup(d);
+        try { renderTitlesModal(); renderProfileTitles(); } catch (e) {}
+    }
+    function popup(d) {
+        var old = document.getElementById("gt-popup"); if (old) old.remove();
+        var el = document.createElement("div");
+        el.id = "gt-popup";
+        el.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,.78);display:flex;align-items:center;justify-content:center;padding:20px";
+        el.innerHTML = '<div style="background:linear-gradient(160deg,#0f172a,#1e293b 60%,#3b2a05);border:2px solid #f5c542;border-radius:24px;padding:22px 20px;max-width:320px;width:100%;text-align:center;color:#fff;box-shadow:0 0 40px rgba(245,197,66,.45);animation:gtpop .35s ease-out">' +
+            '<div style="font-size:44px">' + d.icon + '</div><div style="font-size:12px;font-weight:900;color:#fcd34d;letter-spacing:2px;margin:4px 0 8px">YENİ ÜNVAN KAZANDIN!</div>' +
+            '<div class="gt-lux" style="font-size:18px;padding:4px 16px">' + d.icon + ' ' + d.name + '</div>' +
+            '<div style="font-size:11px;color:#cbd5e1;margin:10px 0 14px">' + d.game + ' • ' + d.how + '</div>' +
+            '<button type="button" data-a="eq" style="border:0;border-radius:14px;background:#f5c542;color:#3b2500;font-weight:900;padding:10px 18px;margin-right:6px">Tak</button>' +
+            '<button type="button" data-a="ok" style="border:0;border-radius:14px;background:#334155;color:#fff;font-weight:900;padding:10px 18px">Tamam</button></div>';
+        document.body.appendChild(el);
+        el.addEventListener("click", function (e) {
+            var b = e.target.closest("[data-a]");
+            if (!b && e.target !== el) return;
+            if (b && b.dataset.a === "eq") window.equipTitle(d.id);
+            el.remove();
+        });
+    }
+    window.titleCheck = function () {
+        var s = S(); if (!s) return;
+        if (!Array.isArray(s.ownedTitles)) s.ownedTitles = [];
+        TITLE_DEFS.forEach(function (d) { if (s.ownedTitles.indexOf(d.id) < 0 && d.prog() >= d.goal) award(d); });
+    };
+    window.titleEvent = function (ev) {
+        if (ev === "kill") { var p = P(); p.kills = Number(p.kills || 0) + 1; try { saveToLocalStorage(); } catch (e) {} window.titleCheck(); }
+    };
+    window.equipTitle = function (id) {
+        var d = TITLE_DEFS.filter(function (x) { return x.id === id; })[0], s = S();
+        if (!d || !owned(id)) return;
+        s.customTitle = label(d); s.selectedTitleId = id;
+        try { saveToLocalStorage(); } catch (e) {}
+        try { syncUI(); } catch (e) {}
+        try { showToast("🏅 Ünvan takıldı: " + label(d)); } catch (e) {}
+        try { renderTitlesModal(); renderProfileTitles(); } catch (e) {}
+    };
+    window.renderProfileTitles = function () {
+        var list = document.getElementById("my-preview-titles-list"), cnt = document.getElementById("my-preview-titles-count");
+        var s = S(), mine = TITLE_DEFS.filter(function (d) { return owned(d.id); });
+        if (cnt) cnt.textContent = String(mine.length);
+        if (!list) return;
+        list.innerHTML = mine.length ? mine.map(function (d) {
+            return '<button type="button" class="gt-lux gt-chip' + (String(s.customTitle) === label(d) ? " on" : "") + '" onclick="equipTitle(\'' + d.id + '\')" title="Tak">' + label(d) + '</button>';
+        }).join("") : '<span class="text-[11px] text-slate-400 italic">Henüz ünvan yok. Oyun oyna, ünvanları topla!</span>';
+    };
+    window.renderTitlesModal = function () {
+        var el = document.getElementById("titles-list"); if (!el) return;
+        var s = S();
+        el.innerHTML = TITLE_DEFS.map(function (d) {
+            var has = owned(d.id), v = Math.min(d.goal, d.prog()), pct = Math.round(v / d.goal * 100), eq = String(s.customTitle) === label(d);
+            var btn = has ? (eq ? '<span class="text-[11px] font-black text-emerald-600 shrink-0">Takılı ✓</span>'
+                : '<button type="button" onclick="equipTitle(\'' + d.id + '\')" class="px-3 py-1.5 rounded-xl text-[11px] font-black shrink-0 bg-amber-400 text-slate-900 active:scale-95">Tak</button>')
+                : '<span class="text-lg shrink-0">🔒</span>';
+            return '<div class="p-3 rounded-2xl border ' + (has ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-slate-50') + '">' +
+                '<div class="flex items-center justify-between gap-2"><div class="min-w-0">' +
+                '<div class="text-[10px] font-bold text-slate-500">' + d.game + '</div>' +
+                '<div class="mt-0.5"><span class="gt-lux" style="font-size:12px">' + label(d) + '</span></div></div>' + btn + '</div>' +
+                '<div class="text-[11px] text-slate-600 font-semibold mt-1.5">' + d.how + '</div>' +
+                '<div class="flex items-center gap-2 mt-1.5"><div class="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full" style="width:' + (has ? 100 : pct) + '%;background:linear-gradient(90deg,#f5c542,#c8921b)"></div></div>' +
+                '<span class="text-[10px] font-black text-slate-500 shrink-0">' + (has ? "Kazanıldı" : fmt(v) + "/" + fmt(d.goal)) + '</span></div></div>';
+        }).join("");
+    };
+    window.openTitlesQuests = function () { try { closeModal("modal-app-quests"); } catch (e) {} openModal("modal-titles"); };
+    window.openTitlesFromPreview = function () { try { closeModal("modal-my-profile-preview"); } catch (e) {} openModal("modal-titles"); };
+
+    /* Altın harcama takibi: bakiye düştüğü her an harcama sayılır (son 24 saat) */
+    var lastCoins = null, lastRef = null;
+    setInterval(function () {
+        try {
+            var s = S(); if (!s) return;
+            var c = Number(s.coins || 0);
+            if (lastRef !== s || lastCoins === null) { lastRef = s; lastCoins = c; return; }
+            if (c < lastCoins) {
+                var p = P(), now = Date.now(), a = Array.isArray(p.spend) ? p.spend : (p.spend = []), diff = lastCoins - c;
+                var e = a[a.length - 1];
+                if (e && now - e[0] < 60000) e[1] += diff; else a.push([now, diff]);
+                p.spend = a.filter(function (x) { return now - x[0] <= DAY; }).slice(-2000);
+                try { saveToLocalStorage(); } catch (er) {}
+            }
+            lastCoins = c;
+            window.titleCheck();
+        } catch (e) {}
+    }, 700);
+    setTimeout(function () { try { window.titleCheck(); syncUI(); } catch (e) {} }, 1200);
+})();
+</script>
 </body>
 </html>
