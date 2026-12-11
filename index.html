@@ -1185,12 +1185,13 @@ body.dark-theme #modal-settings .st-box{--bg:#0b1020;--card:#161d33;--tx:#e8ebf5
 .st-pw{display:flex;gap:8px}.st-pw input{flex:1}.st-pw .st-btn{padding:10px 16px}
 .st-reset{margin:4px 0 6px;padding:12px;background:transparent;border:0;color:var(--sub);font-size:12px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 /* Fotoğraf kırpma */
-#pcrop{position:fixed;inset:0;z-index:400;background:rgba(5,8,20,.92);display:flex;align-items:center;justify-content:center;padding:16px}
+#pcrop{position:fixed;inset:0;z-index:2147483000;overflow:auto;background:rgba(5,8,20,.92);display:flex;align-items:center;justify-content:center;padding:16px}
 #pcrop .pc-box{width:100%;max-width:360px;background:#121830;border-radius:24px;padding:16px;color:#fff;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 #pcrop h3{margin:0;font-size:17px;font-weight:900}#pcrop p{margin:4px 0 12px;font-size:12px;color:#9aa4c4}
 #pcrop .pc-stage{position:relative;width:min(300px,78vw);height:min(300px,78vw);margin:0 auto;border-radius:18px;overflow:hidden;background:#0b0f20;touch-action:none;cursor:grab}
 #pcrop .pc-stage img{position:absolute;left:50%;top:50%;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none;will-change:transform}
 #pcrop .pc-ring{position:absolute;inset:0;pointer-events:none;border-radius:50%;box-shadow:0 0 0 999px rgba(5,8,20,.62);border:2px solid #fff}
+#pcrop.rect .pc-ring,#pcrop.rect .pc-grid{border-radius:0!important}
 #pcrop .pc-grid{position:absolute;inset:0;pointer-events:none;border-radius:50%;background:linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.18)) 33.3% 0/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.18)) 66.6% 0/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.18)) 0 33.3%/100% 1px no-repeat,linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.18)) 0 66.6%/100% 1px no-repeat}
 #pcrop .pc-zoom{display:flex;align-items:center;gap:10px;margin:14px 4px 4px;font-size:18px}#pcrop input[type=range]{flex:1;accent-color:#818cf8}
 #pcrop .pc-fit{margin:6px 0 0;background:transparent;border:1px solid #38426b;color:#c7d0f0;border-radius:10px;padding:6px 12px;font-size:12px;font-weight:700}
@@ -1199,18 +1200,20 @@ body.dark-theme #modal-settings .st-box{--bg:#0b1020;--card:#161d33;--tx:#e8ebf5
 </style>
 <script>
 /* Profil fotoğrafı kırpma: sürükle, yakınlaştır, dairenin içi profilde görünür */
-window.__cropPhoto=function(src,cb){
+window.__cropPhoto=function(src,cb,opt){
+ opt=opt||{};
  var old=document.getElementById('pcrop');if(old)old.remove();
- var img=new Image();img.onerror=function(){cb(src)};
+ var img=new Image();img.onerror=function(){if(opt.fail)opt.fail();else cb(src)};
  img.onload=function(){
-  var F=Math.min(300,Math.round(window.innerWidth*0.78)),W=img.naturalWidth,H=img.naturalHeight;
-  var cover=Math.max(F/W,F/H),contain=Math.min(F/W,F/H),minS=contain,maxS=cover*4,s=cover,tx=0,ty=0;
-  var o=document.createElement('div');o.id='pcrop';
-  o.innerHTML='<div class="pc-box"><h3>✂️ Fotoğrafı Ayarla</h3><p>Sürükle ve yakınlaştır. Dairenin içi profilinde görünecek.</p><div class="pc-stage"></div><div class="pc-zoom">🔍<input type="range" min="0" max="1000" step="1" value="0">🔎</div><button type="button" class="pc-fit">⤢ Tamamını sığdır</button><div class="pc-btns"><button type="button" class="pc-no">Vazgeç</button><button type="button" class="pc-ok">✓ Tamam</button></div></div>';
+  var F=Math.min(300,Math.round(window.innerWidth*0.78)),W=img.naturalWidth,H=img.naturalHeight,ratio=opt.ratio||1;
+  var FH=ratio<1?Math.min(420,Math.round(window.innerHeight*0.52)):F,FW=ratio<1?Math.min(F,Math.round(FH*ratio)):F;FH=Math.round(FW/ratio);
+  var cover=Math.max(FW/W,FH/H),contain=Math.min(FW/W,FH/H),minS=contain,maxS=cover*4,s=cover,tx=0,ty=0;
+  var o=document.createElement('div');o.id='pcrop';if(opt.rect)o.className='rect';
+  o.innerHTML='<div class="pc-box"><h3>✂️ Fotoğrafı Ayarla</h3><p>Sürükle ve yakınlaştır. '+(opt.rect?'Çerçevenin':'Dairenin')+' içi görünecek.</p><div class="pc-stage"></div><div class="pc-zoom">🔍<input type="range" min="0" max="1000" step="1" value="0">🔎</div><button type="button" class="pc-fit">⤢ Tamamını sığdır</button><div class="pc-btns"><button type="button" class="pc-no">Vazgeç</button><button type="button" class="pc-ok">✓ Tamam</button></div></div>';
   document.body.appendChild(o);
   var st=o.querySelector('.pc-stage'),rg=o.querySelector('input'),im=document.createElement('img');im.src=img.src;im.width=W;im.height=H;
-  st.appendChild(im);st.insertAdjacentHTML('beforeend','<div class="pc-grid"></div><div class="pc-ring"></div>');
-  function clamp(){var lx=Math.max(0,(W*s-F)/2),ly=Math.max(0,(H*s-F)/2);tx=Math.max(-lx,Math.min(lx,tx));ty=Math.max(-ly,Math.min(ly,ty));}
+  st.style.width=FW+'px';st.style.height=FH+'px';st.appendChild(im);st.insertAdjacentHTML('beforeend','<div class="pc-grid"></div><div class="pc-ring"></div>');
+  function clamp(){var lx=Math.max(0,(W*s-FW)/2),ly=Math.max(0,(H*s-FH)/2);tx=Math.max(-lx,Math.min(lx,tx));ty=Math.max(-ly,Math.min(ly,ty));}
   function paint(){clamp();im.style.transform='translate(-50%,-50%) translate('+tx+'px,'+ty+'px) scale('+s+')';rg.value=Math.round(Math.log(s/minS)/Math.log(maxS/minS)*1000);}
   function setS(v){s=Math.max(minS,Math.min(maxS,v));paint();}
   rg.oninput=function(){setS(minS*Math.pow(maxS/minS,rg.value/1000));};
@@ -1225,11 +1228,10 @@ window.__cropPhoto=function(src,cb){
   st.addEventListener('wheel',function(e){e.preventDefault();setS(s*(e.deltaY<0?1.08:0.92));},{passive:false});
   o.querySelector('.pc-no').onclick=function(){o.remove()};
   o.querySelector('.pc-ok').onclick=function(){
-   var OUT=360,r=OUT/F,cv=document.createElement('canvas');cv.width=cv.height=OUT;var c=cv.getContext('2d');
-   c.fillStyle='#0f172a';c.fillRect(0,0,OUT,OUT);c.imageSmoothingQuality='high';
-   c.drawImage(img,OUT/2+tx*r-W*s*r/2,OUT/2+ty*r-H*s*r/2,W*s*r,H*s*r);
-   o.remove();var small=cv.toDataURL('image/jpeg',0.88);
-   try{var HO=Math.max(OUT,Math.min(1440,Math.round(F/s))),hr=HO/F,hc=document.createElement('canvas');hc.width=hc.height=HO;var h=hc.getContext('2d');h.fillStyle='#0f172a';h.fillRect(0,0,HO,HO);h.imageSmoothingQuality='high';h.drawImage(img,HO/2+tx*hr-W*s*hr/2,HO/2+ty*hr-H*s*hr/2,W*s*hr,H*s*hr);window.__hdReg(small,hc)}catch(e){}
+   var L=Math.max(FW,FH),src1=Math.round(L/s);
+   function draw(long){var r=long/L,cv=document.createElement('canvas');cv.width=Math.round(FW*r);cv.height=Math.round(FH*r);var c=cv.getContext('2d');c.fillStyle='#0f172a';c.fillRect(0,0,cv.width,cv.height);c.imageSmoothingQuality='high';c.drawImage(img,cv.width/2+tx*r-W*s*r/2,cv.height/2+ty*r-H*s*r/2,W*s*r,H*s*r);return cv}
+   var OUT=opt.small||360,small=draw(OUT).toDataURL('image/jpeg',opt.q||0.88);o.remove();
+   try{var hc=draw(Math.max(OUT,Math.min(opt.hd||1440,src1)));if(opt.onHd)opt.onHd(hc,small);else window.__hdReg(small,hc)}catch(e){}
    cb(small);};
   paint();
  };img.src=src;
@@ -16798,7 +16800,7 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
    gSheet(`<h3>Grup Profili</h3><label class="g-go" style="display:block;text-align:center;margin:4px 0 12px;cursor:pointer">📷 Cihazdan Fotoğraf Seç<input type="file" accept="image/*" data-sf="1" style="display:none"></label>${hasPh?`<button class="b2" data-s="rm" style="display:block;width:100%;margin-bottom:12px">🗑️ Fotoğrafı kaldır</button>`:""}<p class="g-note" style="margin:0 0 8px">veya bir emoji seç:</p><div class="g-eg">${G_EM.map(e=>`<button data-s="em" data-v="${e}">${e}</button>`).join("")}</div>`,(b,el)=>{
     if(b.dataset.s==="em"){t.avatar=b.dataset.v;save();el.remove();gScreen();return}
     if(b.dataset.s==="rm"){t.avatar=G_EM[0]||"🎮";save();el.remove();gScreen();toast("🗑️ Grup fotoğrafı kaldırıldı");return}
-    if(b.dataset.sf){const f=b.files&&b.files[0];if(!f)return;if(!/^image\//.test(f.type)){toast("⚠️ Lütfen bir resim seç");return}const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas"),z=360;c.width=z;c.height=z;const x=c.getContext("2d"),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);t.avatar=c.toDataURL("image/jpeg",.82);try{const hz=Math.max(z,Math.min(1440,m)),hc=document.createElement("canvas");hc.width=hc.height=hz;const h=hc.getContext("2d");h.imageSmoothingQuality="high";h.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,hz,hz);window.__hdReg(t.avatar,hc)}catch(e){}try{save()}catch(e){toast("⚠️ Fotoğraf kaydedilemedi");return}el.remove();gScreen();toast("✅ Grup fotoğrafı güncellendi")};im.onerror=()=>toast("⚠️ Resim açılamadı");im.src=r.result};r.readAsDataURL(f)}})}
+    if(b.dataset.sf){const f=b.files&&b.files[0];if(!f)return;if(!/^image\//.test(f.type)){toast("⚠️ Lütfen bir resim seç");return}const r=new FileReader();r.onload=()=>{el.remove();window.__cropPhoto(r.result,d=>{t.avatar=d;try{save()}catch(e){toast("⚠️ Fotoğraf kaydedilemedi");return}gScreen();toast("✅ Grup fotoğrafı güncellendi")},{fail:()=>toast("⚠️ Resim açılamadı")})};r.readAsDataURL(f)}})}
   function gBgSheet(t){const g=t.group;gSheet(`<h3>Sohbet arka planı</h3>${G_BGN.map((n,i)=>`<div class="g-row" data-s="bg" data-v="${i}"><b>${n}</b><i class="g-rd${(g.bg||0)===i?" on":""}"></i></div>`).join("")}`,(b,el)=>{g.bg=Number(b.dataset.v);save();el.remove();gScreen()})}
   function gSearch(i){const s=V[V.length-1];if(!s)return;if(i.dataset.gin==="gq"){s.gq=i.value;const pos=i.selectionStart;gScreen();const n=root&&root.querySelector('[data-gin="gq"]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}return}s.q=i.value;const l=document.getElementById("g-list");if(l)l.innerHTML=gRows(s)}
   function gPickRefresh(s){const n=Object.keys(s.sel).length,add=s.p==="gadd",b=document.getElementById("g-okb");if(b){b.textContent=(add?"Ekle":"Tamam")+" ("+n+")";b.disabled=add?n<1:n<2}const l=document.getElementById("g-list");if(l)l.innerHTML=gRows(s)}
@@ -19754,6 +19756,10 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         fr.onload = function () { var im = new Image(); im.onload = function () { var k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); var small = c.toDataURL("image/jpeg", q); try { var hk = Math.min(1, 1440 / Math.max(im.width, im.height)), hc = document.createElement("canvas"); hc.width = Math.round(im.width * hk); hc.height = Math.round(im.height * hk); var h = hc.getContext("2d"); h.imageSmoothingQuality = "high"; h.drawImage(im, 0, 0, hc.width, hc.height); window.__hdReg(small, hc); } catch (e) {} cb(small); }; im.src = fr.result; };
         fr.readAsDataURL(file);
     }
+    function pickCrop(opt, cb) {
+        var f = document.createElement("input"); f.type = "file"; f.accept = "image/*";
+        f.onchange = function () { if (!f.files || !f.files[0]) return; var fr = new FileReader(); fr.onload = function () { window.__cropPhoto(fr.result, cb, opt); }; fr.readAsDataURL(f.files[0]); }; f.click();
+    }
     function pickFile(max, q, cb) {
         var f = document.createElement("input"); f.type = "file"; f.accept = "image/*";
         f.onchange = function () { if (f.files && f.files[0]) shrink(f.files[0], max, q, cb); }; f.click();
@@ -19796,7 +19802,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         if ((a === "adm" || a === "admins") && RANKV[myRole()] < 2) { toast("Adminleri yalnızca oda sahibi ve yardımcılar yönetebilir"); return; }
         if (a === "asrole") { choose("Rol önizleme", ["Oda sahibi", "Yardımcı", "Admin"], RNAME[myRole()], function (v) { asRole = v === "Yardımcı" ? "helper" : v === "Admin" ? "admin" : null; stack = [{ id: "main" }]; try { paintSeats(); } catch (x) {} commit("Rol: " + v); }); return; }
         if (a === "name") ask("Oda ismi", cfg.name || MINE_NAME, false, function (v) { if (!v) { toast("İsim boş olamaz"); return false; } cfg.name = v; MINE_NAME = v; cur.name = v; $("rm-title").innerHTML = esc(v); logA("Oda ismi: " + v); commit("Oda ismi güncellendi"); render(); });
-        else if (a === "cover") pickFile(256, .8, function (d) { cfg.cover = d; logA("Kapak fotoğrafı değişti"); commit("Kapak fotoğrafı güncellendi"); render(); });
+        else if (a === "cover") pickCrop({ fail: function () { toast("⚠️ Resim açılamadı"); } }, function (d) { cfg.cover = d; logA("Kapak fotoğrafı değişti"); commit("Kapak fotoğrafı güncellendi"); render(); });
         else if (a === "notice") ask("Oda duyurusu", cfg.notice, true, function (v) { cfg.notice = v; logA("Oda duyurusu güncellendi"); commit("Duyuru güncellendi"); try { if (window.__rmRefreshSheet) window.__rmRefreshSheet(); } catch (e) {} });
         else if (a === "mode") {
             var ML = ["🏠 Normal", "📺 Video Odası", "🎮 Oyunlar"];
@@ -23456,25 +23462,21 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
     if(HD.busy!==c.bgHd){HD.busy=c.bgHd;hdDb(function(db){if(!db)return;try{var g=db.transaction("img").objectStore("img").get("bg");g.onsuccess=function(){var v=g.result;if(v&&v.id===c.bgHd){hdSet(v.id,v.blob);if(document.getElementById("rg-home"))refreshHome()}}}catch(e){}})}
     return null;
   }
-  function bgScale(im,m){var k=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);var x=cv.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(im,0,0,cv.width,cv.height);return cv}
-  function bgPick(c,file,hd){
+  function bgPick(c,file){
     var rd=new FileReader();
-    rd.onload=function(){var im=new Image();
-      im.onerror=function(){toast("⚠️ Fotoğraf yüklenemedi")};
-      im.onload=function(){
+    rd.onload=function(){
+      var w=document.querySelector("#rg-home .rg-wrap"),ratio=w&&w.clientHeight?w.clientWidth/w.clientHeight:window.innerWidth/window.innerHeight,big=null;
+      window.__cropPhoto(rd.result,function(small){
         function done(msg){c.bg="custom";save();kill("rg-sheet");toast(msg);refreshHome();openMore()}
-        try{
-          c.bgImg=bgScale(im,720).toDataURL("image/jpeg",.7);
-          if(!hd){delete c.bgHd;done("🖼️ Arka plan güncellendi");return}
-          var big=bgScale(im,2560);
-          big.toBlob(function(blob){
-            if(!blob){delete c.bgHd;done("⚠️ HD olmadı, normal kalitede eklendi");return}
-            var id=Date.now();
-            hdPut(id,blob,function(ok){hdSet(id,blob);c.bgHd=id;done(ok?"✨ HD arka plan eklendi ("+big.width+"×"+big.height+")":"⚠️ HD gösteriliyor ama kalıcı kaydedilemedi")});
-          },"image/jpeg",.93);
-        }catch(e){toast("⚠️ Fotoğraf yüklenemedi")}
-      };
-      im.src=rd.result};
+        c.bgImg=small;
+        if(!big){delete c.bgHd;done("🖼️ Arka plan güncellendi");return}
+        big.toBlob(function(blob){
+          if(!blob){delete c.bgHd;done("⚠️ HD olmadı, normal kalitede eklendi");return}
+          var id=Date.now();
+          hdPut(id,blob,function(ok){hdSet(id,blob);c.bgHd=id;done(ok?"✨ HD arka plan eklendi":"⚠️ HD gösteriliyor ama kalıcı kaydedilemedi")});
+        },"image/jpeg",.93);
+      },{ratio:ratio,rect:true,small:720,q:.75,hd:2560,onHd:function(cv){big=cv},fail:function(){toast("⚠️ Fotoğraf yüklenemedi")}});
+    };
     rd.readAsDataURL(file);
   }
 
@@ -23485,9 +23487,9 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
   }
   function openBg(){
     var c=cp();if(!c)return;
-    sheet('<h3>🖼️ Arka Plan</h3><p class="h">Çift evinin arka planını seç ya da kendi fotoğrafını yükle.</p><div class="rg-bgs">'+BGS.map(function(x){return '<button class="'+((c.bg||"violet")===x.id?"on":"")+'" data-rg="setbg" data-id="'+x.id+'" style="background:'+x.v+'">'+x.n+'</button>'}).join("")+'</div><label class="go" style="display:block;text-align:center;cursor:pointer">✨ Galeriden HD Ekle<input type="file" accept="image/*" id="rg-bgfile-hd" style="display:none"></label><label class="go gray" style="display:block;text-align:center;cursor:pointer">📷 Galeriden Normal Ekle<input type="file" accept="image/*" id="rg-bgfile" style="display:none"></label><button class="go gray" data-rg="sheetclose">Kapat</button>');
-    [["rg-bgfile-hd",true],["rg-bgfile",false]].forEach(function(o){var f=document.getElementById(o[0]);
-      if(f)f.addEventListener("change",function(){var file=f.files&&f.files[0];if(file)bgPick(c,file,o[1])})});
+    sheet('<h3>🖼️ Arka Plan</h3><p class="h">Çift evinin arka planını seç ya da kendi fotoğrafını yükle.</p><div class="rg-bgs">'+BGS.map(function(x){return '<button class="'+((c.bg||"violet")===x.id?"on":"")+'" data-rg="setbg" data-id="'+x.id+'" style="background:'+x.v+'">'+x.n+'</button>'}).join("")+'</div><label class="go" style="display:block;text-align:center;cursor:pointer">📷 Galeriden Yükle<input type="file" accept="image/*" id="rg-bgfile-hd" style="display:none"></label><button class="go gray" data-rg="sheetclose">Kapat</button>');
+    [["rg-bgfile-hd",true]].forEach(function(o){var f=document.getElementById(o[0]);
+      if(f)f.addEventListener("change",function(){var file=f.files&&f.files[0];if(file){f.value="";bgPick(c,file)}})});
   }
   function openPerm(){
     var c=cp();if(!c)return;
