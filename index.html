@@ -1547,7 +1547,7 @@ background:#262a3d}
 .rm-pair:before{display:none}
 .rm-pair .rm-seat{z-index:1}
 .rm-pair svg.hb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1}
-.rm-gwrap{display:flex;flex-direction:column;gap:30px;margin-top:-8px}
+.rm-gwrap{display:flex;flex-direction:column;gap:30px;margin-top:0}
 .rm-gwrap .rm-rowp{justify-content:space-around;padding:0 1.5%}
 .rm-gwrap .rm-pair{gap:min(7.4vw,30px)}
 .rm-gwrap .rm-pair svg.hb{width:calc(min(7.4vw,30px) + 2px);height:auto;max-height:16px}
@@ -5394,6 +5394,8 @@ html body .rm-seat.gs[class*="avatar-frame-"]{box-shadow:0 0 0 2px var(--fc),0 0
             blockedUsers: Array.isArray(baseState.blockedUsers) ? baseState.blockedUsers.slice(0, 300).map(x => ({ id: String(x && x.id || ""), name: String(x && x.name || "") })) : [],
             couple: baseState.couple && typeof baseState.couple === "object" ? Object.assign({}, baseState.couple, { bgImg: null, gifts: Array.isArray(baseState.couple.gifts) ? baseState.couple.gifts.slice(-12) : [] }) : null,
             ringBox: baseState.ringBox || null,
+            koruma: baseState.koruma && typeof baseState.koruma === "object" ? baseState.koruma : {},
+            korIn: baseState.korIn && typeof baseState.korIn === "object" ? baseState.korIn : {},
             fullAccountUnlocked: Boolean(baseState.fullAccountUnlocked),
             specialAuthV: Number(baseState.specialAuthV || 0),
             googleAccount: {
@@ -15743,6 +15745,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         if (to.self) { addToWall([{ g, qty }]); state.charm = Number(state.charm || 0) + charmGain; if (back) state.coins = Number(state.coins || 0) + back; toast(`🎁 ${m.name} sana ${g.icon} ${g.name} ×${qty} gönderdi!`); }
         else { to.gw = to.gw || {}; const pv = to.gw[g.id]; to.gw[g.id] = { name: g.name, icon: g.icon, count: Number((pv && pv.count) || 0) + qty }; if (!self) to.charm = Number(to.charm || 0) + charmGain; }
         famAct(gain); m.awk = (m.awk || 0) + gain; m.atot = (m.atot || 0) + gain;
+        try { if (!self) { if (to.self) window.__korIn(m.name, charmGain, m.avatar); else window.__korKin(to, m, charmGain); } } catch (e) { }
         feed(m.name, `${self ? "kendine" : (to.self ? myName() : to.name) + " üyesine"} ${g.icon} ${g.name} ×${qty} hediye gönderdi, aile aktifliği +${fmt(gain)}`);
         F2.chat.push({ type: "gift", fromId: m.id, name: m.name, toId: to.id, toName: to.self ? myName() : to.name, gname: g.name, icon: g.icon, qty, gold: back, charm: charmGain, desc: giftDesc(g), t: Date.now() });
         if (F2.chat.length > 80) F2.chat.splice(0, F2.chat.length - 80);
@@ -15864,10 +15867,25 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     const korKey = n => String(n || "").trim().toLocaleLowerCase("tr");
     window.__korOf = name => { try { return Number((state.koruma || {})[korKey(name)] || 0); } catch (e) { return 0; } };
     window.__korAdd = (name, v) => { try { v = Math.floor(Number(v) || 0); if (!name || v <= 0) return; if (!state.koruma || typeof state.koruma !== "object") state.koruma = {}; const k = korKey(name); state.koruma[k] = Number(state.koruma[k] || 0) + v; } catch (e) { } };
+    /* Karşılıklı hediye kaydı: kim kime hediye attıysa, alıcının profilindeki Koruma listesine işlenir.
+       - Ben -> başkası : state.koruma[alıcı]      (__korAdd)
+       - Başkası -> ben : state.korIn[gönderen]    (__korIn)
+       - Başkası -> başkası : alıcı üyenin kin kaydı (__korKin) */
+    window.__korIn = (name, v, emoji) => { try { v = Math.floor(Number(v) || 0); name = String(name || "").trim(); if (!name || v <= 0) return; if (!state.korIn || typeof state.korIn !== "object") state.korIn = {}; const k = korKey(name), r = state.korIn[k] || { n: name, e: "🧑", v: 0 }; r.n = name; if (emoji && String(emoji).length < 16) r.e = emoji; r.v = Number(r.v || 0) + v; state.korIn[k] = r; } catch (e) { } };
+    window.__korKin = (to, from, v) => { try { v = Math.floor(Number(v) || 0); if (!to || !from || !from.name || v <= 0 || to === from) return; if (!to.kin || typeof to.kin !== "object") to.kin = {}; const k = korKey(from.name), r = to.kin[k] || { n: from.name, e: "🧑", v: 0 }; if (from.avatar && String(from.avatar).length < 16) r.e = from.avatar; r.v = Number(r.v || 0) + v; to.kin[k] = r; } catch (e) { } };
     const krList = m => {
-        if (!m || m.self || m.rmSelf || m.id === "u_self") return [];
-        const v = window.__korOf(m.name);
-        return v > 0 ? [{ n: (state.username && state.username !== "Yeni kullanıcı") ? state.username : "Ben", e: state.avatar || "🧑", p: state.customPhoto || "", me: 1, v }] : [];
+        if (!m) return [];
+        const isMe = !!(m.self || m.rmSelf || m.id === "u_self"), rows = [];
+        if (isMe) {
+            const ki = (state.korIn && typeof state.korIn === "object") ? state.korIn : {};
+            Object.keys(ki).forEach(k => { const r = ki[k] || {}; rows.push({ n: r.n || k, e: r.e || "🧑", p: "", v: Number(r.v) || 0 }); });
+        } else {
+            const v = window.__korOf(m.name);
+            if (v > 0) rows.push({ n: (state.username && state.username !== "Yeni kullanıcı") ? state.username : "Ben", e: state.avatar || "🧑", p: state.customPhoto || "", me: 1, v });
+            const kin = (m.kin && typeof m.kin === "object") ? m.kin : {};
+            Object.keys(kin).forEach(k => { const r = kin[k] || {}; rows.push({ n: r.n || k, e: r.e || "🧑", p: "", v: Number(r.v) || 0 }); });
+        }
+        return rows.filter(r => r.v > 0).sort((a, b) => b.v - a.v);
     };
     const krPic = r => r.p ? `<img src="${esc(r.p)}" alt="">` : esc(r.e);
     const krAv = r => `<span>${krPic(r)}</span>`;
@@ -16535,7 +16553,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         ids.forEach(id => {
             const m = findMember(id); if (!m) return;
             if (m.self) addToWall([{ g, qty }]);
-            else { m.gw = m.gw || {}; const pv = m.gw[g.id]; m.gw[g.id] = { name: g.name, icon: g.icon, count: Number((pv && pv.count) || 0) + qty }; m.charm = Number(m.charm || 0) + Math.max(50, per * 10); }
+            else { m.gw = m.gw || {}; const pv = m.gw[g.id]; m.gw[g.id] = { name: g.name, icon: g.icon, count: Number((pv && pv.count) || 0) + qty }; m.charm = Number(m.charm || 0) + Math.max(50, per * 10); window.__korAdd(m.name, Math.max(50, per * 10)); }
             if (Date.now() - (m.self ? (F2.newMemberAt || 0) : (m.joined || 0)) <= 864e5) newbie = true;
             if (ids.length <= 5) { F2.chat.push({ type: "gift", fromId: "u_self", name: myName(), toId: m.id, toName: m.name, gname: g.name, icon: g.icon, qty, gold: m.self ? 0 : window.giftGoldRoll(per), charm: Math.max(50, per * 10), desc: giftDesc(g), t: Date.now() }); }
         });
@@ -17037,7 +17055,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         momRm: () => momClear(),
         momPost: () => { momDoPost(); },
         momVbLock: () => toast("👑 VIP Yayını sadece VIP üyelerine özel"),
-        selfGift: () => { try { openSelfGiftModal(); const e = $("modal-gift"); if (e) e.style.zIndex = 300; } catch (e) { console.error(e); } }
+        selfGift: () => { try { if (!state.family && window.__dmSelfGift && window.__dmSelfGift()) return; openSelfGiftModal(); const e = $("modal-gift"); if (e) e.style.zIndex = 300; } catch (e) { console.error(e); } }
     });
     document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "mm-ci") { e.preventDefault(); A.momCSend({}); } });
     /* Hediye penceresi kapanınca profil / hediye duvarı yenilensin */
@@ -17665,7 +17683,7 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
  function accept(t){t.status="friend";delete t.acceptAt;push(t,"sys","🎉 "+t.name+" seni arkadaş olarak ekledi!");if(cur!==t.id)toast("🎉 "+t.name+" seni arkadaş olarak ekledi! 💬");setTimeout(()=>push(t,"th",pick(GREET)),rnd(1200,3000))}
  function tick(){let ch=false;Object.values(D.th).forEach(t=>{if(t.status==="pending"&&t.willAccept&&t.acceptAt&&Date.now()>=t.acceptAt){accept(t);ch=true}});if(ch)save()}
  function send(id,text){
-  const t=D.th[id];text=String(text||"").trim();if(!t||!text)return;if(t.group)return gSend(t,text);
+  const t=D.th[id];text=String(text||"").trim();if(!t||!text)return;if(t.group)return gSend(t,text);if(t.selfChat){push(t,"me",text);return}
   if(t.status==="pending"){if(t.sent>=LIM){toast("⏳ "+t.name+" seni ekleyene kadar en fazla "+LIM+" mesaj atabilirsin.");return}t.sent++;push(t,"me",text);if(t.sent>=LIM)push(t,"sys","Mesaj hakkın doldu ("+LIM+"/"+LIM+"). "+t.name+" seni arkadaş olarak ekleyince yazmaya devam edebilirsin.");return}
   push(t,"me",text);t.typing=true;if(root)draw();
   const t0=Date.now(),hist=t.msgs.slice(-9,-1).filter(m=>m.k!=="sys").map(m=>({who:m.k==="me"?myName():t.name,text:m.text}));
@@ -17973,7 +17991,7 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
    const tm=to?t.group.members.find(m=>String(m.id)===String(to)):null;
    gPush(t,{k:"gift",who:myName(),text:"🎁 "+gift.icon+" "+gift.name+(q>1?" ×"+q:"")+(tm?" → "+mNm(tm):"")+" gönderdi ("+fmtN(cost)+" 🪙)"});if(t.group.giftSnd)sfxOk();
    gDayExp(t,"gift","me",Math.floor(cost/5));
-   const o=tm&&tm.id!=="me"?[tm]:t.group.members.filter(m=>m.id!=="me");if(o.length)setTimeout(()=>{const m=pick(o);if(D.th[t.id])gPush(t,{k:"th",who:m.name,avatar:m.avatar,text:pick(["Teşekkürler "+myName()+"! 🥰","Vay be, ne güzel hediye 😍","Eline sağlık 🎁"])})},rnd(1200,2600));return true}
+   const o=tm&&tm.id!=="me"?[tm]:t.group.members.filter(m=>m.id!=="me");try{if(window.__korAdd&&o.length){const ch2=Math.round(Math.max(50,cost*10)/(tm&&tm.id!=="me"?1:o.length));o.forEach(m=>window.__korAdd(String(m.name||"").replace(/\s*·\s*Yetkili$/,""),ch2))}}catch(e){}if(o.length)setTimeout(()=>{const m=pick(o);if(D.th[t.id])gPush(t,{k:"th",who:m.name,avatar:m.avatar,text:pick(["Teşekkürler "+myName()+"! 🥰","Vay be, ne güzel hediye 😍","Eline sağlık 🎁"])})},rnd(1200,2600));return true}
   /* Grup hediye paneli: odadaki hediye paneliyle aynı (tüm hediyeler, kategoriler, alıcı, adet) */
   const GGS={sel:null,qty:1,to:"",cat:"all",tid:null};
   function gGiftSheet(t){GGS.tid=t.id;if(!t.group)GGS.to=t.id;else if(!t.group.members.some(m=>String(m.id)===String(GGS.to)))GGS.to="";gGiftPaint()}
@@ -17988,7 +18006,7 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
    const ic=m=>{const A=mAv(m);return String(A||"").indexOf("data:image")===0?`<img src="${A}" alt="" style="width:20px;height:20px;border-radius:50%;object-fit:cover">`:esc(A||"🧑")};
    const bal=S.fullAccountUnlocked?"∞":fmtN(Math.floor(Number(S.coins||0)));
    const sc=el.querySelector(".gg"),y=sc?sc.scrollTop:0;
-   el.innerHTML=`<div class="bk" data-gs="x"></div><div class="gs"><div class="gh"><b>🎁 Hediye Gönder</b><button data-gs="x">✕</button></div><div class="gr">${t.group?chip("","👥","Tüm grup")+chip("me","🙋","Kendim")+mem.map(m=>chip(m.id,ic(m),mNm(m))).join(""):chip(t.id,String(t.avatar||"").indexOf("data:image")===0?`<img src="${t.avatar}" alt="" style="width:20px;height:20px;border-radius:50%;object-fit:cover">`:esc(t.avatar||"🧑"),String(t.name||"").replace(/\s*·\s*Yetkili$/,""))+chip("me","🙋","Kendime")}</div><div class="gt">${[["vip","💎 VIP"],["all","Tümü"],["guncel","Güncel"],["hediye","Klasik & Lüks"]].map(c=>`<button data-cat="${c[0]}" class="${GGS.cat===c[0]?"on":""}">${c[1]}</button>`).join("")}</div><div class="gg">${f.map(x=>`<button class="gi${String(x.id)===String(GGS.sel)?" on":""}" data-gid="${esc(x.id)}"><i>${x.icon}</i><span>${esc(x.name)}</span><em>🪙 ${fmtN(x.price)}</em>${x.vip?`<em>${giftVipOk(x)?"":"🔒 "}VIP ${x.vip}</em>`:""}</button>`).join("")}</div><div class="gf"><div>Bakiye: <b>🪙 ${bal}</b></div><div class="gq"><select id="grp-gs-q">${[1,5,10,50,99].map(n=>`<option value="${n}"${n===GGS.qty?" selected":""}>x${n}</option>`).join("")}</select><button data-gs="send">🎁 Gönder</button></div></div><div class="gnote">${t.group?"Her 5 altın = 1 grup deneyimi":"Hediye mesaj olarak gönderilir • cazibe kazanırsın"}</div></div>`;
+   el.innerHTML=`<div class="bk" data-gs="x"></div><div class="gs"><div class="gh"><b>🎁 Hediye Gönder</b><button data-gs="x">✕</button></div><div class="gr">${t.group?chip("","👥","Tüm grup")+chip("me","🙋","Kendim")+mem.map(m=>chip(m.id,ic(m),mNm(m))).join(""):(t.selfChat?"":chip(t.id,String(t.avatar||"").indexOf("data:image")===0?`<img src="${t.avatar}" alt="" style="width:20px;height:20px;border-radius:50%;object-fit:cover">`:esc(t.avatar||"🧑"),String(t.name||"").replace(/\s*·\s*Yetkili$/,"")))+chip("me","🙋","Kendime")}</div><div class="gt">${[["vip","💎 VIP"],["all","Tümü"],["guncel","Güncel"],["hediye","Klasik & Lüks"]].map(c=>`<button data-cat="${c[0]}" class="${GGS.cat===c[0]?"on":""}">${c[1]}</button>`).join("")}</div><div class="gg">${f.map(x=>`<button class="gi${String(x.id)===String(GGS.sel)?" on":""}" data-gid="${esc(x.id)}"><i>${x.icon}</i><span>${esc(x.name)}</span><em>🪙 ${fmtN(x.price)}</em>${x.vip?`<em>${giftVipOk(x)?"":"🔒 "}VIP ${x.vip}</em>`:""}</button>`).join("")}</div><div class="gf"><div>Bakiye: <b>🪙 ${bal}</b></div><div class="gq"><select id="grp-gs-q">${[1,5,10,50,99].map(n=>`<option value="${n}"${n===GGS.qty?" selected":""}>x${n}</option>`).join("")}</select><button data-gs="send">🎁 Gönder</button></div></div><div class="gnote">${t.group?"Her 5 altın = 1 grup deneyimi":"Hediye mesaj olarak gönderilir • cazibe kazanırsın"}</div></div>`;
    el.classList.add("on");const g2=el.querySelector(".gg");if(g2)g2.scrollTop=y;
    el.querySelector("#grp-gs-q").onchange=function(){GGS.qty=Number(this.value)||1};
    el.onclick=e=>{const b=e.target.closest("[data-gs],[data-to],[data-cat],[data-gid]");if(!b)return;
@@ -18124,6 +18142,14 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
     p={num:String(10000000+h%89999999),name:nm,em:["👥","🎮","🎵","⭐","🔥","🌙","🎉"][h%7],own:ow,cnt:mem,join:h%3===2?1:0,lv,exp:ex,cls:"Eğlence-Diğer",intro:"Hoş geldin! Birlikte eğlenelim 🎉"};G_PUB.push(p)}
    if(lvv){p.exp=ex;p.lv=lvv;p.cnt=Math.min(p.cnt,(GLV.find(x=>x.lv===lvv)||GLV[0]).cap)}
    gGo({p:"pub",num:p.num})}catch(e){}};
+ /* Aile yokken: profilden "Kendime Hediye" -> Mesajlar'daki "Kendime Mesaj" sohbeti + hediye paneli */
+ window.__dmSelfGift=function(){try{sync();const id="sys_self";let t=D.th[id];
+  if(!t)t=D.th[id]={id,name:"Kendime Mesaj",avatar:"🙋",status:"friend",sent:0,unread:0,msgs:[],last:Date.now(),selfChat:true};
+  t.name="Kendime Mesaj";t.selfChat=true;t.avatar=String((window.state&&window.state.avatar)||"🙋").indexOf("data:image")===0?"🙋":((window.state&&window.state.avatar)||"🙋");
+  document.querySelectorAll(".f2-pg,#fam2-gp").forEach(e=>{e.style.display="none"});
+  if(!root||!document.body.contains(root)){open(id)}else{cur=id;t.unread=0;save();badge();draw()}
+  document.querySelectorAll(".dm-ov,.rg-ov,.bg-ov").forEach(e=>{e.style.visibility=""});
+  setTimeout(()=>{gGiftSheet(t);GGS.to="me";gGiftPaint()},120);return true}catch(e){console.error(e);return false}};
  window.__dmSys=function(o){try{sync();const t=Object.values(D.th).find(x=>!x.group&&x.name===o.name);if(!t)return false;push(t,"sys",o.text);save();return true}catch(e){return false}};
  window.__dmGroupRows=function(){try{sync()}catch(e){}return Object.values(D.th).filter(t=>t.group).map(t=>({id:t.id,name:String(t.name||"Grup"),avatar:t.avatar||"👥",exp:Number(t.group.exp||0),n:(t.group.members||[]).length,lv:gLv(t.group).lv,mgr:!!gMgr(t.group)}))};
  window.__dmGiftFor=function(o){try{sync();const nm0=String(o&&o.name||"").trim();if(!nm0)return false;
@@ -20572,6 +20598,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
             if (cost && !s.fullAccountUnlocked) s.coins = Number(s.coins || 0) - cost;
             if (cost) {
                 try { var fg = giftList().filter(function (x) { return x.id === fee.id; })[0]; if (fg) showGiftSendAnimation(fg, 1); } catch (e) {}
+                try { if (cur.host && cur.host.host && window.__korAdd) window.__korAdd(cur.host.host, Math.max(50, cost * 10)); } catch (e) {}
                 try { s.charm = Number(s.charm || 0) + Math.max(50, cost * 10); var gr0 = gRoom(); gr0.tot += cost; gr0.log.unshift({ t: Date.now(), n: me().name, e: me().emoji, g: cost }); gr0.log = gr0.log.slice(0, 400); saveG(); } catch (e) {}
             }
             store.fans.push(cur.id); if (store.follow.indexOf(cur.id) < 0) store.follow.push(cur.id);
@@ -20724,7 +20751,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         var gN = guestN();
         while (seats.length < 10 + gN) { seats.push(null); scores.push(0); }
         if (gN > 0) {
-            rows += '<div class="rm-gl"><span>Misafir Koltukları</span></div><div class="rm-gwrap">';
+            rows += '<div class="rm-gwrap">';
             for (var gi = 0; gi < gN; gi += 6) {
                 rows += '<div class="rm-rowp">';
                 for (var gp = 0; gp < 3 && gi + gp * 2 < gN; gp++) {
@@ -21753,6 +21780,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         var fam = 0; if (delta > 0 && s.family && typeof window.famAddAct === "function") fam = window.famAddAct(delta) || 0;
         try { if (tg) tg.forEach(function (n) { toolsOnGift(n, Number(g.price) * q); }); else toolsOnGift(to0, cost); } catch (e) { console.error(e); }
         logA(g.name + " x" + q + " hediye gönderildi → " + toLbl + " (" + fmtN(cost) + " altın)");
+        try { var kPer = Math.round(Math.max(50, Number(g.price) * q * 10) * (g.vip ? 1 + Number(s.vipLevel || 0) * 0.05 : 1)); if (window.__korAdd) (tg || [to0]).forEach(function (n) { if (n && n !== m.name) window.__korAdd(n, kPer); }); } catch (e) {}
         addGiftCard(m, toLbl, g, q, cost);
         try { showGiftSendAnimation(g, q); } catch (e) {}
         try { window.__rmGiftChime && window.__rmGiftChime(); } catch (e) {}
@@ -25534,6 +25562,7 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
     try{applyVipGoldProgress(tot)}catch(e){}
     var lv=gLove(tot);c.love=(c.love||0)+lv;c.wish=(c.wish||0)+gWish(tot);
     (c.gifts=c.gifts||[]).push({t:Date.now(),txt:"🎁 "+(g.icon||"")+" "+g.name+" ×"+gs.qty+" gönderildi +"+fmtN(lv)+" aşk"});
+    try{window.__korAdd&&window.__korAdd(c.name,giftGain(tot))}catch(e){}
     save();sync();kill("rg-sheet");refreshHome();
     var fx=document.createElement("div");fx.className="rg-gfx";fx.textContent=(g.icon||"🎁");document.body.appendChild(fx);setTimeout(function(){fx.remove()},1300);
     toast("🎁 "+g.name+" ×"+gs.qty+" gönderildi! +"+fmtN(lv)+" aşk");
