@@ -29696,22 +29696,33 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
 })();
 </script>
 <script>
-/* Telefonda sistem yön tuşlarını / adres çubuğunu gizle: ilk dokunuşta tam ekrana geç */
+/* Tam ekran yalnızca oyunlarda: aile, sohbet odası ve diğer sekmelerde kapalı */
 (function () {
     var touch = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
-    if (!touch) return;
     var de = document.documentElement;
-    var rq = de.requestFullscreen || de.webkitRequestFullscreen;
-    if (!rq) return;
-    var last = 0;
-    function goFs(ev) {
-        if (ev && ev.pointerType && ev.pointerType !== "touch") return;
-        if (document.fullscreenElement || document.webkitFullscreenElement) return;
-        var now = Date.now(); if (now - last < 800) return; last = now;
-        try { var r = rq.call(de, { navigationUI: "hide" }); if (r && r.catch) r.catch(function () {}); } catch (e) {}
+    var GAMES = "#fullscreen-racing-overlay,#fullscreen-amongus-overlay,#fullscreen-worm-overlay,#fullscreen-tank-overlay,#sg-ov,#nrx,#bbl,#ish,#modal-game";
+    function gameOpen() {
+        return Array.prototype.some.call(document.querySelectorAll(GAMES), function (el) {
+            var c = getComputedStyle(el);
+            return el.getClientRects().length > 0 && c.visibility !== "hidden" && c.opacity !== "0";
+        });
     }
-    document.addEventListener("pointerup", goFs, true);
-    document.addEventListener("touchend", goFs, true);
+    function update() {
+        var fs = document.fullscreenElement || document.webkitFullscreenElement;
+        try {
+            if (gameOpen()) {
+                var rq = de.requestFullscreen || de.webkitRequestFullscreen;
+                if (touch && !fs && rq) { var r = rq.call(de, { navigationUI: "hide" }); if (r && r.catch) r.catch(function () {}); }
+            } else if (fs === de) {
+                var ex = document.exitFullscreen || document.webkitExitFullscreen;
+                if (ex) { var x = ex.call(document); if (x && x.catch) x.catch(function () {}); }
+            }
+        } catch (e) {}
+    }
+    /* dokunuştan sonra oyun açılıp kapandıktan sonra kontrol et */
+    function later() { setTimeout(update, 100); setTimeout(update, 700); }
+    document.addEventListener("click", later, true);
+    document.addEventListener("touchend", later, true);
 })();
 </script>
 </body>
