@@ -1601,8 +1601,8 @@ html body .rm-seat.gs[class*="avatar-frame-"]{box-shadow:0 0 0 2px var(--fc),0 0
 #rm-envpg .row{display:flex;justify-content:space-between;align-items:center;padding:16px 0;font-size:17px;font-weight:800}
 #rm-envpg .row span{font-weight:400;font-size:15px;color:#999}
 #rm-envpg input[type=range]{width:100%;accent-color:#fb6514;margin:6px 0 0}
-#rm-envpg .cv{display:flex;gap:10px;margin-top:4px}
-#rm-envpg .cv button{flex:1;border:2px solid transparent;border-radius:12px;padding:10px 2px;font-size:14px;color:#fff;font-weight:700}
+#rm-envpg .cv{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+#rm-envpg .cv button{flex:1 1 28%;border:2px solid transparent;border-radius:12px;padding:10px 2px;font-size:14px;color:#fff;font-weight:700}
 #rm-envpg .cv button.on{border-color:#222}
 #rm-envpg .pr{text-align:right;font-size:40px;font-weight:800;margin:10px 0 6px;border-top:1px solid #eee;padding-top:14px}
 #rm-envpg .pr small{font-size:15px;font-weight:600;color:#888;display:block}
@@ -1639,6 +1639,10 @@ html body .rm-seat.gs[class*="avatar-frame-"]{box-shadow:0 0 0 2px var(--fc),0 0
 #rm-rain .ev{position:absolute;top:0;width:60px;height:72px;display:flex;align-items:center;justify-content:center;font-size:46px;pointer-events:auto;touch-action:manipulation;cursor:pointer;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));will-change:transform;user-select:none;-webkit-user-select:none}
 #rm-rain .ev.gold{filter:drop-shadow(0 0 8px #ffd54a) hue-rotate(-12deg) saturate(1.4)}
 #rm-rain .ev.rose{filter:drop-shadow(0 0 8px #ff8fb1) hue-rotate(-40deg)}
+#rm-rain .ev.ocean{filter:drop-shadow(0 0 8px #4fc3f7) hue-rotate(190deg) saturate(1.5)}
+#rm-rain .ev.emerald{filter:drop-shadow(0 0 8px #69f0ae) hue-rotate(110deg) saturate(1.5)}
+#rm-rain .ev.violet{filter:drop-shadow(0 0 8px #b388ff) hue-rotate(250deg) saturate(1.4)}
+#rm-rain .ev.diamond{filter:drop-shadow(0 0 10px #80deea) hue-rotate(175deg) saturate(.8) brightness(1.35)}
 #rm-rain .gn{position:absolute;font-weight:900;font-size:22px;color:#ffe45e;text-shadow:0 2px 6px rgba(0,0,0,.6);pointer-events:none}
 #rm-rain .hud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:50%;transform:translateX(-50%);background:rgba(120,10,20,.85);color:#fff;font-weight:800;font-size:15px;padding:8px 18px;border-radius:20px;pointer-events:none;white-space:nowrap}
 </style>
@@ -2001,6 +2005,20 @@ html body .rm-seat.gs[class*="avatar-frame-"]{box-shadow:0 0 0 2px var(--fc),0 0
 })();
 </script>
 </head>
+<script>
+/* Zarf kaplamaları: [ad, gradyan, css sınıfı, fiyat] — tek kaynak, mağaza ve oda aynı listeyi kullanır */
+window.SEIBO_ENV_COVERS=[
+["Varsayılan","linear-gradient(135deg,#e53935,#b71c1c)","",0],
+["Altın","linear-gradient(135deg,#f5b400,#c77d00)","gold",100000],
+["Gül","linear-gradient(135deg,#ff6f91,#d81b60)","rose",100000],
+["Okyanus","linear-gradient(135deg,#29b6f6,#0d47a1)","ocean",250000],
+["Zümrüt","linear-gradient(135deg,#43e97b,#0b6b3a)","emerald",500000],
+["Mor Rüya","linear-gradient(135deg,#b388ff,#4a148c)","violet",1000000],
+["Elmas","linear-gradient(135deg,#e0f7fa,#00bcd4 55%,#0277bd)","diamond",2500000]
+];
+window.envCoverOwned=function(){var a=[0];try{var o=JSON.parse(localStorage.getItem("seibo_env_covers_v1")||"[]");if(Array.isArray(o))o.forEach(function(n){n=Number(n);if(n>0&&a.indexOf(n)<0&&window.SEIBO_ENV_COVERS[n])a.push(n)})}catch(e){}return a};
+window.envCoverAdd=function(i){var a=window.envCoverOwned();if(a.indexOf(i)<0)a.push(i);try{localStorage.setItem("seibo_env_covers_v1",JSON.stringify(a))}catch(e){}};
+</script>
 <body>
 
 <div class="app-shell" id="app">
@@ -2552,6 +2570,24 @@ html body .rm-seat.gs[class*="avatar-frame-"]{box-shadow:0 0 0 2px var(--fc),0 0
                 <button type="button" onclick="switchShopSub('env')" id="ssub-btn-env" class="w-full py-2.5 px-1.5 text-[11px] font-extrabold rounded-xl text-slate-600 truncate transition">🧧 Zarf Al</button>
                 <button type="button" onclick="switchShopSub('ring')" id="ssub-btn-ring" class="w-full py-2.5 px-1.5 text-[11px] font-extrabold rounded-xl text-slate-600 truncate transition">💍 Yüzük</button>
                 <button type="button" onclick="switchShopSub('visitors')" id="ssub-btn-visitors" class="w-full py-2.5 px-1.5 text-[11px] font-extrabold rounded-xl text-slate-600 truncate transition">📖 Ziyaretçi Defteri</button>
+                <button type="button" onclick="switchShopSub('symbols')" id="ssub-btn-symbols" class="w-full py-2.5 px-1.5 text-[11px] font-extrabold rounded-xl text-slate-600 truncate transition">🎁 Sembol</button>
+                <button type="button" onclick="switchShopSub('lux')" id="ssub-btn-lux" class="w-full py-2.5 px-1.5 text-[11px] font-extrabold rounded-xl text-slate-600 truncate transition">✨ Giriş Efektleri</button>
+                <button type="button" onclick="switchShopSub('disc')" id="ssub-btn-disc" class="w-full py-2.5 px-1.5 text-[11px] font-extrabold rounded-xl text-slate-600 truncate transition">🪪 Keşfet Kartı</button>
+            </div>
+
+            <!-- Keşfet Kartı Bölümü -->
+            <div id="ssub-disc" class="hidden bg-white rounded-3xl p-4 shadow-sm border border-indigo-100 space-y-3">
+                <div id="disc-shop-body"></div>
+            </div>
+
+            <!-- Lüks Kartlar Bölümü -->
+            <div id="ssub-lux" class="hidden bg-white rounded-3xl p-4 shadow-sm border border-indigo-100 space-y-3">
+                <div id="lux-shop-body"></div>
+            </div>
+
+            <!-- Sembol Bölümü -->
+            <div id="ssub-symbols" class="hidden bg-white rounded-3xl p-4 shadow-sm border border-indigo-100 space-y-3">
+                <div id="sym-shop-body"></div>
             </div>
 
             <!-- 1) Çerçeveler Bölümü -->
@@ -2927,6 +2963,7 @@ html body .rm-seat.gs[class*="avatar-frame-"]{box-shadow:0 0 0 2px var(--fc),0 0
         <div class="bg-white w-full max-w-[400px] rounded-3xl overflow-hidden shadow-2xl border border-indigo-100" style="max-height:92vh;display:flex;flex-direction:column">
             <div class="px-4 py-3.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white flex items-center justify-between">
                 <span class="text-xs font-black tracking-wider uppercase">👤 Oyuncu Profili</span>
+                <button onclick="sbInspectedMenu()" aria-label="Diğer seçenekler" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-lg font-black" style="margin-left:auto;margin-right:8px">⋮</button>
                 <button onclick="closeModal('modal-other-profile')" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold">✕</button>
             </div>
             <div class="p-4 space-y-3" style="overflow-y:auto;-webkit-overflow-scrolling:touch">
@@ -2962,8 +2999,8 @@ html body .rm-seat.gs[class*="avatar-frame-"]{box-shadow:0 0 0 2px var(--fc),0 0
                 <div id="other-profile-family-card"></div>
                 <div id="other-profile-extra" class="space-y-2.5"></div>
                 <div class="grid grid-cols-1 gap-2 pt-1">
-                    <button onclick="addInspectedPlayerAsFriend()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow active:scale-95 transition">➕ Arkadaş Ekle</button>
-                    <button onclick="window.dmOpenForInspected&&window.dmOpenForInspected()" class="py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black text-xs shadow active:scale-95 transition">💬 Mesaj Yaz</button>
+                    
+                    <button onclick="sbInspectedMessage()" class="py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black text-xs shadow active:scale-95 transition">💬 Mesaj Gönder</button>
                 </div>
             </div>
         </div>
@@ -2981,7 +3018,7 @@ html body .rm-seat.gs[class*="avatar-frame-"]{box-shadow:0 0 0 2px var(--fc),0 0
             </div>
             <div class="p-3 bg-slate-50 border-b border-slate-200 flex gap-2">
                 <input id="friend-id-input" type="text" placeholder="Oyuncu ID gir..." class="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500">
-                <button onclick="addFriendById()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black active:scale-95 transition">Ekle</button>
+                <button onclick="sbAddById()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black active:scale-95 transition">Ekle</button>
             </div>
             <div id="online-players-list" class="p-4 space-y-2.5 overflow-y-auto no-scrollbar flex-1"></div>
         </div>
@@ -4211,7 +4248,7 @@ html body .rm-seat.gs[class*="avatar-frame-"]{box-shadow:0 0 0 2px var(--fc),0 0
         { lv: 6, req: 42000000, title: "🔥 DÜK", perk: "Lüks Hediye İndirimi" },
         { lv: 7, req: 70000000, title: "⚡ PRENS", perk: "Altın İsim Parıltısı" },
         { lv: 8, req: 115000000, title: "🐉 KRAL", perk: "Efsanevi Giriş Arabası" },
-        { lv: 9, req: 190000000, title: "🌌 İMPARATOR", perk: "Tüm Odalarda Üst Sıra" },
+        { lv: 9, req: 190000000, title: "🌌 SULTAN", perk: "" },
         { lv: 10, req: 300000000, title: "👑 EFSANE [VIP 10]", perk: "İsmin Üzerinden Kırmızı Işık Geçişi!" }
     ];
 
@@ -4368,14 +4405,13 @@ html body .rm-seat.gs[class*="avatar-frame-"]{box-shadow:0 0 0 2px var(--fc),0 0
     const giftVipOk = g => !g || !g.vip || Number((typeof state !== "undefined" && state && state.vipLevel) || 0) >= g.vip;
 
     const BESTIE_SYMBOLS = [
-        { name: "Sihirli Lüks Araba", icon: "🏎️", price: 5000 },
-        { name: "Motosiklet", icon: "🏍️", price: 3000 },
-        { name: "Dostluk Bilekliği", icon: "📿", price: 1500 },
-        { name: "Kağıt Uçak", icon: "✈️", price: 1000 },
-        { name: "Mutlu Yuva", icon: "🏡", price: 8000 },
-        { name: "Wright Uçağı", icon: "🛩️", price: 12000 },
-        { name: "Pervaneli Uçak", icon: "🚁", price: 15000 },
-        { name: "Kale", icon: "🏰", price: 25000 }
+        { name: "Sihirli Lüks Araba", icon: "🏎️", price: 150000 },
+        { name: "Motosiklet", icon: "🏍️", price: 15000 },
+        { name: "Kağıt Uçak", icon: "✈️", price: 1500 },
+        { name: "Mutlu Yuva", icon: "🏡", price: 5000 },
+        { name: "Wright Uçağı", icon: "🛩️", price: 5000 },
+        { name: "Pervaneli Uçak", icon: "🚁", price: 50000 },
+        { name: "Kale", icon: "🏰", price: 100000 }
     ];
 
     /* ===== v9.6: 500+ soruluk bilgi bankası • her oyunda 10 rastgele soru • görülen sorular tekrar gelmez ===== */
@@ -4683,7 +4719,7 @@ html body .rm-seat.gs[class*="avatar-frame-"]{box-shadow:0 0 0 2px var(--fc),0 0
     }
 
     function switchShopSub(subName) {
-        const subs = ["frames", "vipid", "garage", "gold", "env", "ring", "visitors"];
+        const subs = ["frames", "vipid", "garage", "gold", "env", "ring", "visitors", "symbols", "lux", "disc"];
         let activeSub = subs.includes(subName) ? subName : "frames";
         if (activeSub === "gold" && !(state && state.fullAccountUnlocked && Number(state.specialAuthV || 0) === SPECIAL_AUTH_VERSION)) {
             activeSub = "frames";
@@ -4701,6 +4737,9 @@ html body .rm-seat.gs[class*="avatar-frame-"]{box-shadow:0 0 0 2px var(--fc),0 0
                     : "w-full py-2.5 px-1.5 text-[11px] font-extrabold rounded-xl text-slate-600 truncate transition";
             }
         });
+        if (activeSub === "symbols" && window.renderSymShop) window.renderSymShop();
+        if (activeSub === "lux" && window.renderLuxShop) window.renderLuxShop();
+        if (activeSub === "disc" && window.renderDiscShop) window.renderDiscShop();
         if (activeSub === "env" && window.renderEnvShop) window.renderEnvShop();
         if (activeSub === "ring" && window.renderRingShop) window.renderRingShop();
         if (activeSub === "visitors" && window.renderVisShop) window.renderVisShop();
@@ -4732,9 +4771,23 @@ html body .rm-seat.gs[class*="avatar-frame-"]{box-shadow:0 0 0 2px var(--fc),0 0
 
         /* ---------- Zarf Mağazası ---------- */
         const ENV_A = [600, 1800, 3000, 10000, 50000];
-        const ENV_C = [["Varsayılan", "linear-gradient(135deg,#e53935,#b71c1c)"], ["Altın", "linear-gradient(135deg,#f5b400,#c77d00)"], ["Gül", "linear-gradient(135deg,#ff6f91,#d81b60)"]];
+        const ENV_C = window.SEIBO_ENV_COVERS;
         const ZS = { amt: 600, cover: 0, qty: 1 };
         window.envShopSet = function (k, v) { ZS[k] = v; renderEnvShop(); };
+        const coverBlock = () => {
+            const own = window.envCoverOwned ? window.envCoverOwned() : [0];
+            const chips = ENV_C.map((c, i) => {
+                const has = own.indexOf(i) > -1;
+                return `<button type="button" onclick="envShopSet('cover',${i})" class="px-3 py-2 rounded-xl text-[11px] font-black text-white active:scale-95 transition ${i === ZS.cover ? "ring-2 ring-offset-1 ring-red-700" : "opacity-80"}" style="background:${c[1]}">${has ? "" : "🔒 "}${c[0]}${has ? "" : `<br><span class="text-[10px] font-extrabold">🪙 ${fmtT(c[3] || 0)}</span>`}</button>`;
+            }).join("");
+            const sel = ENV_C[ZS.cover], locked = sel && own.indexOf(ZS.cover) < 0;
+            const buy = locked ? `<div class="flex items-center justify-between gap-2 pt-1.5"><div class="text-[11px] font-bold text-red-900/80">${sel[0]} kaplaması kilitli</div><button type="button" onclick="envShopCoverBuy()" class="px-3 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-white text-[11px] font-black shadow active:scale-95 transition">🎨 Kaplamayı Al • 🪙 ${fmtT(sel[3] || 0)}</button></div>` : "";
+            return `<div class="flex flex-wrap gap-1.5">${chips}</div>${buy}`;
+        };
+        window.envShopCoverBuy = function () {
+            if (!window.__envCoverBuy) { showToast("⚠️ Zarf sistemi henüz hazır değil"); return; }
+            if (window.__envCoverBuy(ZS.cover)) renderEnvShop();
+        };
         window.renderEnvShop = function () {
             const el = document.getElementById("env-shop-body"); if (!el) return;
             const cost = ZS.amt * ZS.qty, bag = window.__envBagCount ? window.__envBagCount() : 0;
@@ -4742,8 +4795,8 @@ html body .rm-seat.gs[class*="avatar-frame-"]{box-shadow:0 0 0 2px var(--fc),0 0
             el.innerHTML =
                 `<div class="text-[11px] font-extrabold text-red-900">Zarf değerini seç</div>
                 <div class="flex flex-wrap gap-1.5">${ENV_A.map(a => chip(a === ZS.amt, fmtT(a) + " 🪙", `envShopSet('amt',${a})`)).join("")}</div>
-                <div class="text-[11px] font-extrabold text-red-900 pt-1">Kaplama</div>
-                <div class="flex flex-wrap gap-1.5">${ENV_C.map((c, i) => `<button type="button" onclick="envShopSet('cover',${i})" class="px-3 py-2 rounded-xl text-[11px] font-black text-white active:scale-95 transition ${i === ZS.cover ? "ring-2 ring-offset-1 ring-red-700" : "opacity-80"}" style="background:${c[1]}">${c[0]}</button>`).join("")}</div>
+                <div class="text-[11px] font-extrabold text-red-900 pt-1">Kaplama <span class="font-bold text-red-900/60">(kilitli kaplamaları satın alabilirsin)</span></div>
+                ${coverBlock()}
                 <div class="text-[11px] font-extrabold text-red-900 pt-1">Adet</div>
                 <div class="flex flex-wrap gap-1.5">${[1, 3, 5, 10].map(q => chip(q === ZS.qty, q + " zarf", `envShopSet('qty',${q})`)).join("")}</div>
                 <div class="flex items-center justify-between pt-2">
@@ -4753,6 +4806,7 @@ html body .rm-seat.gs[class*="avatar-frame-"]{box-shadow:0 0 0 2px var(--fc),0 0
         };
         window.buyShopEnvelope = function () {
             if (!window.__envShopBuy) { showToast("⚠️ Zarf sistemi henüz hazır değil"); return; }
+            if ((window.envCoverOwned ? window.envCoverOwned() : [0]).indexOf(ZS.cover) < 0) { showToast("🔒 Bu kaplama kilitli — önce kaplamayı satın al"); return; }
             if (window.__envShopBuy(ZS.amt, ZS.cover, ZS.qty)) renderEnvShop();
         };
 
@@ -5467,7 +5521,7 @@ html body .rm-seat.gs[class*="avatar-frame-"]{box-shadow:0 0 0 2px var(--fc),0 0
                     <div class="p-3 rounded-2xl border ${active ? 'bg-red-950/60 border-amber-400/60' : 'bg-white/5 border-white/10'} flex items-center justify-between gap-2">
                         <div>
                             <div class="text-xs font-black text-amber-300">VIP ${t.lv} • ${t.title}</div>
-                            <div class="text-[11px] text-slate-200 mt-0.5">${t.perk}</div>
+                            ${t.perk ? `<div class="text-[11px] text-slate-200 mt-0.5">${t.perk}</div>` : ""}
                             <div class="text-[10px] text-amber-200/80 mt-0.5">Hedef Harcama: ${t.req.toLocaleString("tr-TR")} 🪙</div>
                             <div class="vip-font-demo">
                                 <small>Bu seviyede isim yazı fontu:</small>
@@ -5479,6 +5533,7 @@ html body .rm-seat.gs[class*="avatar-frame-"]{box-shadow:0 0 0 2px var(--fc),0 0
                                 <small>👨‍👩‍👧 Aile mesajı yazı efekti:</small>
                                 <div class="f3-vipb f3-vl${t.lv}"><span class="f3-vt">Merhaba aile!</span></div>
                                 ${window.vipFxCardPrev ? window.vipFxCardPrev(t.lv) : ""}
+                                ${window.__dcVipPrev ? window.__dcVipPrev(t.lv) : ""}
                             </div>
                         </div>
                         <span class="text-[10px] font-black px-2.5 py-1 rounded-full shrink-0 ${active ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-slate-300'}">
@@ -15156,6 +15211,27 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         });
     };
     /* Haftalık değerler: hafta başındaki değer ile şimdiki değer farkı */
+    const rkDk = back => { const d = new Date(); d.setDate(d.getDate() - back); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+    /* geçmiş bir günün sıralaması (charm / vip) */
+    const rkPast = back => {
+        const k = rkDk(back), c = RK.t === "charm", mine = (state.rkHist || {})[k] || { c: 0, v: 0 };
+        const all = rkPlayers(), top = Math.max(...all.map(p => c ? p.wCharm : p.wVip));
+        const rnd = t => { let h = 2166136261; for (const ch of t) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); h = Math.imul(h ^ (h >>> 15), 2246822507); return ((h ^ (h >>> 13)) >>> 0) / 4294967296; };
+        const ps = all.map(p => ({ n: p.n, av: esc(p.av), emo: p.av, lv: p.vipLv, charm: p.charm, sub: c ? "" : "VIP " + p.vipLv, v: Math.floor((c ? p.wCharm : p.wVip) * 0.05 + top * 0.3 * rnd(k + p.n)) }));
+        const mv = c ? mine.c : mine.v;
+        if (mv > 0) ps.push({ n: state.username || "Sen", av: meAv(), img: 1, me: 1, lv: Math.min(10, Number(state.vipLevel || 0)), sub: "Sen", v: mv });
+        return ps.sort((a, b) => b.v - a.v);
+    };
+    /* yakın arkadaş çiftleri */
+    const rkBff = () => {
+        const wkp = RK.p !== "all", w = state.rkWeek2 || (state.rkWeek2 = { k: weekStr(), l0: null, g: {} }), base = w.b || (w.b = {}), EM = ["🎀", "🍀", "🧩", "🥊"];
+        const rows = rkPairs().map((p, i) => ({ n: p.a + " & " + p.b, pr: 1, na: p.a, nb: p.b, pa: "<span>" + RK_AV[hash(p.a + "y") % RK_AV.length] + "</span>", pb: "<span>" + RK_AV[hash(p.b + "z") % RK_AV.length] + "</span>", em: EM[hash(p.n) % 4], nop: 1, v: wkp ? Math.floor(p.w * rkPace(rkWf(), p.n + "bf") / 3) : Math.floor(p.base * rkGrow(p.n) / 3) }));
+        ((state.bf && state.bf.list) || []).forEach(b => {
+            const a = Number(b.aff || 0); if (base[b.name] == null || a < base[b.name]) base[b.name] = a;
+            rows.push({ n: (state.username || "Sen") + " & " + b.name, pr: 1, na: state.username || "Sen", nb: b.name, pa: meAv(), pb: b.photo ? `<img src="${esc(b.photo)}" alt="">` : "<span>" + esc(b.avatar || "🧑") + "</span>", em: { abi: "🥊", abla: "🎀", kanka: "🎀", dost: "🍀", sirdas: "🧩", cirak: "🧩" }[b.rel] || "💞", nop: 1, me: 1, v: wkp ? a - base[b.name] : a });
+        });
+        return { rows: rows.sort((a, b) => b.v - a.v || (a.me ? -1 : b.me ? 1 : 0)), unit: "💞", fmtv: x => rkf(x), noMe: !rows.some(r => r.me) };
+    };
     const rkTrack = () => {
         try {
             const wk = weekStr(), c = Number(state.charm || 0), v = Number(state.vipSpendAccumulator || 0);
@@ -15163,6 +15239,8 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
             if (c < state.rkWeek.c0) state.rkWeek.c0 = c; if (v < state.rkWeek.v0) state.rkWeek.v0 = v;
             const dk = dayStr(); if (!state.rkDay || state.rkDay.k !== dk) state.rkDay = { k: dk, c0: c, v0: v };
             if (c < state.rkDay.c0) state.rkDay.c0 = c; if (v < state.rkDay.v0) state.rkDay.v0 = v;
+            const H = state.rkHist || (state.rkHist = {}); H[rkDk(0)] = { c: c - state.rkDay.c0, v: v - state.rkDay.v0 };
+            Object.keys(H).sort().slice(0, -40).forEach(k => delete H[k]);
         } catch (e) {}
     };
     setInterval(rkTrack, 5000); setTimeout(rkTrack, 1500);
@@ -15195,6 +15273,9 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     const rkf = n => { n = Number(n) || 0; return n >= 1e9 ? (n / 1e9).toFixed(1).replace(/\.0$/, "") + " Mr" : n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : kf(n); };
     const rkRows = () => {
         rkTrack();
+        if (RK.t === "fam" && RK.p === "day") RK.p = "week";
+        if (RK.t === "bff") return rkBff();
+        if (RK.p === "yday" || RK.p === "stars") return { rows: rkPast(1), unit: RK.t === "charm" ? "💖" : "👑", fmtv: x => rkf(x), noMe: true };
         const per = RK.p, wk = per !== "all", dy = per === "day", me = { n: state.username || "Sen", av: meAv(), me: 1, img: 1, lv: Math.min(10, Number(state.vipLevel || 0)) };
         const dF = n => 0.05 + (hash(n + dayStr()) % 26) / 100;
         if (RK.t === "chr") {
@@ -15239,13 +15320,13 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     };
     const rkInner = inline => {
         const { rows, unit, fmtv, noMe } = rkRows(), mi = rows.findIndex(r => r.me), wk = RK.p !== "all"; rows.forEach(r => { if (!r.me && !r.fid && !r.nop && !r.room) RK_PL[r.n] = r; });
-        const title = { charm: "Cazibe Sıralaması", fam: "Aile Aktiflik Sıralaması", vip: "VIP Üyelik Sıralaması", room: "Sohbet Odası Sıralaması", pair: "Partner Sıralaması", grp: "Grup Sohbeti Sıralaması", chr: "Karakter Sıralaması" }[RK.t];
-        const val = { charm: wk ? "Bu hafta kazanılan cazibe" : "Toplam cazibe", fam: wk ? "Bu haftanın aile aktifliği" : "Toplam aile aktifliği", vip: wk ? "Bu hafta VIP puanı (harcama)" : "VIP seviyesi", room: wk ? "Bu hafta odaya gelen hediye puanı" : "Toplam oda hediye puanı", pair: wk ? "Bu hafta kazanılan aşk puanı" : "Toplam aşk puanı", grp: wk ? "Bu hafta grubun kazandığı deneyim" : "Toplam grup deneyimi", chr: wk ? "Bu hafta karakterine eklenen giysi değeri" : "Giyilen kıyafetin toplam değeri (pahalıdan ucuza)" }[RK.t];
+        const title = { charm: "Cazibe Sıralaması", fam: "Aile Aktiflik Sıralaması", vip: "VIP Üyelik Sıralaması", room: "Sohbet Odası Sıralaması", pair: "Partner Sıralaması", bff: "Yakın Arkadaş Sıralaması", grp: "Grup Sohbeti Sıralaması", chr: "Karakter Sıralaması" }[RK.t];
+        const val = { charm: wk ? "Bu hafta kazanılan cazibe" : "Toplam cazibe", fam: wk ? "Bu haftanın aile aktifliği" : "Toplam aile aktifliği", vip: wk ? "Bu hafta VIP puanı (harcama)" : "VIP seviyesi", room: wk ? "Bu hafta odaya gelen hediye puanı" : "Toplam oda hediye puanı", bff: wk ? "Bu hafta kazanılan yakınlık" : "Toplam yakınlık", pair: wk ? "Bu hafta kazanılan aşk puanı" : "Toplam aşk puanı", grp: wk ? "Bu hafta grubun kazandığı deneyim" : "Toplam grup deneyimi", chr: wk ? "Bu hafta karakterine eklenen giysi değeri" : "Giyilen kıyafetin toplam değeri (pahalıdan ucuza)" }[RK.t];
         const medal = i => i < 3 ? ["🥇", "🥈", "🥉"][i] : `<span>${i + 1}</span>`;
         const row = (r, i) => `<div class="f2-rkr ${r.me ? "me" : ""} ${i < 3 ? "top" + (i + 1) : ""}" ${rkAct(r)}><div class="f2-rkn">${medal(i)}</div><span class="f2-rkav">${r.av}</span><div class="f2-rki"><b>${esc(r.n)}${r.me ? " (Sen)" : ""} ${famB(r)}${grpB(r)}</b><small>${esc(r.sub || "")}</small></div><div class="f2-rkv">${unit} ${fmtv(r.v)}</div></div>`;
         const meBar = noMe ? (RK.t === "room" ? `<div class="f2-rkme"><span>Kendi sohbet odanı aç, odan da sıralamaya girsin.</span></div>` : RK.t === "pair" ? `<div class="f2-rkme"><span>Bir arkadaşına yüzük tak, çiftiniz de sıralamaya girsin.</span></div>` : RK.t === "grp" ? `<div class="f2-rkme"><span>Mesajlardan bir grup kur, grubun da sıralamaya girsin.</span></div>` : RK.t === "chr" ? `<div class="f2-rkme"><span>Karakterini oluştur ve giysi giy, sen de sıralamaya gir.</span></div>` : `<div class="f2-rkme"><span>Bir aileye katıl ya da aile kur, ailen de sıralamaya girsin.</span><button data-a="joinList">🔎 Aile Bul</button></div>`) : mi >= 0 ? `<div class="f2-rkme">${row(rows[mi], mi)}</div>` : "";
         return `<div class="f2-rktabs">${[["charm", "💖 Cazibe"], ["fam", "🏰 Aile Aktiflik"], ["vip", "👑 VIP"], ["room", "🎤 Sohbet Odası"], ["pair", "💞 Partner"], ["grp", "👥 Grup Sohbeti"], ["chr", "👗 Karakter"]].map(([k, t]) => `<button class="${RK.t === k ? "on" : ""}" data-a="rkTab" data-t="${k}">${t}</button>`).join("")}</div>
-            <div class="f2-seg" style="margin:8px 0">${RK.t === "pair" || RK.t === "grp" || RK.t === "chr" ? "" : `<button class="${RK.p === "day" ? "on" : ""}" data-a="rkPer" data-p="day">Günlük</button>`}<button class="${RK.p === "week" ? "on" : ""}" data-a="rkPer" data-p="week">Haftalık</button><button class="${RK.p === "all" ? "on" : ""}" data-a="rkPer" data-p="all">Genel</button></div>
+            <div class="f2-seg" style="margin:8px 0">${RK.t === "fam" || RK.t === "pair" || RK.t === "grp" || RK.t === "chr" ? "" : `<button class="${RK.p === "day" ? "on" : ""}" data-a="rkPer" data-p="day">Günlük</button>`}<button class="${RK.p === "week" ? "on" : ""}" data-a="rkPer" data-p="week">Haftalık</button><button class="${RK.p === "all" ? "on" : ""}" data-a="rkPer" data-p="all">Genel</button></div>
             <div class="f2-rkhead"><b>${title}</b><small>${RK.p === "day" ? val.replace(/Bu hafta(nın)?/, "Bugün") + " • Her gün 00:00'da sıfırlanır" : val + (wk ? " • Her Pazartesi sıfırlanır" : "")}</small></div>
             ${inline ? meBar : ""}<div class="f2-rklist">${rows.slice(0, 50).map(row).join("")}</div>${inline ? "" : meBar}`;
     };
@@ -15268,30 +15349,41 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     const RK_PR = {};
     const rkAct = r => r.grp ? `data-a="rkGrp" data-gid="${esc(r.gid||"")}" data-n="${esc(r.n)}" data-m="${Number(r.mem||0)}" data-e="${Number(r.ex||0)}"` : r.room ? `data-a="rkRoom" data-id="${esc(r.rid)}"` : r.nop ? "" : r.me ? (r.fid || RK.t === "fam" ? "" : `data-a="rkSelf"`) : r.fid ? `data-a="rivFam" data-id="${esc(r.fid)}"` : `data-a="rkProf" data-n="${esc(r.n)}"`;
     const rkHtml = () => {
-        const { rows } = rkRows(), t = RK.t, per = RK.p;
-        const lbl = { charm: "Cazibe değeri", vip: "VIP puanı", fam: "Aile aktifliği", room: "Hediye puanı", pair: "Aşk Değeri", grp: "Grup deneyimi", chr: "Giysi değeri" }[t];
+        const { rows } = rkRows(), t = RK.t, per = RK.p; /* rkRows aile için günlüğü haftalığa çevirir */
+        const lbl = { charm: "Cazibe değeri", vip: "VIP puanı", fam: "Aile aktifliği", room: "Hediye puanı", pair: "Aşk Değeri", bff: "yakınlık değeri", grp: "Grup deneyimi", chr: "Giysi değeri" }[t];
         const num = v => t === "vip" && per === "all" ? "VIP " + Math.min(10, Math.floor(v / 1e9)) : String(Math.max(0, Math.floor(Number(v) || 0)));
         rows.forEach(r => { if (!r.me && !r.fid) RK_PL[r.n] = r; if (r.pr) { RK_PR[r.na + "|a"] = { n: r.na, h: r.pa, self: !!r.me, es: r.nb, esH: r.pb, rid: r.rid }; RK_PR[r.nb + "|b"] = { n: r.nb, h: r.pb, c: r.v, es: r.na, esH: r.pa, rid: r.rid }; } });
-        const mi = rows.findIndex(r => r.me), list = rows.slice(0, 50), isP = t === "pair", isC = t === "chr";
+        const mi = rows.findIndex(r => r.me), list = rows.slice(0, 50), isP = t === "pair" || t === "bff", isC = t === "chr";
         const CRW = '<svg viewBox="0 0 48 30"><path d="M4 26 L2 7 L14 15 L24 2 L34 15 L46 7 L44 26 Z"/></svg>';
         const crow = (r, i) => `<div class="rk-cr ${i < 3 ? "c" + (i + 1) : ""} ${r.me ? "me" : ""}" ${rkAct(r)}><div class="rk-cn">${i < 3 ? `<span class="rk-ccw">${CRW}<b>${i + 1}</b></span>` : i + 1}</div><div class="rk-av"><span class="rk-avi">${rkAv(r)}</span></div><div class="rk-cm"><span class="rk-nm gold">${esc(r.n)}${r.me ? " (Sen)" : ""}</span><small>Giysi Değeri <b>${num(r.v)}</b></small></div><div class="rk-cf">${r.fig || ""}</div></div>`;
-        const prAv = (r, sm) => `<div class="rk-pr${sm ? " sm" : ""}"><span class="rk-pa" data-a="rkPair" data-k="${esc(r.na)}|a">${r.pa}</span><span class="rk-rg">${window.__rgRingHTML ? window.__rgRingHTML(r.rid, sm ? 32 : 42) : "💍"}</span><span class="rk-pa" data-a="rkPair" data-k="${esc(r.nb)}|b">${r.pb}</span></div>`;
+        const prAv = (r, sm) => `<div class="rk-pr${sm ? " sm" : ""}"><span class="rk-pa" data-a="${t === "bff" ? "" : "rkPair"}" data-k="${esc(r.na)}|a">${r.pa}</span><span class="rk-rg">${t === "bff" ? `<i style="font-style:normal;font-size:22px">${r.em}</i>` : window.__rgRingHTML ? window.__rgRingHTML(r.rid, sm ? 32 : 42) : "💍"}</span><span class="rk-pa" data-a="${t === "bff" ? "" : "rkPair"}" data-k="${esc(r.nb)}|b">${r.pb}</span></div>`;
         const pod = [1, 0, 2].map(i => { const r = list[i]; if (!r) return `<div class="rk-pc p${i + 1} empty"></div>`; return `<div class="rk-pc p${i + 1} ${r.me ? "me" : ""}" ${rkAct(r)}>
             <div class="rk-crw"><svg viewBox="0 0 48 30"><path d="M4 26 L2 7 L14 15 L24 2 L34 15 L46 7 L44 26 Z"/></svg><b>${i + 1}</b></div>
             ${isP && r.pr ? `<div class="rk-pp">${prAv(r, 1)}</div>` : `<div class="rk-pav ${rkRing(r, i)}"><span class="rk-avi">${rkAv(r, 1)}</span></div>`}
-            <div class="rk-sh">${isP && r.pr ? `<div class="rk-pnm"><span class="rk-nm gold" data-a="rkPair" data-k="${esc(r.na)}|a">${esc(r.na)}</span><span class="rk-nm gold" data-a="rkPair" data-k="${esc(r.nb)}|b">${esc(r.nb)}</span></div>` : `<div class="rk-shn" ${RK.t === "fam" || RK.t === "grp" || RK.t === "vip" ? 'style="flex-direction:column;gap:2px"' : ""}>${rkNm(r)}${rkLvB(r)}</div>`}<div class="rk-shv">${num(r.v)}</div></div></div>`; }).join("");
-        const row = (r, i) => `<div class="rk-row ${r.me ? "me" : ""}" ${rkAct(r)}><div class="rk-no">${i + 1}</div>${isP && r.pr ? prAv(r) + `<div class="rk-mid rk-pmid"><span class="rk-nm gold" data-a="rkPair" data-k="${esc(r.na)}|a">${esc(r.na)}</span><span class="rk-nm gold" data-a="rkPair" data-k="${esc(r.nb)}|b">${esc(r.nb)}</span></div>` : `<div class="rk-av ${rkRing(r, i)}"><span class="rk-avi">${rkAv(r)}</span></div><div class="rk-mid ${RK.t === "fam" || RK.t === "grp" ? "rk-pmid" : ""}">${rkNm(r)}${rkLvB(r)}</div>`}<div class="rk-val"><b>${num(r.v)}</b><small>${lbl}</small></div></div>`;
+            <div class="rk-sh">${isP && r.pr ? `<div class="rk-pnm"><span class="rk-nm gold" data-a="${t === "bff" ? "" : "rkPair"}" data-k="${esc(r.na)}|a">${esc(r.na)}</span><span class="rk-nm gold" data-a="${t === "bff" ? "" : "rkPair"}" data-k="${esc(r.nb)}|b">${esc(r.nb)}</span></div>` : `<div class="rk-shn" ${RK.t === "fam" || RK.t === "grp" || RK.t === "vip" ? 'style="flex-direction:column;gap:2px"' : ""}>${rkNm(r)}${rkLvB(r)}</div>`}<div class="rk-shv">${num(r.v)}</div></div></div>`; }).join("");
+        const row = (r, i) => `<div class="rk-row ${r.me ? "me" : ""}" ${rkAct(r)}><div class="rk-no">${i + 1}</div>${isP && r.pr ? prAv(r) + `<div class="rk-mid rk-pmid"><span class="rk-nm gold" data-a="${t === "bff" ? "" : "rkPair"}" data-k="${esc(r.na)}|a">${esc(r.na)}</span><span class="rk-nm gold" data-a="${t === "bff" ? "" : "rkPair"}" data-k="${esc(r.nb)}|b">${esc(r.nb)}</span></div>` : `<div class="rk-av ${rkRing(r, i)}"><span class="rk-avi">${rkAv(r)}</span></div><div class="rk-mid ${RK.t === "fam" || RK.t === "grp" ? "rk-pmid" : ""}">${rkNm(r)}${rkLvB(r)}</div>`}<div class="rk-val"><b>${num(r.v)}</b><small>${lbl}</small></div></div>`;
         const me = mi >= 0 ? rows[mi] : null;
-        const meName = t === "chr" ? (state.username || "Sen") : t === "pair" ? (me ? me.n : "Partnerin yok") : t === "grp" ? (me ? me.n : "Grubun yok") : t === "room" ? (me ? me.n : "Odan yok") : t === "fam" ? (state.family ? state.family.name : "Ailen yok") : (state.username || "Sen");
+        const meName = t === "chr" ? (state.username || "Sen") : t === "bff" ? (me ? me.n : "Yakın arkadaşın yok") : t === "pair" ? (me ? me.n : "Partnerin yok") : t === "grp" ? (me ? me.n : "Grubun yok") : t === "room" ? (me ? me.n : "Odan yok") : t === "fam" ? (state.family ? state.family.name : "Ailen yok") : (state.username || "Sen");
         const meAvH = t === "pair" ? (me ? me.av : "💞") : t === "grp" ? (me ? me.av : "👥") : t === "room" ? (me ? me.av : "🎤") : t === "fam" ? (me ? me.av : "🏰") : meAv();
-        const pers = (t === "pair" || t === "grp" || t === "chr" ? [["week", "Haftalık"], ["all", "Genel"]] : [["day", "Günlük"], ["week", "Haftalık"], ["all", "Genel"]]);
+        const pers = t === "bff" ? [["week", "Haftalık"], ["all", "Genel"]] : t === "charm" || t === "vip" ? [["day", "Bugün"], ["yday", "Dün"], ["stars", "Ünlüler"], ["week", "Haftalık"], ["all", "Genel"]] : (t === "fam" || t === "pair" || t === "grp" || t === "chr" ? [["week", "Haftalık"], ["all", "Genel"]] : [["day", "Günlük"], ["week", "Haftalık"], ["all", "Genel"]]);
+        if (per === "stars") {
+            const today = new Date().getDate(), n = today > 1 ? today - 1 : 7;
+            const cards = Array.from({ length: n }, (_, i) => { const w = rkPast(i + 1)[0], k = rkDk(i + 1); if (!w) return ""; if (!w.me) RK_PL[w.n] = w;
+                return `<div ${w.me ? 'data-a="rkSelf"' : `data-a="rkProf" data-n="${esc(w.n)}"`} style="text-align:center;min-width:0"><div style="aspect-ratio:1;border:2px solid #e8b93f;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:46px;background:rgba(255,255,255,.08)" class="rk-star">${w.av}</div><span class="rk-nm gold" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(w.n)}</span><small style="opacity:.7">${k.slice(8)}/${k.slice(5, 7)}</small></div>`; }).join("");
+            return `<style>.rk-star img{width:100%;height:100%;object-fit:cover}</style><div class="rk-bg"></div>
+            <div class="rk-top"><button class="rk-ib" data-a="pgClose" data-id="fam2-rk"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><b>Sıralama</b><button class="rk-ib rk-q" data-a="rkHelp">?</button></div>
+            <div class="rk-tabs">${[["charm", "Popülerlik"], ["vip", "VIP"]].map(([k, x]) => `<button class="${t === k ? "on" : ""}" data-a="rkTab" data-t="${k}">${x}</button>`).join("")}</div>
+            <div class="rk-seg">${pers.map(([k, x]) => `<button class="${per === k ? "on" : ""}" data-a="rkPer" data-p="${k}">${x}</button>`).join("")}</div>
+            <b style="display:block;text-align:center;margin:14px 0;position:relative">${today > 1 ? "Bu Ay" : "Son 7 Gün"}</b>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:0 12px 24px;position:relative">${cards}</div>`;
+        }
         return `<div class="rk-bg"></div>
         <div class="rk-top"><button class="rk-ib" data-a="pgClose" data-id="fam2-rk"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><b>Sıralama</b><button class="rk-ib rk-q" data-a="rkHelp">?</button></div>
-        <div class="rk-tabs">${[["charm", "Popülerlik"], ["vip", "VIP"], ["fam", "Aile"], ["room", "Sohbet Odası"], ["pair", "Partnerler"], ["grp", "Grup Sohbeti"], ["chr", "Karakter"]].map(([k, x]) => `<button class="${t === k ? "on" : ""}" data-a="rkTab" data-t="${k}">${x}</button>`).join("")}</div>
+        <div class="rk-tabs">${[["charm", "Popülerlik"], ["vip", "VIP"], ["fam", "Aile"], ["room", "Sohbet Odası"], ["bff", "yakın arkadaş"], ["pair", "Partnerler"], ["grp", "Grup Sohbeti"], ["chr", "Karakter"]].map(([k, x]) => `<button class="${t === k ? "on" : ""}" data-a="rkTab" data-t="${k}">${x}</button>`).join("")}</div>
         <div class="rk-seg">${pers.map(([k, x]) => `<button class="${per === k ? "on" : ""}" data-a="rkPer" data-p="${k}">${x}</button>`).join("")}</div>${isC ? `<div class="rk-seg">${[["all", "Tümü"], ["m", "Erkek"], ["f", "Kadın"]].map(([k, x]) => `<button class="${RK.cg === k ? "on" : ""}" data-a="rkGen" data-g="${k}">${x}</button>`).join("")}</div>` : ""}
         ${isC ? "" : `<div class="rk-pod">${pod}</div>`}
         <div class="rk-list${isC ? " chr" : ""}">${isC ? (list.map(crow).join("") || `<p class="rk-empty">Henüz kimse yok</p>`) : list.slice(3).map((r, k) => row(r, k + 3)).join("") || `<p class="rk-empty">Henüz başka sıralama yok</p>`}</div>
-        <div class="rk-me"><div class="rk-no">${me && mi < 50 ? mi + 1 : "-"}</div>${isP && me && me.pr ? prAv(me) : `<div class="rk-av"><span class="rk-avi">${meAvH}</span></div>`}<div class="rk-mid"><span class="rk-nm gold">${isP && me && me.pr ? esc(me.na) + " ❤ " + esc(me.nb) : esc(meName)}</span>${me && (t === "fam" || t === "grp") ? `<span style="display:block">${rkLvB(me)}</span>` : ""}<small>${lbl} <b>${me ? num(me.v) : 0}</b></small></div>${t === "room" || t === "pair" || t === "grp" || t === "chr" ? "" : t === "fam" ? (state.family ? "" : `<button class="rk-go" data-a="joinList">Aile bul</button>`) : `<button class="rk-go" data-a="rkGift">Hediye al</button>`}</div>`;
+        <div class="rk-me"><div class="rk-no">${me && mi < 50 ? mi + 1 : "-"}</div>${isP && me && me.pr ? prAv(me) : `<div class="rk-av"><span class="rk-avi">${meAvH}</span></div>`}<div class="rk-mid"><span class="rk-nm gold">${isP && me && me.pr ? esc(me.na) + " ❤ " + esc(me.nb) : esc(meName)}</span>${me && (t === "fam" || t === "grp") ? `<span style="display:block">${rkLvB(me)}</span>` : ""}<small>${lbl} <b>${me ? num(me.v) : 0}</b></small></div>${t === "bff" || t === "room" || t === "pair" || t === "grp" || t === "chr" ? "" : t === "fam" ? (state.family ? "" : `<button class="rk-go" data-a="joinList">Aile bul</button>`) : `<button class="rk-go" data-a="rkGift">Hediye al</button>`}</div>`;
     };
     const viewRank = () => { if (!RK.t) RK.t = "fam"; return `<div class="f2-rkwrap" style="padding:4px 2px 12px">${rkInner(true)}</div>`; };
     const rkRefresh = () => { rePage("fam2-rk"); };
@@ -15806,7 +15898,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
             return sheet(`<h3>⭐ ${esc(m.name)} • Seviye</h3><div class="f2-res" style="text-align:center"><div style="font-size:40px;font-weight:900">Lv.${lv}</div><div class="f2-hint">${lv >= 100 ? "Maksimum seviye 🎉" : `Sonraki seviye için ${fmt(lv * 100)} EXP gerekir`}</div></div><div class="f2-rivals">${list.join("")}</div><div class="f2-one"><button data-a="closeSheet">Kapat</button></div>`);
         }
         const v = memVip(m);
-        sheet(`<h3>👑 ${esc(m.name)} • VIP Kademeleri</h3><div class="f2-res" style="text-align:center"><div style="font-size:34px;font-weight:900">${v > 0 ? "VIP " + v : "Normal Üye"}</div></div><div class="f2-rivals">${VIP_TIERS.map(t => `<div class="f2-riv ${t.lv === v ? "me" : ""}"><span style="font-size:15px;min-width:48px;text-align:center;font-weight:900">VIP ${t.lv}</span><div style="flex:1"><b>${esc(t.title)}</b><small>${esc(t.perk)} • ${fmt(t.req)}+ harcama</small></div><span>${v >= t.lv ? "✅" : "🔒"}</span></div>`).join("")}</div><div class="f2-one"><button data-a="closeSheet">Kapat</button></div>`);
+        sheet(`<h3>👑 ${esc(m.name)} • VIP Kademeleri</h3><div class="f2-res" style="text-align:center"><div style="font-size:34px;font-weight:900">${v > 0 ? "VIP " + v : "Normal Üye"}</div></div><div class="f2-rivals">${VIP_TIERS.map(t => `<div class="f2-riv ${t.lv === v ? "me" : ""}"><span style="font-size:15px;min-width:48px;text-align:center;font-weight:900">VIP ${t.lv}</span><div style="flex:1"><b>${esc(t.title)}</b><small>${t.perk ? esc(t.perk) + " • " : ""}${fmt(t.req)}+ harcama</small></div><span>${v >= t.lv ? "✅" : "🔒"}</span></div>`).join("")}</div><div class="f2-one"><button data-a="closeSheet">Kapat</button></div>`);
     };
     const medalRow = () => "";
     const visBlock = () => { try { return window.__vis ? window.__vis.blockHtml() : ""; } catch (e) { return ""; } };
@@ -15842,7 +15934,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         const ev = (F2 ? F2.feed : []).filter(e => e.who === m.name).slice(0, 3);
         const evIc = s => /kapsül/i.test(s) ? "🎰" : /fon|bağış|katkı/i.test(s) ? "👛" : /hediye/i.test(s) ? "🎁" : "✨";
         const top = wl.slice(0, 2), kW = m.wk, kT = m.tot, aW = m.awk, aT = m.atot;
-        return `<div class="f3-hero"${mine ? "" : ` data-pn="${esc(m.name)}"`}><button class="f3-hb" data-a="pgClose" data-id="fam2-prof">‹</button>${mine ? `<button class="f3-hb f3-set f3-pt" data-a="profTheme">${state.profLight ? "🌙" : "☀️"}</button><button class="f3-hb f3-set" data-a="openSettings">⚙️</button>` : `<button class="f3-hb f3-pt f3-pto" data-a="profTheme">${state.profLight ? "🌙" : "☀️"}</button>`}<div class="f3-hero-av${mine ? profFrameCls() : (window.__frameClsFor ? window.__frameClsFor(m.name, false) : "")}">${ph ? `<img src="${esc(ph)}" alt="">` : esc(m.avatar || "🧑")}</div></div>
+        return `<div class="f3-hero"${mine ? "" : ` data-pn="${esc(m.name)}"`}><button class="f3-hb" data-a="pgClose" data-id="fam2-prof">‹</button>${mine ? `<button class="f3-hb f3-set f3-pt" data-a="profTheme">${state.profLight ? "🌙" : "☀️"}</button><button class="f3-hb f3-set" data-a="openSettings">⚙️</button>` : `<button class="f3-hb f3-pt f3-pto" style="right:52px!important" data-a="profTheme">${state.profLight ? "🌙" : "☀️"}</button><button class="f3-hb f3-set" style="font-size:30px!important;font-weight:900" data-a="profMore" data-id="${esc(m.id)}" aria-label="Diğer seçenekler">⋮</button>`}<div class="f3-hero-av${mine ? profFrameCls() : (window.__frameClsFor ? window.__frameClsFor(m.name, false) : "")}">${ph ? `<img src="${esc(ph)}" alt="">` : esc(m.avatar || "🧑")}</div></div>
         <div class="f3-psheet">
             <div class="f3-pn"><span class="f3-nm2">${esc(m.name)}</span>${mine ? " <small>(Sen)</small>" : ""}${m.guest ? "" : tagBadge()}</div>
             <div class="f3-pc">🇹🇷 Türkiye</div>
@@ -15860,7 +15952,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
             ${m.guest ? guestFamRow(m) : `<div class="f3-tap" data-a="goFam">${famCardHtml(m.role, false)}</div>`}
             ${mine ? `<button class="f3-stat" style="margin-top:14px" data-a="gameStats"><span>🎮 Oyun İstatistikleri</span><i>›</i></button>${visBlock()}` : ""}
         </div>
-        <div class="f3-pa">${mine ? `<button class="f3-pa-b" style="background:linear-gradient(90deg,#6366f1,#8b5cf6);flex:.6" data-a="openSettings">⚙️ Ayarlar</button>` : `<button class="f3-pa-b" style="background:linear-gradient(90deg,#38bdf8,#22d3ee)" data-a="friendAdd" data-id="${esc(m.id)}">${friendOf(m) ? "✓ Arkadaşsın" : "➕ Arkadaş Ekle"}</button>`}<button class="f3-pa-b" style="background:linear-gradient(90deg,#fb7185,#f43f5e)" data-a="gpOpen" data-id="${esc(m.id)}">🎁 ${mine ? "Kendime Hediye" : "Hediye Et"}</button>${mine ? "" : `<button class="f3-pa-b" style="background:linear-gradient(90deg,#64748b,#334155);flex:.7;font-size:13px" data-a="blockUser" data-id="${esc(m.id)}">⛔ ${blockedOf(m) ? "Engeli Kaldır" : "Engelle"}</button>`}${m.rmMgr ? `<button class="f3-pa-b" style="background:linear-gradient(90deg,#f59e0b,#ea580c);flex:.8" data-a="rmManage">🛠️ Oda İşlemleri</button>` : ""}</div>`;
+        <div class="f3-pa">${mine ? `<button class="f3-pa-b" style="background:linear-gradient(90deg,#6366f1,#8b5cf6);flex:.6" data-a="openSettings">⚙️ Ayarlar</button>` : `<button class="f3-pa-b" style="background:linear-gradient(90deg,#38bdf8,#22d3ee)" data-a="sendMsg" data-id="${esc(m.id)}">💬 Mesaj Gönder</button>`}<button class="f3-pa-b" style="background:linear-gradient(90deg,#fb7185,#f43f5e)" data-a="gpOpen" data-id="${esc(m.id)}">🎁 ${mine ? "Kendime Hediye" : "Hediye Et"}</button>${m.rmMgr ? `<button class="f3-pa-b" style="background:linear-gradient(90deg,#f59e0b,#ea580c);flex:.8" data-a="rmManage">🛠️ Oda İşlemleri</button>` : ""}</div>`;
     };
 
     /* ---- Koruma (en çok hediye atanlar, değer = cazibe) + Premium Sohbet Odası ---- */
@@ -15898,7 +15990,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     const krRows = m => {
         const l = krList(m).slice(0, 3), R = roomsOf(m), all = (R.mine ? [R.mine] : []).concat(R.joined), more = Math.max(0, all.length - 2);
         const rm = all.slice(0, 3).map((r, i) => i === 2 && more > 0 ? `<span class="more">+${more}</span>` : `<span>${r.av}</span>`).join("");
-        return `<div class="kr-row" data-a="krOpen" data-id="${esc(m.id)}"><b>Koruma</b><div class="kr-avs">${l.length ? l.map(krAv).join("") : `<small style="opacity:.55;font-size:13px">Henüz yok</small>`}</div><i>›</i></div>
+        return `${window.__bfRows ? window.__bfRows(m) : ""}<div class="kr-row" data-a="krOpen" data-id="${esc(m.id)}"><b>Koruma</b><div class="kr-avs">${l.length ? l.map(krAv).join("") : `<small style="opacity:.55;font-size:13px">Henüz yok</small>`}</div><i>›</i></div>
             <div class="kr-row" data-a="premOpen" data-id="${esc(m.id)}"><b>Premium Sohbet Odası</b><div class="kr-avs rm">${rm || "<span>🎤</span>"}</div><i>›</i></div>`;
     };
     const krHtml = () => {
@@ -15929,6 +16021,8 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         else { const id = "g|rm|" + o.key; GUESTS[id] = Object.assign(guestMember(id) || {}, { avatar: o.emoji || "🧑", photo: o.photo || "", charm: Number(o.charm) || 0, rmMgr: !!o.mgr, g: o.g }); openProfile(id); }
         const pp = $("fam2-prof"); if (pp) pp.style.zIndex = 212;
     };
+    /* Yakın arkadaş ekranından: uygulamanın kendi hediye paneli (isimle alıcı) */
+    window.__famGiftTo = o => { try { const id = "g|rm|" + o.key; GUESTS[id] = Object.assign(guestMember(id) || {}, { avatar: o.emoji || "🧑", photo: o.photo || "", charm: Number(o.charm) || 0, g: o.g }); GP.to = id; GP.qty = 1; GP.tab = "hediye"; GP.gid = null; showGp(); const g = $("fam2-gp"); if (g) g.style.zIndex = 720; return true; } catch (e) { console.error(e); return false; } };
     window.__famKoruma = (key, which, nm, em, ch, isSelf) => {
         const id = "g|rm|" + key; GUESTS[id] = Object.assign(guestMember(id) || {}, { avatar: em || "🧑", charm: Number(ch) || 0, rmSelf: !!isSelf });
         KR.id = id; krOpenPg(which === "prem" ? "fam2-prem" : "fam2-kr", which === "prem" ? premHtml : krHtml);
@@ -16154,7 +16248,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         opOpen: d => { OPV.id = d.id; openPage("fam2-op", opPage); const p = $("fam2-op"); if (p) { p.style.zIndex = 80; p.scrollTop = 0; p.classList.toggle("op-dark", !state.profLight); } },
         opLike: d => { if (OPL[d.id]) delete OPL[d.id]; else OPL[d.id] = 1; try { localStorage.setItem(OP_LK_KEY, JSON.stringify(OPL)); } catch (e) {} rePage("fam2-op"); },
         opCmt: () => toast("💬 Yorumlar yalnızca paylaşım sahibinin arkadaşlarına açık"),
-        rkGen: d => { RK.cg = d.g; rkRefresh(); }, rkTab: d => { RK.t = d.t; if ((d.t === "pair" || d.t === "grp" || d.t === "chr") && RK.p === "day") RK.p = "week"; rkRefresh(); },
+        rkGen: d => { RK.cg = d.g; rkRefresh(); }, rkTab: d => { RK.t = d.t; if ((RK.p === "yday" || RK.p === "stars") && d.t !== "charm" && d.t !== "vip") RK.p = "week"; if (d.t === "bff" && RK.p === "day") RK.p = "week"; if ((d.t === "fam" || d.t === "pair" || d.t === "grp" || d.t === "chr") && RK.p === "day") RK.p = "week"; rkRefresh(); },
         rkGrp: d => { try { window.__dmGroupPage && window.__dmGroupPage({ id: d.gid, name: d.n, mem: Number(d.m || 0), exp: Number(d.e || 0) }); } catch (e) {} }, rkRoom: d => { const p = $("fam2-rk"); if (p) p.style.display = "none"; try { window.__rmOpenRoom && window.__rmOpenRoom(d.id); } catch (e) {} }, rkPer: d => { RK.p = d.p; rkRefresh(); },
         rkHelp: () => sheet(`<h3>🏆 Sıralama</h3><div class="f2-hint" style="line-height:1.55">• <b>Popülerlik</b>: aldığın hediyelerle kazandığın cazibe değeri.<br>• <b>VIP</b>: VIP harcama puanı.<br>• <b>Aile</b>: ailelerin aktiflik puanı.<br><br><b>Bugün</b> her gece, <b>Haftalık</b> her Pazartesi sıfırlanır. <b>Genel</b> toplam değeri gösterir. Bir oyuncuya dokunarak profilini açabilirsin.</div>${sheetBtns([{ a: "closeSheet", t: "Tamam" }])}`),
         rmManage: () => { const pg = $("fam2-prof"); if (pg) pg.style.display = "none"; try { window.__rmManage && window.__rmManage(); } catch (e) {} },
@@ -16321,23 +16415,15 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         },
         member: d => { if (UI.edit && canManage()) return memberSheet(d.id); openProfile(d.id); },
         copyId: d => { const m = findMember(d.id); if (!m) return; copyText(memId(m)); },
-        friendAdd: d => {
+        profMore: d => {
             const m = findMember(d.id); if (!m || m.self) return;
-            if (!Array.isArray(state.friends)) state.friends = [];
-            if (blockedOf(m)) return toast(`⛔ ${m.name} engelli. Önce engeli kaldır.`);
-            if (friendOf(m)) { unfriend(m); try { saveToLocalStorage(); syncUI(); } catch (e) {} toast(`➖ ${m.name} arkadaşlıktan çıkarıldı`); try { rePage("fam2-prof"); } catch (e) {} return; }
-            window.inspectedPlayer = { id: memId(m), name: m.name, avatar: m.avatar || "🧑", online: false };
-            try { addInspectedPlayerAsFriend(); } catch (e) { console.error(e); }
-            try { saveToLocalStorage(); } catch (e) {}
-            try { rePage("fam2-prof"); } catch (e) {}
+            const p = { id: memId(m), name: m.name, avatar: m.avatar || "🧑", online: false };
+            sbMenu(p, () => { window.inspectedPlayer = p; addInspectedPlayerAsFriend(); try { saveToLocalStorage(); } catch (e) {} }, () => { try { rePage("fam2-prof"); } catch (e) {} });
         },
-        blockUser: d => {
+        sendMsg: d => {
             const m = findMember(d.id); if (!m || m.self) return;
-            if (!Array.isArray(state.blockedUsers)) state.blockedUsers = [];
-            if (blockedOf(m)) { state.blockedUsers = state.blockedUsers.filter(x => !(String(x.id) === String(memId(m)) || x.name === m.name)); toast(`✅ ${m.name} engeli kaldırıldı`); }
-            else { state.blockedUsers.push({ id: String(memId(m)), name: m.name }); unfriend(m); toast(`⛔ ${m.name} engellendi: mesajları gizlenir, arkadaş ekleyemezsin`); }
-            try { saveToLocalStorage(); syncUI(); } catch (e) {}
-            try { rePage("fam2-prof"); } catch (e) {}
+            const p = { id: memId(m), name: m.name, avatar: m.avatar || "🧑", online: false };
+            sbMessage(p, () => { window.inspectedPlayer = p; addInspectedPlayerAsFriend(); try { saveToLocalStorage(); } catch (e) {} }, () => { const pg = document.getElementById("fam2-prof"); if (pg) pg.style.display = "none"; });
         },
         gpOpen: d => { if (window.__profDM && window.__dmGiftFor) { const mm = findMember(d.id); if (mm && !mm.self && window.__dmGiftFor({ name: window.__profDM.name || mm.name })) return; } if (window.__rmGiftFromProfile && window.__rmGiftFromProfile(findMember(d.id))) return; if (state.family) ensure(); GP.to = d.id; GP.qty = 1; GP.tab = "hediye"; GP.gid = null; showGp(); },
         gpPick: d => { GP.gid = d.id; if (!gpOpenNow()) return showGp(); document.querySelectorAll("#fam2-gp .f3-gi").forEach(b => b.classList.toggle("sel", b.dataset.id === d.id)); gpSendTxt(); },
@@ -16815,12 +16901,13 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     const momVipB = () => { const v = Number(state.vipLevel || 0); return v > 0 ? `<span class="mm-vip">VIP ${v}</span>` : ""; };
     const momPostHtml = p => {
         const media = p.m ? (p.m.k === "v" ? `<video class="mm-media" data-mk="${esc(p.m.key)}" controls playsinline preload="metadata"></video>` : `<img class="mm-media" data-mk="${esc(p.m.key)}" alt="">`) : "";
-        return `<div class="mm-post ${p.vb ? "mm-vb" : ""}" data-pid="${p.id}">${p.vb ? `<div class="mm-vbh"><span>📣 VIP YAYINI</span><em>Herkese açık • tüm uygulama</em></div>` : ""}<div class="mm-hd"><div class="mm-av">${avIn({ self: true, avatar: myAvatar() })}</div><div class="mm-nm"><b class="${Number(state.vipLevel || 0) > 0 ? "v" : ""}">${esc(myName())}</b>${momVipB()}${p.pin ? `<span class="mm-pin">📌 Sabit</span>` : ""}<small>${momAgo(p.t)}${p.co ? " • 🔒 Yorumlar kapalı" : ""}</small></div><button class="mm-dots" data-a="momMenu" data-id="${p.id}">•••</button></div>
+        const dc = window.__dcFor ? window.__dcFor(p.dc) : null;
+        return `<div class="mm-post ${p.vb ? "mm-vb" : ""} ${dc ? "mm-dcp" : ""}" ${dc ? `style="--d1:${dc.c1};--d2:${dc.c2};--dt:${dc.tx}"` : ""} data-pid="${p.id}">${p.vb ? `<div class="mm-vbh"><span>📣 VIP YAYINI</span><em>Herkese açık • tüm uygulama</em></div>` : ""}<div class="mm-hd">${dc ? `<span class="mm-dcn">Keşfet Kartı</span><div class="mm-dcart">${dc.art}</div>` : ""}<div class="mm-av">${avIn({ self: true, avatar: myAvatar() })}</div><div class="mm-nm"><b class="${Number(state.vipLevel || 0) > 0 ? "v" : ""}">${esc(myName())}</b>${momVipB()}${p.pin ? `<span class="mm-pin">📌 Sabit</span>` : ""}<small>${momAgo(p.t)}${p.co ? " • 🔒 Yorumlar kapalı" : ""}</small></div><button class="mm-dots" data-a="momMenu" data-id="${p.id}">•••</button></div>
             ${p.tx ? `<div class="mm-tx">${esc(p.tx)}</div>` : ""}${media}<div class="mm-ext">${momExt(p)}</div>${p.vb ? `<div class="mm-vbs">${vbStats(p)}</div>` : ""}<div class="mm-fx">${momFx(p)}</div></div>`;
     };
     const momFeedHtml = () => {
         const un = momUnread();
-        return `<div class="f2-pg-top"><button data-a="pgClose" data-id="fam2-mom">‹</button><b style="flex:1">Paylaşılanlar</b><button class="mm-ib" data-a="momNotif">🔔<i class="mm-bb" id="mm-bell" style="${un ? "" : "display:none"}">${un}</i></button><button class="mm-ib" data-a="momNew">📷</button></div>
+        return `<div class="f2-pg-top"><button data-a="pgClose" data-id="fam2-mom">‹</button><b style="flex:1">Paylaşılanlar</b><button class="mm-ib" data-a="momNotif">🔔<i class="mm-bb" id="mm-bell" style="${un ? "" : "display:none"}">${un}</i></button><button class="mm-ib" data-a="momDisc" title="Keşfet Kartı">🪪</button><button class="mm-ib" data-a="momNew">📷</button></div>
             ${MOM.posts.length ? momSorted().map(momPostHtml).join("") : `<div class="mm-empty"><div style="font-size:54px">📸</div><b>Henüz paylaşım yok</b><p>Sağ üstteki 📷 ile fotoğraf, yazı veya video (en fazla 10 dk) paylaş.</p><button class="mm-btn" data-a="momNew">✨ İlk paylaşımını yap</button></div>`}`;
     };
     const momHydrate = root => {
@@ -16829,6 +16916,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
             mGet(k).then(b => { if (!b) return; mUrlC[k] = URL.createObjectURL(b); el.src = mUrlC[k]; }).catch(() => {});
         });
     };
+    window.__momRefresh = () => { try { rePage("fam2-mom"); momHydrate($("fam2-mom")); } catch (e) {} };
     const momShowFeed = () => { momTick(); openPage("fam2-mom", momFeedHtml); const p = $("fam2-mom"); p.classList.add("mm-pg"); p.style.zIndex = 90; momHydrate(p); };
     const momPostUpd = p => { const el = document.querySelector(`#fam2-mom [data-pid="${p.id}"] .mm-fx`); if (el) el.innerHTML = momFx(p); };
     const momBadges = () => {
@@ -16930,7 +17018,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         if (!tx && !MC.blob && !MC.poll && !MC.quiz) return toast("✍️ Bir şey yaz, fotoğraf / video, anket ya da test ekle!");
         MC.busy = true; const btn = document.querySelector("#fam2-momc .mm-send"); if (btn) { btn.disabled = true; btn.textContent = "Paylaşılıyor…"; }
         try {
-            const id = "p" + Date.now().toString(36) + rnd(10, 99), p = { id, t: Date.now(), tx, m: null, likes: [], cmts: [], me: 0, plan: [], co: $("mm-co") && $("mm-co").checked ? 1 : 0, pin: $("mm-pin") && $("mm-pin").checked ? Date.now() : 0, poll: MC.poll, quiz: MC.quiz };
+            const id = "p" + Date.now().toString(36) + rnd(10, 99), p = { id, t: Date.now(), tx, m: null, likes: [], cmts: [], me: 0, plan: [], dc: window.__dcCur ? window.__dcCur() : "", co: $("mm-co") && $("mm-co").checked ? 1 : 0, pin: $("mm-pin") && $("mm-pin").checked ? Date.now() : 0, poll: MC.poll, quiz: MC.quiz };
             if (p.pin) MOM.posts.forEach(x => { x.pin = 0; });
             if (MC.blob) { await mPut(id, MC.blob); p.m = { k: MC.kind, key: id, d: MC.dur || 0 }; }
             p.vb = Number(state.vipLevel || 0) > 0 && $("mm-vb") && $("mm-vb").checked ? 1 : 0;
@@ -16989,6 +17077,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     Object.assign(A, {
         momOpen: () => momShowFeed(),
         momNew: () => momShowCompose(),
+        momDisc: () => { try { window.__dcPick(); } catch (e) { toast("Keşfet Kartı açılamadı"); } },
         momNotif: () => momShowNotif(),
         momLike: d => { const p = momGet(d.id); if (!p) return; p.me = p.me ? 0 : 1; momSave(); momPostUpd(p); },
         momCmt: d => { const p = momGet(d.id); if (p && p.co) return toast("🔒 Bu paylaşımda yorumlar kapalı"); momCmtSheet(d.id); },
@@ -17729,7 +17818,8 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
    else if(a==="delc"){gConfirm("Bu sohbet silinsin mi? Mesajlar geri getirilemez.","Sohbeti Sil",()=>{delChat(th);cur=null;SEL=null;save();badge();draw();toast("🗑 Sohbet silindi")})}})}
  function delChat(t){t.msgs=[];t.pin=null;t.pinT=0;t.unread=0;t.del=1}
   function unfCore(th){try{const S=ST();if(Array.isArray(S.friends))S.friends=S.friends.filter(x=>String(x.id)!==String(th.id))}catch(e){}delete D.th[th.id]}
- function dmUnfriend(th){gConfirm(th.name+" arkadaşlıktan çıkarılsın mı?","Çıkar",()=>{unfCore(th);cur=null;SEL=null;LSEL=null;try{saveToLocalStorage()}catch(e){}save();badge();draw();toast("💔 "+th.name+" arkadaşlıktan çıkarıldı")})}
+ window.__dmUnfriend=id=>{delete D.th[id];save();badge()};
+  function dmUnfriend(th){gConfirm(th.name+": Bu arkadaşı silmek istediğinize emin misiniz?","Arkadaşı sil",()=>{unfCore(th);cur=null;SEL=null;LSEL=null;try{saveToLocalStorage()}catch(e){}save();badge();draw();toast("💔 "+th.name+" arkadaşlıktan çıkarıldı")})}
  function dmRowMenu(th){const sys=th.sysOnly||String(th.id).indexOf("sys")===0,canUn=!th.group&&!sys&&th.status==="friend",pinned=!!th.pinT;
   const bt=(k,bg,c,t)=>`<button data-s="${k}" style="display:block;width:100%;padding:14px;margin:6px 0;border:0;border-radius:14px;background:${bg};color:${c};font-weight:800;font-size:15px;font-family:inherit">${t}</button>`;
   gSheet(`<h3>${esc(String(th.name||"Sohbet").replace(/<[^>]*>/g,""))}</h3>`+bt("pin","#fef3c7","#92400e",pinned?"📌 Sabitlemeyi kaldır":"📌 Sohbeti üste sabitle")+bt("sel","#eef2ff","#3730a3","☑️ Seç ve sil")+bt("delc","#fee2e2","#b91c1c","🗑 Sohbeti sil")+(canUn?bt("unf","#ffe4e6","#be123c","💔 Arkadaşlıktan çıkar"):"")+bt("x","#f1f5f9","#475569","Vazgeç"),(b,el)=>{const a=b.dataset.s;el.remove();
@@ -17741,7 +17831,7 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
   if(a==="lselx"){LSEL=null;draw();return}
   if(a==="lselall"){const all=Object.keys(D.th).filter(k=>!D.th[k].del);if(ids.length===all.length)LSEL.m={};else all.forEach(k=>{LSEL.m[k]=1});draw();return}
   if(a==="ldel"){if(!ids.length)return;gConfirm(ids.length+" sohbet silinsin mi?","Sil",()=>{ids.forEach(k=>{if(D.th[k])delChat(D.th[k])});LSEL=null;save();badge();draw();toast("🗑 Sohbetler silindi")});return}
-   if(a==="lunf"){const fr=ids.map(k=>D.th[k]).filter(t=>t&&!t.group&&!t.sysOnly&&String(t.id).indexOf("sys")!==0&&t.status==="friend");if(!fr.length){toast("⚠️ Seçilenlerde arkadaş yok");return}gConfirm(fr.length+" kişi arkadaşlıktan çıkarılsın mı?","Çıkar",()=>{fr.forEach(unfCore);LSEL=null;try{saveToLocalStorage()}catch(e){}save();badge();draw();toast("💔 "+fr.length+" kişi arkadaşlıktan çıkarıldı")});return}
+   if(a==="lunf"){const fr=ids.map(k=>D.th[k]).filter(t=>t&&!t.group&&!t.sysOnly&&String(t.id).indexOf("sys")!==0&&t.status==="friend");if(!fr.length){toast("⚠️ Seçilenlerde arkadaş yok");return}gConfirm(fr.length+" arkadaşı silmek istediğinize emin misiniz?","Sil",()=>{fr.forEach(unfCore);LSEL=null;try{saveToLocalStorage()}catch(e){}save();badge();draw();toast("💔 "+fr.length+" kişi arkadaşlıktan çıkarıldı")});return}
   if(!a&&id){if(LSEL.m[id])delete LSEL.m[id];else LSEL.m[id]=1;draw()}}
  function dmMsgMenu(th,mi){const m=th.msgs[mi];if(!m)return;const sys=th.sysOnly||String(th.id).indexOf("sys")===0,pinned=!!(th.pin&&th.pin.t===m.t&&th.pin.text===m.text),canUn=!th.group&&!sys&&th.status==="friend";
   const bt=(k,bg,c,t)=>`<button data-s="${k}" style="display:block;width:100%;padding:14px;margin:6px 0;border:0;border-radius:14px;background:${bg};color:${c};font-weight:800;font-size:15px;font-family:inherit">${t}</button>`;
@@ -18063,7 +18153,7 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
    if(a==="pick"){if(s.sel[id])delete s.sel[id];else s.sel[id]=1;gPickRefresh(s);return}
    if(a==="jump"){const L=b.dataset.l,i=G_LET.indexOf(L);for(let k=i;k<G_LET.length;k++){const e=document.getElementById("g-l-"+(G_LET[k]==="#"?"h":G_LET[k]));if(e){e.scrollIntoView({block:"start"});break}}return}
    if(a==="chat"){V=[];cur=id;const q=D.th[id];if(q){q.unread=0;save();badge()}draw();return}
-   if(a==="delf"){const f=D.th[id];if(!f)return;gConfirm(f.name+" arkadaşlıktan çıkarılsın mı?","Çıkar",()=>{try{const S=ST();if(Array.isArray(S.friends))S.friends=S.friends.filter(x=>String(x.id)!==String(id))}catch(e){}delete D.th[id];try{saveToLocalStorage()}catch(e){}save();badge();gScreen()});return}
+   if(a==="delf"){const f=D.th[id];if(!f)return;gConfirm(f.name+": Bu arkadaşı silmek istediğinize emin misiniz?","Arkadaşı sil",()=>{try{const S=ST();if(Array.isArray(S.friends))S.friends=S.friends.filter(x=>String(x.id)!==String(id))}catch(e){}delete D.th[id];try{saveToLocalStorage()}catch(e){}save();badge();gScreen()});return}
    if(a==="gok"){
     if(s.p==="gadd"){const ids=Object.keys(s.sel),T=D.th[s.gid];if(!T)return;const L=gLv(T.group);if(T.group.members.length+ids.length>L.cap){toast("⚠️ Üye sınırı: "+L.cap);return}ids.forEach(i=>{const f=D.th[i];if(f&&!T.group.members.some(m=>m.id===f.id))T.group.members.push({id:f.id,name:f.name,avatar:f.avatar,role:"member"})});gPush(T,{k:"sys",text:"➕ "+ids.map(i=>D.th[i]&&D.th[i].name).filter(Boolean).join(", ")+" gruba eklendi"});V.pop();gScreen();return}
     const ids=Object.keys(s.sel);if(ids.length<2){toast("⚠️ En az 2 arkadaş seçmelisin");return}
@@ -18167,7 +18257,7 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
   document.querySelectorAll(".dm-ov,.rg-ov,.bg-ov").forEach(e=>{e.style.visibility=""});
   if(t.status==="pending"){toast("⏳ Hediye göndermek için önce "+t.name+" seni eklemeli");return true}
   setTimeout(()=>gGiftSheet(t),120);return true}catch(e){console.error(e);return false}};
- window.dmOpenForInspected=function(){const p=window.inspectedPlayer;if(!p){return toast("⚠️ Oyuncu seçili değil")}const f=friends().find(x=>x.id===p.id);if(!f)return toast("➕ Önce Arkadaş Ekle'ye bas; sonra mesaj yazabilirsin.");ensure(f,false);try{window.closeModal("modal-other-profile")}catch(e){}open(f.id)};
+ window.dmOpenForInspected=function(){const p=window.inspectedPlayer;if(!p){return toast("⚠️ Oyuncu seçili değil")}const f=friends().find(x=>x.id===p.id);if(!f)return toast("➕ Önce üç noktadan arkadaş ekle; sonra mesaj yazabilirsin.");ensure(f,false);try{window.closeModal("modal-other-profile")}catch(e){}open(f.id)};
  /* ---------- başarı ekranı + ses ---------- */
  function successScreen(f){
   const old=document.getElementById("dm-success");if(old)old.remove();
@@ -18196,7 +18286,7 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
   det("💖 "+esc(p.name||"Oyuncu")+" • Cazibe Kademesi",`<div class="sm"><div class="i">${cur.icon}</div><b>${esc(cur.name)}</b><div>${fmt(c)} cazibe</div>${nx?`<div style="font-size:12px;color:#64748b;margin:6px 0">Sonraki: ${nx.icon} ${esc(nx.name)} • kalan <b>${fmt(nx.min-c)}</b></div><div style="height:8px;border-radius:6px;background:#e5e7eb;overflow:hidden"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#ec4899,#f59e0b)"></div></div>`:`<div style="font-size:12px;color:#64748b">En yüksek kademe 🎉</div>`}</div>${CHARM_TIERS.map(t=>`<div class="r ${t.lv===cur.lv?"me":""}"><span class="ic">${t.icon}</span><div><b>${esc(t.name)}</b><small>${fmt(t.min)}+ cazibe</small></div><span class="st">${c>=t.min?"✅":"🔒"}</span></div>`).join("")}`)}
  function levelDetail(){const p=P(),lv=Math.max(1,Number(p.level||1)),a=Math.max(1,lv-1),b=Math.min(100,lv+10);let h="";for(let n=a;n<=b;n++)h+=`<div class="r ${n===lv?"me":""}"><span class="ic">Lv.${n}</span><div><b>${n===lv?"Şu anki seviye":n<lv?"Tamamlandı":"Hedef"}</b><small>${n>=100?"Maksimum seviye":"Lv."+(n+1)+" için "+fmt(n*100)+" EXP"}</small></div><span class="st">${n<=lv?"✅":"🔒"}</span></div>`;
   det("⭐ "+esc(p.name||"Oyuncu")+" • Seviye",`<div class="sm"><div class="i" style="font-weight:900">Lv.${lv}</div><div style="font-size:12px;color:#64748b">${esc(p.title||"")}</div></div>${h}`)}
- function vipDetail(){const p=P(),v=Number(p.vipLevel||0);det("👑 "+esc(p.name||"Oyuncu")+" • VIP Kademeleri",`<div class="sm"><div class="i" style="font-weight:900">${v>0?"VIP "+v:"Normal Üye"}</div></div>${VIP_TIERS.map(t=>`<div class="r ${t.lv===v?"me":""}"><span class="ic" style="font-size:14px">VIP ${t.lv}</span><div><b>${esc(t.title)}</b><small>${esc(t.perk)} • ${fmt(t.req)}+ harcama</small></div><span class="st">${v>=t.lv?"✅":"🔒"}</span></div>`).join("")}`)}
+ function vipDetail(){const p=P(),v=Number(p.vipLevel||0);det("👑 "+esc(p.name||"Oyuncu")+" • VIP Kademeleri",`<div class="sm"><div class="i" style="font-weight:900">${v>0?"VIP "+v:"Normal Üye"}</div></div>${VIP_TIERS.map(t=>`<div class="r ${t.lv===v?"me":""}"><span class="ic" style="font-size:14px">VIP ${t.lv}</span><div><b>${esc(t.title)}</b><small>${t.perk ? esc(t.perk) + " • " : ""}${fmt(t.req)}+ harcama</small></div><span class="st">${v>=t.lv?"✅":"🔒"}</span></div>`).join("")}`)}
  function famDetail(){const p=P(),n=p.familyName;if(!n||n==="Yok")return showToast("🏰 Bu oyuncunun ailesi yok.");const r=((window.state&&window.state.rivalFamilies)||[]).find(x=>x.name===n);
   if(r&&window.__famView){try{closeModal("modal-other-profile")}catch(e){}try{switchTab("family")}catch(e){}return setTimeout(()=>window.__famView(r.id),150)}
   det("🏰 "+esc(n),`<div class="sm"><div class="i">🏰</div><b>${esc(n)}</b><div style="font-size:12px;color:#64748b;margin-top:4px">${esc(p.name||"Oyuncu")} bu ailenin üyesi.</div></div>`)}
@@ -20176,7 +20266,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
    {n:"DÜK",ic:"🔥",a:"#fb923c",b:"#9a3412",c:"#3b1405",p:["🔥","✦"]},
    {n:"PRENS",ic:"⚡",a:"#f472b6",b:"#9d174d",c:"#3d0a22",p:["❤","✦"]},
    {n:"KRAL",ic:"🐉",a:"#fde047",b:"#854d0e",c:"#2e1a03",p:["✨","✦","★"]},
-   {n:"İMPARATOR",ic:"🌌",a:"#a78bfa",b:"#3730a3",c:"#1b1048",p:["★","✦","✧","✨"]},
+   {n:"SULTAN",ic:"🌌",a:"#a78bfa",b:"#3730a3",c:"#1b1048",p:["★","✦","✧","✨"]},
    {n:"EFSANE",ic:"👑",a:"#ff4d4d",b:"#991b1b",c:"#2a0306",p:["🔥","✦","✨","★"]}];
   var PERK=[ "Giriş efekti yok — sade 'geldi' satırı",
    "Bronz çerçeveli rozet giriş kartı","Gümüş parıltılı giriş kartı","Mavi aura + kar taneleri","Ametist ışıltılı giriş",
@@ -20735,9 +20825,26 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
     function ownerPartner() { return !(cur && cur.mine) || cfg.pOwner !== false; }
     function normalPartner() { return !(cur && cur.mine) || cfg.pNormal !== false; }
     function paintSeats() {
+        var vm = !!(window.__rmGetMode && window.__rmGetMode() === "video");
+        view.el.classList.toggle("rm-vseats", vm);
+        if (vm) {
+            while (seats.length < 12) { seats.push(null); scores.push(0); }
+            var vr = "";
+            for (var vy = 0; vy < 2; vy++) {
+                vr += '<div class="rm-rowp">';
+                for (var vx = 0; vx < 3; vx++) { var vb = vy * 6 + vx * 2; vr += '<div class="rm-pair">' + seatCol(vb) + linkFor(vb, vb + 1, hbSvg) + seatCol(vb + 1) + "</div>"; }
+                vr += "</div>";
+            }
+            $("rm-toprow").innerHTML = '<button id="rm-song" hidden></button>';
+            $("rm-rows").innerHTML = vr;
+            try { view.el.classList.toggle("noseat", !seats.some(function (x) { return x && x.me; })); } catch (e) {}
+            bindSeats(); refreshCount(); return;
+        }
+        /* video modundan çıkınca fazla koltuklar boşaltılır */
+        for (var xi = 10 + guestN(); xi < seats.length; xi++) { if (mySeat === xi) mySeat = -1; seats[xi] = null; }
         var po = ownerPartner(), h;
         if (po) h = seatBtnBox(0, "35%", " host", true) + seatBtnBox(1, "65%", "", false) +
-            '<span class="rm-pulse" style="left:50%">' + ((window.__cxLinkFor && window.__cxLinkFor(seats[0], seats[1])) || hbSvg.replace('class="hb"', "")) + "</span>" +
+            '<span class="rm-pulse" style="left:50%">' + ((window.__cxLinkFor && window.__cxLinkFor(seats[0], seats[1])) || linkFor(0, 1, hbSvg.replace('class="hb"', ""))) + "</span>" +
             '<span class="rm-crown">' + crownGlyph() + '</span><button class="rm-song" id="rm-song"><span class="c">♫</span>Şarkı ekle</button>';
         else h = seatBtnBox(0, "50%", " host", true) +
             '<span class="rm-crown">' + crownGlyph() + '</span><button class="rm-song" id="rm-song" style="left:calc(50% + min(17.4vw,76px)/2 + 12px);top:calc(min(17.4vw,76px)/2 - 19px)"><span class="c">♫</span>Şarkı ekle</button>';
@@ -20749,7 +20856,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
             for (var p = 0; p < 2; p++) {
                 var b = 2 + r * 4 + p * 2;
                 var cxl = normalPartner() && window.__cxLinkFor ? window.__cxLinkFor(seats[b], seats[b + 1]) : "";
-                rows += '<div class="rm-pair">' + seatCol(b) + (normalPartner() ? (cxl || hbSvg) : "") + seatCol(b + 1) + "</div>";
+                rows += '<div class="rm-pair">' + seatCol(b) + (cxl || linkFor(b, b + 1, normalPartner() ? hbSvg : "")) + seatCol(b + 1) + "</div>";
             }
             rows += "</div>";
         }
@@ -20762,17 +20869,26 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
                 rows += '<div class="rm-rowp">';
                 for (var gp = 0; gp < 3 && gi + gp * 2 < gN; gp++) {
                     var gb = 10 + gi + gp * 2;
-                    rows += '<div class="rm-pair">' + seatCol(gb, " gs") + (gb + 1 < 10 + gN ? (normalPartner() ? hbSvg : "") + seatCol(gb + 1, " gs") : "") + "</div>";
+                    rows += '<div class="rm-pair">' + seatCol(gb, " gs") + (gb + 1 < 10 + gN ? linkFor(gb, gb + 1, normalPartner() ? hbSvg : "") + seatCol(gb + 1, " gs") : "") + "</div>";
                 }
                 rows += "</div>";
             }
             rows += "</div>";
         }
         $("rm-rows").innerHTML = rows;
-        Array.prototype.forEach.call(view.el.querySelectorAll(".rm-seat"), function (b) { b.onclick = function () { tapSeat(Number(b.getAttribute("data-i"))); }; });
-        Array.prototype.forEach.call(view.el.querySelectorAll(".rm-sc"), function (b) { b.onclick = function (e) { e.stopPropagation(); var i = Number(b.getAttribute("data-sc")); if (isStaff()) scoreDlg(i); else toast("Puanı yalnızca oda yönetimi değiştirebilir"); }; });
+        bindSeats();
         var sg = $("rm-song"); if (sg) sg.onclick = onSongTap; paintSong(); refreshCount();
         view.el.classList.toggle("rm-bd", !!tools.board);
+    }
+    /* yan yana oturan yakın arkadaşların sembolü / CP simgesi; yoksa normal çizgi */
+    function linkFor(i, j, wave) {
+        var a = seats[i], b = seats[j], h = "";
+        try { if (a && b && window.__bfLink) h = window.__bfLink(a, b); } catch (e) {}
+        return h || wave;
+    }
+    function bindSeats() {
+        Array.prototype.forEach.call(view.el.querySelectorAll(".rm-seat"), function (b) { b.onclick = function () { tapSeat(Number(b.getAttribute("data-i"))); }; });
+        Array.prototype.forEach.call(view.el.querySelectorAll(".rm-sc"), function (b) { b.onclick = function (e) { e.stopPropagation(); var i = Number(b.getAttribute("data-sc")); if (isStaff()) scoreDlg(i); else toast("Puanı yalnızca oda yönetimi değiştirebilir"); }; });
     }
     window.__rmPaintSeats = function () { try { if (view.el) paintSeats(); } catch (e) {} };
     function seatBtnBox(i, left, extra, showName) {
@@ -20970,10 +21086,12 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
             else if (a === "gift") { roomGiftTo(name, p.e || p.emoji, isMe); }
             else if (a === "friend") {
                 var S = st(); if (!S) return; if (!Array.isArray(S.friends)) S.friends = [];
-                if (S.friends.some(function (f) { return String(f.id) === String(uid) || f.name === name; })) { toast("ℹ️ " + name + " zaten arkadaş listende!"); return; }
-                S.friends.push({ id: String(uid), name: name, avatar: p.e || p.emoji || "🧑", online: true, symbol: null });
-                try { syncUI(); } catch (x) {} try { saveToLocalStorage(); } catch (x) {}
-                b.textContent = "✓ Arkadaşsın"; toast("✅ " + name + " arkadaş listene eklendi!");
+                var fp = { id: String(uid), name: name, avatar: p.e || p.emoji || "🧑" };
+                sbMenu(fp, function () {
+                    S.friends.push({ id: fp.id, name: name, avatar: fp.avatar, online: true, symbol: null });
+                    try { syncUI(); } catch (x) {} try { saveToLocalStorage(); } catch (x) {}
+                    toast("✅ " + name + " arkadaş listene eklendi!");
+                });
             }
         };
     }
@@ -21273,7 +21391,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
                 R("mode", "Oda modu", modeLabel()) + R("tag", "Oda etiketi", cfg.tag) + R("bg", "Oda arka planı", cfg.bg) + R("theme", "Oda Teması", cfg.theme === "Düz" ? "" : cfg.theme) + "</div>" +
                 '<div class="sc">' + R("partner", "Partner Koltuğu", "") + "</div>" +
                 '<div class="sc">' + T("hq", "Oda Yüksek Kalite Modu", cfg.hq) + T("noChat", "Genel sohbeti devre dışı bırak", cfg.noChat) + T("noImg", "Resim göndermeyi devre dışı bırak", cfg.noImg) + T("noEnv", "Kırmızı zarfları devre dışı bırak", cfg.noEnv) + T("noJoin", "Giriş mesajlarını gizle", cfg.noJoin) + T("staffOpen", "Yöneticiler odayı açabilsin", cfg.staffOpen !== false, "Açıkken, sen odada olmasan bile admin ve yardımcılar odayı açık tutar; oda çevrimiçi görünür ve kişi sayısı gösterilir.") + "</div>" +
-                '<div class="sc">' + T("pass", "Oda şifresi", !!cfg.pass, cfg.pass ? "Oda şifresi açık. Kimse şifresiz giremez; mesajdan şifre verdiğin arkadaşların gelebilir." : "") + "</div>" +
+                '<div class="sc">' + T("pass", "Oda şifresi", !!cfg.pass, cfg.pass ? '<b style="display:inline-block;margin-bottom:5px;letter-spacing:3px;font-size:16px;color:#f5b400">🔑 Şifre: ' + esc(cfg.pass) + "</b><br>Oda şifresi açık. Kimse şifresiz giremez; mesajdan şifre verdiğin arkadaşların gelebilir. Şu an odada olanlar çıkarılmaz." : "") + "</div>" +
                 '<div class="sc">' + T("adminEv", "Admin etkinlikleri yönetir", cfg.adminEv, "Açıldıktan sonra, etkinlik merkezinde oda yöneticilerinin odanız için etkinlik oluşturmasını ve onların oluşturdukları etkinlikleri silmesini destekleyin.") + "</div>" +
                 '<div class="sc">' + R("fee", "Hayran Ücret", fee) + R("helpers", "Yardımcı oda sahibi", cfg.helpers.length + "/" + maxHelp()) + R("admins", "Oda admini", cfg.admins.length + "/" + maxAdm()) + R("blocked", "Engellenenler Listesi", cfg.blocked.length || "") + R("log", "İşlem Kaydı", "") + "</div>" +
                 '<div class="sc">' + R("group", "İlgili grup sohbeti", gl().length > 1 ? gl().length + " grup" : (gl()[0] ? esc(gl()[0].name) : "")) + "</div>" +
@@ -21450,7 +21568,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
             var k = tg.getAttribute("data-t");
             if (k === "pass") {
                 if (cfg.pass) { cfg.pass = null; cfg.passOk = []; cfg.passAsked = []; passAsk(); logA("Oda şifresi kapatıldı"); commit("Oda şifresi kapatıldı"); }
-                else ask("Oda şifresi (4-6 rakam)", "", false, function (v) { if (!/^\d{4,6}$/.test(v)) { toast("4-6 haneli rakam gir"); return false; } cfg.pass = v; cfg.passOk = []; cfg.passAsked = []; passSweep(); passAsk(); logA("Oda şifresi açıldı"); commit("Oda şifresi açıldı"); }, "Şifre");
+                else ask("Oda şifresi (4-6 rakam)", "", false, function (v) { if (!/^\d{4,6}$/.test(v)) { toast("4-6 haneli rakam gir"); return false; } cfg.pass = v; cfg.passOk = passKeepCurrent(); cfg.passAsked = []; passSweep(); passAsk(); logA("Oda şifresi açıldı"); commit("Oda şifresi açıldı"); }, "Şifre");
                 return;
             }
             cfg[k] = !cfg[k]; var d = TOG[k]; logA(d[0] + " " + (cfg[k] ? d[1] : d[2]));
@@ -22140,7 +22258,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         $("rm-chat").innerHTML = "";
         addMsg(bell() + '<span class="sys">Sistem:</span> SeiboPlay sohbet odasına hoş geldiniz. Sohbet odalarında pornografik, hakaret içeren, yasa dışı veya diğer uygunsuz içeriklerin paylaşılması kesinlikle yasaktır. SeiboPlay, sağlıklı ve pozitif bir oyun ortamını desteklemektedir. Siber güvenlik ekibimiz 7/24 denetim yapmaktadır. Herhangi bir ihlal tespit ederseniz lütfen zamanında bildirin. Lütfen “Sohbet Odası Yönetmelikleri” bağlantısındaki kurallara uyun. Reşit olmayan kullanıcılar bu özelliği velilerinin bilgisi dâhilinde kullanmalı ve kişisel gizliliklerini korumaya özen göstermelidir.');
         if (!cur.mine || cfg.hq) addMsg(bell() + '<span class="sys">Sistem:</span> Bu odada Yüksek Kalite Modu kullanılıyor. Ses kalitesi yükseltildi ve daha fazla veri kullanılacak.');
-        addJoinMsg(m.name, m.emoji, Number((st() || {}).vipLevel || 0), m.photo);
+        addJoinMsg(m.name, m.emoji, Number((st() || {}).vipLevel || 0), m.photo, window.__lcCur ? window.__lcCur() : "");
         $("rm-input").value = "";
         present = []; visStop(); resetTools(); stopMusic(); paintMic(); paintFollow(); paintSeats(); applyCfg(); paintTop3();
         view.el.classList.add("on"); view.on = true; chestInit();
@@ -22403,10 +22521,11 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
             .map(function (p) { return { name: p.name, emoji: p.emoji, g: p.g, fan: p.fan }; });
     }
     /* Sohbete "İsim 😎 geldi" satırı */
-    function addJoinMsg(name, emoji, vip, photo) {
+    function addJoinMsg(name, emoji, vip, photo, lux) {
         var c = $("rm-chat"); if (!c) return;
         var d;
-        if (window.__fxMake) d = window.__fxMake(name, emoji, vip || 0, false, photo || null);
+        if (lux && window.__lcMake) d = window.__lcMake(lux, name, emoji, photo);
+        else if (window.__fxMake) d = window.__fxMake(name, emoji, vip || 0, false, photo || null);
         else { d = document.createElement("div"); d.className = "rm-join"; d.innerHTML = "<b>" + nmH(name) + "</b>" + (emoji ? " " + esc(emoji) : "") + ' <span class="jt">geldi</span>'; }
         c.appendChild(d); c.scrollTop = c.scrollHeight;
         setTimeout(function () { c.scrollTop = c.scrollHeight; }, 850);
@@ -22444,6 +22563,15 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
     /* ---- Şifreli oda: şifre verilmeyen kimse giremez ---- */
     function passOn() { return !!(cur && cur.mine && cfg.pass); }
     function passLocked(n) { return passOn() && (cfg.passOk || []).indexOf(n) < 0; }
+    /* Şifre konulduğu anda odada olan herkes (koltukta, odada, sırada) şifresiz kalmaya devam eder */
+    function passKeepCurrent() {
+        var ok = [];
+        function add(n) { if (n && ok.indexOf(n) < 0) ok.push(n); }
+        try { present.forEach(function (x) { if (x) add(x.name); }); } catch (e) {}
+        try { seats.forEach(function (x) { if (x && !x.me) add(x.name); }); } catch (e) {}
+        try { queue.forEach(function (x) { if (x && !x.me) add(x.n); }); } catch (e) {}
+        return ok;
+    }
     function passSweep() {
         if (!passOn()) return;
         var ch = false, n = present.length;
@@ -23340,7 +23468,8 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         closeDlg(); toast("🪙 +" + fmtN(sum) + " altın hesabına eklendi");
     }
     var ENV_AMTS = [600, 1800, 3000, 10000, 50000];
-    var ENV_COVERS = [["Varsayılan", "linear-gradient(135deg,#e53935,#b71c1c)", ""], ["Altın", "linear-gradient(135deg,#f5b400,#c77d00)", "gold"], ["Gül", "linear-gradient(135deg,#ff6f91,#d81b60)", "rose"]];
+    var ENV_COVERS = window.SEIBO_ENV_COVERS;
+    function ownedCovers() { return window.envCoverOwned ? window.envCoverOwned() : [0]; }
     var envPg = document.createElement("div"); envPg.id = "rm-envpg"; document.body.appendChild(envPg);
     function envGold() { var s = st() || {}; return s.fullAccountUnlocked ? null : Number(s.coins || 0); }
     function openEnvPage(tab) {
@@ -23388,7 +23517,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         var c = envCfg, g = envGold(), cost = c.shopAmt * c.shopQty;
         var h = '<div class="hd"><button data-e="back" aria-label="Geri">‹</button><span>Zarf Mağazası</span></div>' + envTabs() +
             '<div class="cd"><h5>Zarf değerini seçin</h5><div class="am">' + ENV_AMTS.map(function (a) { return '<button data-sa="' + a + '" class="' + (a === c.shopAmt ? "on" : "") + '">' + fmtN(a) + ' altın</button>'; }).join("") + '</div>' +
-            '<div class="row" style="padding-bottom:6px">Kaplama</div><div class="cv">' + ENV_COVERS.map(function (v, i) { return '<button data-sc="' + i + '" class="' + (i === c.shopCover ? "on" : "") + '" style="background:' + v[1] + '">' + v[0] + '</button>'; }).join("") + '</div>' +
+            '<div class="row" style="padding-bottom:6px">Kaplama</div><div class="cv">' + ENV_COVERS.map(function (v, i) { return ownedCovers().indexOf(i) < 0 ? "" : '<button data-sc="' + i + '" class="' + (i === c.shopCover ? "on" : "") + '" style="background:' + v[1] + '">' + v[0] + '</button>'; }).join("") + '</div><div class="ds" style="margin-top:4px">Yeni kaplamalar ana Mağaza → 🧧 Zarf Al bölümünden satın alınır.</div>' +
             '<div class="row" style="padding-bottom:6px">Adet</div><div class="am">' + [1, 3, 5, 10].map(function (q) { return '<button data-sq="' + q + '" class="' + (q === c.shopQty ? "on" : "") + '">' + q + ' zarf</button>'; }).join("") + '</div>' +
             '<div class="pr"><small>Bakiye: ' + (g === null ? "Sınırsız" : fmtN(g)) + ' 🪙 • Çantanda: ' + envBag.length + ' zarf</small>🪙 ' + fmtN(cost) + '</div><button class="go" data-e="buy">Satın al</button></div>' +
             '<div class="ft">Satın alınan zarflar sırt çantana eklenir; oradan seçip odaya atabilirsin.</div>';
@@ -23411,6 +23540,15 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         bagSave(); try { syncUI(); } catch (e) {}
         toast("🛒 " + qty + " zarf satın alındı • 🎒 çantana eklendi"); return true;
     };
+    window.__envCoverBuy = function (i) {
+        var cv = ENV_COVERS[i]; if (!cv) return false;
+        if (ownedCovers().indexOf(i) > -1) return true;
+        var cost = Number(cv[3]) || 0, s = st() || {}, g = envGold();
+        if (g !== null && g < cost) { toast("⚠️ Yeterli altın yok! Gerekli: " + fmtN(cost) + " 🪙"); return false; }
+        if (g !== null) s.coins = g - cost; else { try { window.__ttlSpend && window.__ttlSpend(cost); } catch (e) {} }
+        window.envCoverAdd(i); bagSave(); try { syncUI(); } catch (e) {}
+        toast("🎨 " + cv[0] + " kaplaması satın alındı"); return true;
+    };
     window.__envBagCount = function () { return envBag.length; };
     function paintEnvPage() {
         if (envCfg.tab === "s") { paintShop(); return; }
@@ -23422,7 +23560,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         if (msgT) h += '<h5 style="margin-top:26px">İletini Gir</h5><input class="tx" id="env-msg" maxlength="40" placeholder="Kırmızı zarfları gönderen kişi en güzelidir!" value="' + esc(c.msg) + '">' +
             '<div class="ds">Açıklama: Oyuncular kırmızı zarfı kaparken bu ileti otomatik olarak herkes tarafından sohbete gönderilir. Zarfı almak için herkes bu iletiyi atmak zorundadır.</div>';
         h += '<div class="row" style="margin-top:8px"><div>Zarf atma süresi<br><span id="env-dl">' + (c.delay ? c.delay + " saniye sonra yağacak" : "Hemen yağacak") + '</span></div></div><input type="range" id="env-rg" min="0" max="60" step="1" value="' + c.delay + '"><div class="ds" style="margin-top:4px">En fazla 1 dakika ayarlanabilir.</div>' +
-            '<div class="row" style="padding-bottom:6px">Kırmızı zarf kaplamasını seçin</div><div class="cv">' + ENV_COVERS.map(function (v, i) { return '<button data-c="' + i + '" class="' + (i === c.cover ? "on" : "") + '" style="background:' + v[1] + '">' + v[0] + "</button>"; }).join("") + "</div>" +
+            '<div class="row" style="padding-bottom:6px">Kırmızı zarf kaplamasını seçin</div><div class="cv">' + ENV_COVERS.map(function (v, i) { return ownedCovers().indexOf(i) < 0 ? "" : '<button data-c="' + i + '" class="' + (i === c.cover ? "on" : "") + '" style="background:' + v[1] + '">' + v[0] + "</button>"; }).join("") + "</div>" +
             '<div class="pr"><small>Bakiye: ' + (g === null ? "Sınırsız" : fmtN(g)) + ' 🪙</small>🪙 ' + fmtN(c.amt) + '</div><button class="go" data-e="go">Kırmızı zarf gönder</button></div>' +
             '<div class="ft">Altın yalnızca eğlence ve etkileşim amaçlıdır; gerçek bir maddi değeri yoktur. Kırmızı zarf oyun altınıyla gönderilir, gerçek para harcanmaz.</div>';
         envPg.innerHTML = h;
@@ -24422,17 +24560,36 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
             "#rm-mxd .cd i.f{background:linear-gradient(160deg,#22d3ee,#6366f1);border-color:transparent}",
             "#rm-mxd .inf{font-size:13px;color:rgba(255,255,255,.62);margin-bottom:14px;line-height:1.7}",
             "#rm-mxd .inf b{color:#fff}",
-            "#rm-vid{display:none;margin:10px 10px 0;border-radius:18px;background:rgba(20,8,13,.85);padding:12px;color:#fff;text-align:center}",
-            "#rm-view.rm-vid-on #rm-vid{display:block}",
-            "#rm-view.rm-vid-on .rm-stage{zoom:.66}",
+            "#rm-vid{display:none;flex-shrink:0;flex-direction:column;justify-content:center;align-items:center;margin:8px 10px 6px;border-radius:14px;overflow:hidden;background:#0b0508;color:#fff;text-align:center;aspect-ratio:16/10;max-height:34dvh;position:relative}",
+            "#rm-view.rm-vid-on #rm-vid{display:flex}",
+            "#rm-view.rm-vseats .rm-top-row,#rm-view.rm-vseats .rm-gl,#rm-view.rm-vseats .rm-crown{display:none}",
+            "#rm-view.rm-vseats .rm-stage{flex:0 0 auto;min-height:0;overflow:visible}",
+            "#rm-view.rm-vseats .rm-rows{gap:24px;margin-top:4px;padding:6px 0 22px}",
+            "#rm-view.rm-vseats .rm-rowp{padding:0 2.5%}",
+            "#rm-view.rm-vseats .rm-pair{gap:min(5vw,22px)}",
+            "#rm-view.rm-vseats .rm-seat{--s:min(12.6vw,56px);width:var(--s);height:var(--s);border-width:1.5px}",
+            "#rm-view.rm-vseats .rm-pair svg.hb{width:calc(min(5vw,22px) + 2px);height:auto;max-height:14px}",
+            "#rm-view.rm-vseats .rm-lb{width:calc(min(12.6vw,56px) + 4px);margin-top:4px}",
+            "#rm-view.rm-vseats .rm-pn{font-size:9.5px;line-height:13px;max-width:100%;text-align:center}",
             "#rm-view.rm-vid-on .rm-note{display:none}",
-            "#rm-vid .yt{display:flex;align-items:center;gap:6px;font-weight:800;font-size:16px;margin-bottom:6px;text-align:left}",
+            "#rm-vid .yt{position:absolute;left:12px;top:10px;display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px}",
             "#rm-vid p{margin:12px 6px 12px;font-size:15px;line-height:1.4}",
             "#rm-vid .add{height:40px;padding:0 28px;border-radius:20px;background:rgba(255,255,255,.1);color:#22d3ee;font-weight:800;font-size:16px;margin-bottom:4px}",
-            "#rm-vid .vf{position:relative;width:100%;height:min(28dvh,210px);border-radius:12px;overflow:hidden;background:#000}",
+            "#rm-vid .vf{position:absolute;inset:0;background:#000}",
             "#rm-vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}",
-            "#rm-vid .vc{display:flex;gap:8px;margin-top:8px}",
-            "#rm-vid .vc button{flex:1;height:34px;border-radius:17px;background:rgba(255,255,255,.1);font-size:13px;font-weight:700}",
+            "#rm-vid .vc{position:absolute;right:8px;top:8px;display:flex;gap:6px}",
+            "#rm-vid .vc button{height:28px;padding:0 10px;border-radius:14px;background:rgba(0,0,0,.65);font-size:12px;font-weight:700}",
+            "#rm-yt{position:absolute;inset:0;z-index:60;background:rgba(0,0,0,.55);color:#161722}",
+            "#rm-yt button{font-family:inherit;border:0;background:none;cursor:pointer;color:inherit}",
+            "#rm-yt.md{background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}",
+            "#rm-yt .bx{width:min(84vw,360px);max-height:92%;overflow-y:auto;background:#fff;border-radius:18px;padding:20px 16px;text-align:center}",
+            "#rm-yt .bx h3{margin:0 0 8px;font-size:17px;font-weight:900}#rm-yt .bx>p{margin:0 0 12px;font-size:13px;color:#777;line-height:1.5}",
+            "#rm-yt .how{border:1px solid #eee;border-radius:12px;padding:12px 6px;margin-bottom:14px;display:flex;flex-direction:column;gap:12px;font-size:18px}",
+            "#rm-yt .how div{display:flex;justify-content:space-around;align-items:center;color:#999}",
+            "#rm-yt .how i{font-style:normal;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center}",
+            "#rm-yt .how i.on{border:2.5px solid #22d3ee;color:#161722}",
+            "#rm-yt .in{display:flex;align-items:center;background:#f7f8fa;border-radius:12px;margin-bottom:16px}#rm-yt .in input{flex:1;min-width:0;height:46px;border:0;background:transparent;color:#161722;padding:0 12px;font-size:14px;outline:0}#rm-yt .in button{width:42px;height:46px;font-size:18px}",
+            "#rm-yt .bt{display:flex;gap:12px}#rm-yt .bt button{flex:1;height:44px;border-radius:22px;font-weight:800;font-size:15px;border:1.5px solid #00ccfa;color:#00ccfa}#rm-yt .bt button.ok{background:#00ccfa;color:#fff}",
             "#rm-gchip{position:absolute;z-index:3;right:12px;top:calc(env(safe-area-inset-top,0px) + 70px);display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:16px;background:linear-gradient(90deg,#ec4899,#f43f5e);color:#fff;font-size:13px;font-weight:800;box-shadow:0 2px 10px rgba(0,0,0,.3)}"
         ].join("\n");
         document.head.appendChild(css);
@@ -24662,7 +24819,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         function vidEl() {
             var v = $("rm-vid"); if (v) return v;
             v = document.createElement("div"); v.id = "rm-vid";
-            var rk = view.el.querySelector(".rm-rank"); if (rk.parentNode.classList.contains("rm-pills")) rk = rk.parentNode; rk.parentNode.insertBefore(v, rk.nextSibling);
+            var st0 = view.el.querySelector(".rm-stage"); st0.parentNode.insertBefore(v, st0);
             v.addEventListener("click", function (e) {
                 var b = e.target.closest("button"); if (!b) return;
                 if (b.id === "vd-add" || b.id === "vd-chg") vidDlg();
@@ -24672,7 +24829,8 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         }
         function paintVideo() {
             if (!view.el) return;
-            var on = rmode === "video"; view.el.classList.toggle("rm-vid-on", on);
+            var on = rmode === "video", was = view.el.classList.contains("rm-vid-on"); view.el.classList.toggle("rm-vid-on", on);
+            if (on !== was) { try { window.__rmPaintSeats(); } catch (e) {} }
             if (!on) { var o = $("rm-vid"); if (o) o.innerHTML = ""; return; }
             var v = vidEl(), staff = isStaff(), h = '<div class="yt">' + YT + "<span>YouTube</span></div>";
             if (vid) {
@@ -24683,17 +24841,32 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
             }
             v.innerHTML = h;
         }
+        function closeYt() { var y = document.getElementById("rm-yt"); if (y) y.remove(); }
         function vidDlg() {
             if (!isStaff()) { toast("Videoyu yalnızca oda yönetimi seçebilir"); return; }
-            showD('<h3>YouTube videosu ekle</h3><p>Odadakilerle birlikte izlemek istediğin videonun bağlantısını yapıştır.</p><input id="mxd-url" type="url" inputmode="url" autocomplete="off" placeholder="https://youtube.com/watch?v=..."><div class="bt"><button id="mxd-no">İptal</button><button class="ok" id="mxd-ok">Oynat</button></div>');
-            var inp = $("mxd-url"); setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
-            $("mxd-no").onclick = closeD;
+            closeYt();
+            try { localStorage.removeItem("seibo_yt_api_key"); } catch (e) {}
+            var y = document.createElement("div"); y.id = "rm-yt"; y.className = "md";
+                y.innerHTML = '<div class="bx"><h3>Video bağlantısını yapıştır</h3><p>YouTube\'u açın – bir video seçin – bağlantıyı kopyalayın – aşağıdaki kutuya yapıştırın</p>' +
+                    '<div class="how"><div><span>👍</span><span>👎</span><i class="on">↪</i><span>⤓</span><span>⊞</span></div><div><i class="on">⧉</i><span>👻</span><span>✉️</span><span>💬</span><span>⋯</span></div></div>' +
+                    '<div class="in"><input id="mxd-url" type="url" inputmode="url" autocomplete="off" placeholder="Lütfen video adresini buraya girin"><button data-y="clip" aria-label="Panodan yapıştır">📋</button></div>' +
+                    '<div class="bt"><button data-y="x">İptal et</button><button class="ok" data-y="ok">Onayla</button></div></div>';
+            view.el.appendChild(y);
             function go() {
-                var id = ytId(inp.value); if (!id) { toast("⚠️ Geçerli bir YouTube bağlantısı gir"); return; }
-                vid = id; closeD(); paintVideo(); sys("📺 " + esc(me().name) + " bir video açtı. Birlikte izleyebilirsiniz!");
+                var id = ytId(document.getElementById("mxd-url").value); if (!id) { toast("⚠️ Geçerli bir YouTube bağlantısı gir"); return; }
+                vid = id; closeYt(); paintVideo(); sys("📺 " + esc(me().name) + " bir video açtı. Birlikte izleyebilirsiniz!");
             }
-            $("mxd-ok").onclick = go;
-            inp.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
+            y.addEventListener("click", function (e) {
+                var b = e.target.closest("[data-y]"); if (!b) { if (e.target === y) closeYt(); return; }
+                var k = b.getAttribute("data-y");
+                if (k === "x") closeYt();
+                else if (k === "ok") go();
+                else if (k === "clip") {
+                    var no = function () { toast("Kutuya basılı tutup Yapıştır'ı seç"); };
+                    try { navigator.clipboard.readText().then(function (t) { document.getElementById("mxd-url").value = t; }, no); } catch (x) { no(); }
+                }
+            });
+            document.getElementById("mxd-url").addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
         }
 
         /* ---------- Hediye sesi ---------- */
@@ -24764,7 +24937,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
 
         /* ---------- Yaşam döngüsü ---------- */
         function closeAll() { closeMenu(); closeSheet(); closeD(); closeGames(); }
-        function resetAll() { closeAll(); rmode = "normal"; vid = null; invited = {}; invTab = "fam"; invStop(); sheet._sent = []; gatherStop(); paintVideo(); }
+        function resetAll() { closeAll(); rmode = "normal"; vid = null; invited = {}; invTab = "fam"; invStop(); sheet._sent = []; gatherStop(); closeYt(); paintVideo(); }
         var _open = openRoom, _close = closeRoom, _min = minimizeRoom;
         openRoom = function (id) { if (!(minimized && cur && cur.id === id)) resetAll(); return _open.apply(this, arguments); };
         closeRoom = function () { resetAll(); return _close.apply(this, arguments); };
@@ -25300,6 +25473,7 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
       '<div class="rg-panel"><div class="rg-tabs"><button class="'+(tab==="box"?"on":"")+'" data-rg="tab" data-t="box">Yüzük kutusu</button><button class="'+(tab==="gifts"?"on":"")+'" data-rg="tab" data-t="gifts">Yakın zamanda elde edilen hediyeler</button></div><div class="rg-pb">'+panel+'</div></div></div>';
   }
   function openHome(){var c=cp();if(!c){openPick();return}var o=layer("rg-home","",homeHTML(c))}
+  window.__rgOpenHome=function(){openHome()};
   function refreshHome(){if(document.getElementById("rg-home")&&cp()){var o=document.getElementById("rg-home"),w0=o.querySelector(".rg-pb"),sb=w0?w0.scrollTop:0;o.innerHTML=homeHTML(cp());var w1=o.querySelector(".rg-pb");if(w1)w1.scrollTop=sb}else if(document.getElementById("rg-home")){kill("rg-home")}renderCard()}
 
   /* ---------- Daha fazla ---------- */
@@ -25733,6 +25907,7 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
   }
   var cxWave='<svg class="cx-wave" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20C15 2 25 2 40 20S65 38 80 20 105 2 120 20" fill="none" stroke="#93c5fd" stroke-width="2.2" stroke-linecap="round" opacity=".85"/><path d="M0 20C15 36 25 36 40 20S65 4 80 20 105 36 120 20" fill="none" stroke="#f0abfc" stroke-width="2.2" stroke-linecap="round" opacity=".75"/></svg>';
   function cxLinkHTML(t){return t?'<span class="cx-link t'+t+'">'+cxWave+cxHeart(t,44)+'</span>':""}
+  function cxBondSym(c){try{return window.__bfSym?(window.__bfSym(c.name)||""):""}catch(e){return ""}}
   /* Sohbet odası: çift yan yana oturunca ortalarında kalp */
   window.__cxLinkFor=function(a,b){
     var c=cp();if(!c||!a||!b)return "";var t=cxMic(c);if(!t||t>cxTier(c))t=Math.min(t,cxTier(c));if(!t)return "";
@@ -25751,7 +25926,7 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
       prev='<div class="cx-card"><div class="ph">'+myAv()+cxBadge(c,sel)+'</div><div class="nm"><b>'+esc(myName())+'</b><span>💍 Lv'+lvOf(c)+'</span></div></div>';
     }else{
       var bg=cxTab==="bg"?' style="background:'+BGS[sel].v+'"':"";
-      prev='<div class="cx-pv'+(cxTab==="bg"?" bg":"")+'"'+bg+'><div class="a">'+myAv()+'</div><div class="mid">'+(cxTab==="mic"&&sel?cxWave+cxHeart(sel,96):cxWave)+'</div><div class="a">'+ptAv(c)+'</div></div>';
+      prev='<div class="cx-pv'+(cxTab==="bg"?" bg":"")+'"'+bg+'><div class="a">'+myAv()+'</div><div class="mid">'+(cxTab==="mic"&&sel?cxWave+cxHeart(sel,96):(cxTab==="mic"?(cxBondSym(c)||cxWave):cxWave))+'</div><div class="a">'+ptAv(c)+'</div></div>';
     }
     var cards=opts.map(function(v){
       var on=v===sel,lab,ic;
@@ -25980,6 +26155,9 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
         for (i = 0; i < els.length; i++) (function (e) {
             if (e.style.display === "block") add(e, function () { var b = e.querySelector('[data-a="pgClose"]'); if (!(b && click(b))) e.style.display = "none"; });
         })(els[i]);
+
+        /* yakın arkadaş ekranları */
+        els = document.querySelectorAll(".bf-ov"); if (els.length) add(els[els.length - 1], function () { if (window.__bfBack) window.__bfBack(); });
 
         /* oda içi paneller */
         if (window.__rmBack) { var ro = window.__rmBack(true); if (ro) add(ro, function () { window.__rmBack(); }); }
@@ -26851,6 +27029,8 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
 <style>
 #nrx{position:fixed;inset:0;z-index:100000;display:none;background:#05050d}
 #nrx.on{display:block}
+html.nrx-on body>*:not(#nrx){visibility:hidden!important}
+html.nrx-on body>*:not(#nrx),html.nrx-on body>*:not(#nrx) *{animation-play-state:paused!important;transition:none!important}
 #nrx iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#05050d}
 #nrx .nrx-x{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:2;border:0;border-radius:999px;background:rgba(15,23,42,.82);color:#fff;font:900 12px system-ui,sans-serif;padding:7px 14px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 </style>
@@ -26896,8 +27076,8 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
     /* Cam yüzeyli panel stilleri */
     .glass-panel {
       background: rgba(11, 14, 28, 0.84);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+
+
       border: 1px solid rgba(148, 163, 184, 0.18);
       border-radius: 18px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
@@ -27193,8 +27373,8 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
       height: 54px;
       border-radius: 16px;
       background: rgba(12, 16, 34, 0.86);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+
+
       border: 1px solid rgba(34, 211, 238, 0.35);
       color: #e0f2fe;
       font-size: 18px;
@@ -27244,8 +27424,8 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
       justify-content: center;
       padding: 16px;
       background: rgba(4, 6, 15, 0.52);
-      backdrop-filter: blur(3px);
-      -webkit-backdrop-filter: blur(3px);
+
+
     }
 
     .overlay-screen.hidden {
@@ -27416,8 +27596,8 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
       justify-content: center;
       padding: 14px;
       background: rgba(2, 4, 10, 0.84);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+
+
     }
 
     #storeModal.open {
@@ -27960,7 +28140,7 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
   </div>
 
   <!-- Araç Garajı modalı -->
-  <div id="garageModal" role="dialog" aria-modal="true" aria-labelledby="garageModalTitle" style="position:fixed;inset:0;z-index:46;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(2,4,10,0.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);">
+  <div id="garageModal" role="dialog" aria-modal="true" aria-labelledby="garageModalTitle" style="position:fixed;inset:0;z-index:46;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(2,4,10,0.86);">
     <div class="glass-panel cyan-glow store-dialog">
       <div class="store-header">
         <div>
@@ -28265,7 +28445,16 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
         }
       }
 
+      var nrRunning = false, nrSaveTimer = 0, nrHudAt = 0;
       function saveState() {
+        if (nrRunning) { if (!nrSaveTimer) nrSaveTimer = setTimeout(flushState, 2000); return; }
+        flushState();
+        updateHud();
+      }
+      window.__nrFlush = function () { flushState(); };
+      window.addEventListener("pagehide", function () { flushState(); });
+      function flushState() {
+        clearTimeout(nrSaveTimer); nrSaveTimer = 0;
         state.bestScore = Math.max(state.bestScore, state.totalPoints);
         const serialized = JSON.stringify(state);
         try {
@@ -28280,7 +28469,6 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
         } catch (err) {
           // Devam et
         }
-        updateHud();
       }
 
       // =====================================================================
@@ -28753,7 +28941,7 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
       // =====================================================================
       let viewWidth = Math.max(320, window.innerWidth || 800);
       let viewHeight = Math.max(400, window.innerHeight || 600);
-      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
       // Önceden ayrılmış sabit havuzlar ve yeniden kullanılabilir projeksiyon nesneleri (tuş basımında kasmayı önler)
       const MAX_ENTITIES = 28;
@@ -28786,7 +28974,7 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
       function resizeCanvas() {
         viewWidth = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 800);
         viewHeight = Math.max(400, window.innerHeight || document.documentElement.clientHeight || 600);
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         canvas.width = Math.floor(viewWidth * dpr);
         canvas.height = Math.floor(viewHeight * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -28976,6 +29164,7 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
         closeStore();
         closeGarage();
         gameMode = "playing";
+        nrRunning = true;
         runScore = 0; // Her koşu 0'dan başlar
         runXpAccumulator = 0;
         comboCount = 0;
@@ -29005,6 +29194,7 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
       function triggerGameOver() {
         if (gameMode === "gameover") return;
         gameMode = "gameover";
+        nrRunning = false;
         shakeTime = 0.24;
         playTone("crash");
 
@@ -29485,9 +29675,8 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
             const batchXp = Math.floor(runXpAccumulator);
             runXpAccumulator -= batchXp;
             awardXp(batchXp);
-          } else {
-            updateHud();
           }
+          if (now - nrHudAt > 150) { nrHudAt = now; updateHud(); }
 
           spawnCooldown -= dt;
           if (spawnCooldown <= 0) {
@@ -29747,6 +29936,8 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
     var box, fr;
     window.openNeonRush = function () {
         box = box || document.getElementById("nrx");
+        if (box.parentNode !== document.body) document.body.appendChild(box);
+        document.documentElement.classList.add("nrx-on");
         if (!fr) {
             fr = document.createElement("iframe");
             fr.setAttribute("allow", "autoplay; fullscreen");
@@ -29765,6 +29956,8 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
     window.closeNeonRush = function () {
         if (!box) return;
         box.classList.remove("on");
+        document.documentElement.classList.remove("nrx-on");
+        try { if (fr) fr.contentWindow.__nrFlush(); } catch (e) {}
         if (fr) { fr.remove(); fr = null; }  /* oyunu durdur, ses/animasyon arka planda çalışmasın */
     };
 })();
@@ -29857,6 +30050,808 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
   const q=e.target.closest("[data-rpj]");if(!q||q.closest("#rp-bar")||q.closest(".dm-selmode"))return;e.stopPropagation();
   const box=q.closest("#dm-msgs,.f3-cmsgs,#rm-chat"),t=box&&[...box.querySelectorAll("[data-rk]")].find(r=>r.dataset.rk===q.dataset.rpj);
   if(t){t.scrollIntoView({block:"center",behavior:"smooth"});t.classList.remove("rp-hit");void t.offsetWidth;t.classList.add("rp-hit")}},true);
+})();
+</script>
+<style id="bf-css">
+.bf-sec{margin:14px 0 6px}
+.bf-head{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:800;margin-bottom:10px;cursor:pointer}
+.bf-head i{font-style:normal;opacity:.45;font-size:24px}
+.bf-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.bf-empty{height:112px;border-radius:14px;background:linear-gradient(180deg,#fff3cf,#ffe3a1);border:2px solid #ffd77a;color:#c98a22;font-weight:800;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:0 2px 10px;cursor:pointer}
+.bf-empty em{font-style:normal;background:#ffd089;color:#fff;width:70%;text-align:center;border-radius:0 0 10px 10px;font-size:18px}
+.bf-empty span{width:32px;height:32px;border-radius:50%;background:#f4cf7c;color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center}
+.bf-card{position:relative;border-radius:14px;color:#fff;text-align:center;padding:0 3px 6px;cursor:pointer;background:linear-gradient(160deg,var(--c1),var(--c2));border:2px solid rgba(255,255,255,.55);min-width:0}
+.bf-card em{font-style:normal;display:block;margin:0 auto 4px;width:78%;background:rgba(0,0,0,.16);border-radius:0 0 10px 10px;font-size:12px;font-weight:800;padding:2px 0}
+.bf-card b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bf-sym{height:46px;display:flex;align-items:center;justify-content:center;font-size:36px;line-height:1}
+.bf-sym svg{width:62px;height:44px}
+.bf-av{width:40px;height:40px;border-radius:50%;overflow:hidden;background:#1e1b4b;display:inline-flex;align-items:center;justify-content:center;font-size:22px;border:2px solid #fff;flex:none}
+.bf-av img{width:100%;height:100%;object-fit:cover}
+.bf-ov{position:fixed;inset:0;z-index:600;background:#fff;color:#1e1b3a;overflow-y:auto;text-align:left}
+.bf-in{max-width:480px;margin:0 auto;padding:0 14px 30px;min-height:100%}
+.bf-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:14px 0;background:inherit}
+.bf-top button{font-size:24px;font-weight:700;background:none;border:0;color:inherit;min-width:28px}
+.bf-top b{flex:1;font-size:19px;line-height:1.2}
+.bf-top small{display:block;font-size:12px;font-weight:600;opacity:.6}
+.bf-soft{background:linear-gradient(180deg,#ece0ff 0,#e3ecff 22%,#f4f5ff 55%)}
+.bf-box{border:2px solid #ffe19a;background:#fffdf4;border-radius:22px;padding:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bf-box .bf-empty{height:170px}
+.bf-box .bf-card .bf-sym{height:76px}.bf-box .bf-card .bf-sym svg{width:86px;height:64px}
+.bf-inv{background:#fff;color:#f59e0b;border-radius:99px;padding:4px 12px;font-size:12px}
+.bf-lock{height:170px;border:2px dashed #f4d68a;border-radius:14px;color:#c9a455;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:6px;cursor:pointer}
+.bf-lock span{font-size:30px}
+.bf-banner{border-radius:20px;background:linear-gradient(135deg,#f9a8d4,#fb7185);color:#fff;display:flex;justify-content:space-around;align-items:center;padding:14px 6px;margin-bottom:14px;text-align:center;font-weight:800;font-size:12px;cursor:pointer}
+.bf-banner .bf-av{width:58px;height:58px;font-size:30px}
+.bf-cpban{background:linear-gradient(135deg,#fda4af,#f43f5e 60%,#be185d)}.bf-cpban svg{filter:drop-shadow(0 2px 6px rgba(0,0,0,.25));margin-bottom:2px}
+.bf-ringsym svg{width:76px;height:auto}
+.bf-avp{display:inline-block;cursor:pointer}
+.bf-pair{display:flex;justify-content:center;align-items:center;gap:12px;margin:14px 0}
+.bf-pair .bf-av{width:64px;height:64px;font-size:34px}
+.bf-link{min-width:96px;text-align:center;font-size:36px;background:linear-gradient(90deg,transparent,#c7d2fe,#fbcfe8,transparent) center/100% 3px no-repeat}
+.bf-chips{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0 18px}
+.bf-chip{border:2px solid #ddd;border-radius:99px;padding:8px 14px;font-weight:800;font-size:13px;color:#64748b;background:#fff}
+.bf-chip.on{background:#14c8d8;border-color:#14c8d8;color:#fff}
+.bf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.bf-it{border-radius:14px;background:#fff;border:2px solid #eef;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:800;text-align:center;padding:6px;color:#1e1b3a}
+.bf-it.on{border-color:#a78bfa;box-shadow:0 0 0 2px #a78bfa}
+.bf-it.off{opacity:.45}
+.bf-btn{display:block;width:100%;border:0;border-radius:99px;padding:15px;font-weight:900;font-size:16px;background:#00cbf9;color:#fff;margin-top:14px}
+.bf-btn:disabled{background:#dbe4ec;color:#94a3b8}
+.bf-btn.pink{background:#fc6487}.bf-btn.red{background:#ff4747}
+.bf-tabs{display:grid;grid-template-columns:repeat(3,1fr);background:rgba(255,255,255,.55);border-radius:99px;padding:4px}
+.bf-tabs button{border:0;background:none;border-radius:99px;padding:10px 2px;font-weight:800;font-size:13px;color:#9ca3af}
+.bf-tabs button.on{background:#fff;color:#111}
+.bf-big{height:170px;display:flex;align-items:center;justify-content:center;font-size:110px}
+.bf-big svg{width:230px;height:165px}
+.bf-chest{border-radius:22px;background:linear-gradient(180deg,#24104a,#3b176d);color:#fff;text-align:center;padding:14px;margin:14px 0}
+.bf-bar{position:relative;height:12px;border-radius:99px;background:#12072b;margin:26px 10px 30px}
+.bf-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#60a5fa,#f472b6)}
+.bf-bar button{position:absolute;top:-16px;transform:translateX(-50%);background:none;border:0;color:#fde68a;font-size:28px;line-height:1;font-weight:800}
+.bf-bar small{display:block;font-size:11px}
+.bf-lim{position:relative;aspect-ratio:7/10;border-radius:14px;border:2px solid #ffd98a;background:linear-gradient(160deg,var(--c1),var(--c2));display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:34px;font-weight:800;text-align:center;cursor:pointer}
+.bf-lim small{font-size:11px;padding:4px}
+.bf-lim.off{filter:brightness(.55)}
+.bf-dlg{position:fixed;inset:0;z-index:650;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:24px}
+.bf-dlg>div{background:#fff;color:#1e1b3a;border-radius:24px;padding:22px 18px;width:100%;max-width:360px;max-height:85vh;overflow:auto;text-align:center;font-size:14px}
+.bf-two{display:flex;gap:10px}.bf-two button{flex:1}
+.bf-shop{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px;margin-top:12px}
+.bf-prod{border:0;background:none;padding:0;text-align:left;color:#3f3f46;min-width:0}
+.bf-prod .bf-tile{aspect-ratio:1;border-radius:14px;background:#cdf2fe;display:flex;align-items:center;justify-content:center;padding:4px}
+.bf-prod .bf-tile svg{width:100%;height:auto}
+.bf-prod b{display:block;font-size:11px;font-weight:600;margin-top:6px;line-height:1.25}
+.bf-prod span{display:block;font-size:13px;font-weight:900;color:#f59e0b}
+</style>
+<script id="bf-js">
+/* ===== YAKIN ARKADAŞ: profil bölümü, yuvalar, davet, Samimi Alan, sandık ===== */
+(function () {
+    "use strict";
+    const REL = {
+        abi: ["Abi kardeş", "☘️", "#5eead4", "#22d3ee"], kanka: ["Kanka", "🎀", "#f9a8d4", "#f472b6"],
+        dost: ["Dost", "🥊", "#93c5fd", "#6d9bf8"], sirdas: ["Sırdaş", "🧩", "#c4b5fd", "#8b7cf6"],
+        cirak: ["Çırak", "🛡️", "#fdba74", "#fb923c"], abla: ["Abla kardeş", "🍀", "#6ee7b7", "#34d399"]
+    };
+    const LV = [0, 1000, 5000, 15000, 40000, 100000, 250000, 600000];
+    const BGS = [["Gök", "linear-gradient(180deg,#8fb0ff,#c9e6ff)", 1], ["Gün Batımı", "linear-gradient(180deg,#fb7185,#fde68a)", 3], ["Gece", "linear-gradient(180deg,#312e81,#8b5cf6)", 5]];
+    const LIM = [["Patron ve Sağ Kol", "🕴️", "#3f0d12", "#111827"], ["Kraliçe ve Aslan", "🦁", "#d6b36a", "#64748b"], ["Şövalye ve Prenses", "🐎", "#b45309", "#78350f"], ["Sultan ve Sultanım", "👑", "#0f766e", "#713f12"],
+        ["Çifte Kılıç", "⚔️", "#1d4ed8", "#b91c1c"], ["Jilet İkili", "🕶️", "#475569", "#0f172a"], ["Altın Yolcular", "🚘", "#0ea5e9", "#ca8a04"], ["Gül Bahçesi", "🌹", "#881337", "#4c1d95"]];
+    const CHEST = [{ k: "c1", need: 6000, days: 7, cards: 0, n: "Temel Seviye hazine sandığı" }, { k: "c2", need: 46000, days: 14, cards: 1, n: "Orta Seviye Hazine Sandığı" }];
+    const MAXSLOT = 48;
+    const S = () => window.state || state;
+    const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+    const fmt = n => Number(n || 0).toLocaleString("tr-TR");
+    const key = n => String(n || "").trim().toLocaleLowerCase("tr");
+    /* ---- Ses efektleri (Web Audio, dosyasız) ---- */
+    let AC = null;
+    const ac = () => { try { if (S().soundEnabled === false) return null; if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); } if (AC.state === "suspended") AC.resume(); return AC; } catch (e) { return null; } };
+    const tone = (f, t0, d, type, vol, f2) => { const c = ac(); if (!c) return; try { const t = c.currentTime + t0, o = c.createOscillator(), g = c.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.16, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.05); } catch (e) {} };
+    const SND = {
+        tap: () => tone(620, 0, 0.06, "sine", 0.08),
+        pop: () => { tone(440, 0, 0.1, "triangle", 0.14); tone(660, 0.08, 0.14, "triangle", 0.14); },
+        coin: () => { tone(988, 0, 0.09, "square", 0.08); tone(1319, 0.08, 0.32, "square", 0.08); },
+        send: () => { tone(400, 0, 0.28, "sine", 0.14, 1200); tone(900, 0.25, 0.12, "triangle", 0.1); },
+        accept: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.1, 0.3, "triangle", 0.17)),
+        reject: () => { tone(330, 0, 0.18, "sawtooth", 0.09); tone(220, 0.16, 0.34, "sawtooth", 0.09); },
+        err: () => { tone(200, 0, 0.16, "square", 0.08); tone(160, 0.14, 0.2, "square", 0.08); },
+        wait: () => { tone(740, 0, 0.1, "sine", 0.1); tone(740, 0.18, 0.1, "sine", 0.1); }
+    };
+    const toast = m => { try { if (/^\s*⚠/.test(String(m))) SND.err(); showToast(m); } catch (e) {} };
+    const save = () => { try { syncUI(); } catch (e) {} try { saveToLocalStorage(); } catch (e) {} };
+    /* Siro'dan sistem mesajı */
+    const siro = t => { try { window.dmSystem(t, "", false); } catch (e) {} };
+    function D() {
+        const s = S();
+        if (!s.bf || typeof s.bf !== "object") s.bf = {};
+        const d = s.bf;
+        d.slots = Math.min(d.slots || 3, MAXSLOT); d.list = d.list || []; d.syms = d.syms || []; d.pending = d.pending || [];
+        /* kaldırılan semboller (Dostluk Bilekliği / tespih) kayıtlardan da silinir */
+        const gone = n => n === "Tespih" || n === "Dostluk Bilekliği";
+        d.syms = d.syms.filter(n => !gone(n));
+        d.list.forEach(b => { if (gone(b.sym)) b.sym = d.syms[0] || ""; if (b.wall) b.wall = b.wall.filter(n => !gone(n)); });
+        return d;
+    }
+    const bond = n => D().list.find(b => key(b.name) === key(n));
+    /* ---- Yüzük (CP): yakın arkadaş sayısına dahil ---- */
+    const cpl = () => { const c = S().couple; return c && c.id ? c : null; };
+    const isCp = n => { const c = cpl(); return !!c && key(c.name) === key(n); };
+    const ringHTML = w => { try { return window.__rgRingHTML(window.__rgCurRingId(), w) || "💍"; } catch (e) { return "💍"; } };
+    const cpDays = c => Math.max(1, Math.floor((Date.now() - Number(c.since || Date.now())) / 864e5) + 1);
+    const cpCard = (c, who) => `<div class="bf-card" style="--c1:#fda4af;--c2:#f43f5e" data-bf="cp"><em>💍 CP</em><div class="bf-sym" style="font-size:40px;text-align:center">💞</div>${av(who || c)}<b>${esc((who || c).name)}</b></div>`;
+    const pend = n => D().pending.find(p => key(p.name) === key(n));
+    const used = () => D().list.length + D().pending.length;
+    const pendCard = p => `<div class="bf-empty" style="opacity:.92" data-bf="pending" data-n="${esc(p.name)}"><em>⏳</em>${av(p)}<b style="font-size:12px">${esc(p.name)}</b><small style="font-size:10px;text-align:center;line-height:1.2;padding:0 4px">Davet gönderildi, yanıt bekleniyor</small></div>`;
+    const lvOf = b => LV.filter(x => (b.aff || 0) >= x).length;
+    const days = b => Math.floor((Date.now() - b.since) / 864e5) + 1;
+    const me = () => ({ name: S().username || "Sen", avatar: S().avatar || "🧑", photo: S().customPhoto || "" });
+    const av = p => `<span class="bf-av">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : esc(p.avatar || "🧑")}</span>`;
+    const symbols = () => BESTIE_SYMBOLS;
+    const avp = p => `<span class="bf-avp" data-bf="prof" data-n="${esc(p.name)}" data-e="${esc(p.avatar || "")}" data-ph="${esc(p.photo || "")}">${av(p)}</span>`;
+    const svg = b => `<svg viewBox="0 0 100 72">${b}</svg>`;
+    const wheel = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#1f2937"/><circle cx="${x}" cy="${y}" r="${r * .55}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r * .2}" fill="#e5e7eb"/>`;
+    const ART = {
+        "Sihirli Lüks Araba": () => svg(`<path d="M4 50L10 38 30 33 46 20 66 21 78 34 95 37 97 50Z" fill="#7c3aed"/><path d="M36 33L48 24 63 24 71 34Z" fill="#1e1b4b"/><path d="M5 50H97V55H5Z" fill="#f59e0b"/><path d="M82 40l12 2-2 4-12-2Z" fill="#fde68a"/>${wheel(26, 53, 11, "#a78bfa")}${wheel(75, 53, 11, "#a78bfa")}<path d="M14 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2ZM84 9l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5Z" fill="#fbbf24"/>`),
+        "Motosiklet": () => svg(`${wheel(22, 52, 16, "#22c55e")}${wheel(79, 52, 16, "#22c55e")}<path d="M22 52L38 34 66 34 79 52" stroke="#475569" stroke-width="5" fill="none"/><path d="M34 40L50 25 66 29 72 40 60 52H44Z" fill="#e2e8f0"/><path d="M50 25L66 29 62 40 46 40Z" fill="#16a34a"/><path d="M34 34L14 24 36 27 48 27Z" fill="#111827"/><path d="M68 32L60 14 70 12" stroke="#111827" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M62 18l12 4-4 8Z" fill="#22c55e"/>`),
+        "Kağıt Uçak": () => svg(`<path d="M5 56L58 9 62 42Z" fill="#e2e8f0"/><path d="M5 56L62 42 95 58Z" fill="#cbd5e1"/><path d="M5 56L86 24 62 42Z" fill="#fff"/><path d="M5 56L62 42 50 52Z" fill="#94a3b8"/>`),
+        "Mutlu Yuva": () => svg(`<path d="M50 4L90 22V52L50 70 10 52V22Z" fill="#a7d8c8"/><path d="M50 4V38L10 52V22Z" fill="#c9ece0"/><path d="M50 38L90 52 50 70 10 52Z" fill="#e7c9a0"/><path d="M19 47L37 39 56 48 38 57Z" fill="#34a58a"/><path d="M19 47L38 57V62L19 52ZM38 57L56 48V53L38 62Z" fill="#8b5e3c"/><path d="M19 47l7-3 7 4-7 3Z" fill="#fff"/><path d="M62 18l18 8v18l-18-7Z" fill="#8b5e3c"/><path d="M65 24l3 1.4v8l-3-1.2ZM70 26l3 1.4v8l-3-1.2ZM75 28.4l3 1.4v8l-3-1.2Z" fill="#fbbf24"/><path d="M20 24l12-5v13l-12 5Z" fill="#7dd3fc"/>`),
+        "Wright Uçağı": () => svg(`<path d="M14 33L66 30 90 36 66 46 24 44Z" fill="#f59e0b"/><path d="M18 36L6 20 17 20 30 35Z" fill="#fbbf24"/><path d="M22 14H86L80 23H28Z" fill="#fcd34d"/><path d="M26 49H92L85 58H34Z" fill="#fbbf24"/><path d="M38 23V49M70 23V49M54 23V31" stroke="#92400e" stroke-width="2"/><circle cx="90" cy="37" r="5" fill="#78350f"/><ellipse cx="94" cy="37" rx="2.2" ry="16" fill="#475569"/>${wheel(58, 63, 6, "#f59e0b")}${wheel(76, 63, 6, "#f59e0b")}`),
+        "Pervaneli Uçak": () => svg(`<path d="M6 48Q20 36 46 34L84 24 88 29 62 44Q36 58 12 56Z" fill="#2563eb"/><path d="M78 26L86 8 93 9 89 29Z" fill="#1d4ed8"/><path d="M76 16H98L96 19H76Z" fill="#fbbf24"/><path d="M36 40L4 18 14 16 58 36Z" fill="#3b82f6"/><path d="M44 46L78 62 88 59 62 40Z" fill="#1d4ed8"/><path d="M14 47l12-6 8 1-6 6Z" fill="#bae6fd"/><path d="M10 53Q34 53 62 42" stroke="#fbbf24" stroke-width="2" fill="none"/><ellipse cx="25" cy="31" rx="1.8" ry="11" fill="#475569"/><ellipse cx="56" cy="55" rx="1.8" ry="11" fill="#475569"/>`),
+        "Kale": () => svg(`<ellipse cx="50" cy="63" rx="44" ry="8" fill="#4ade80"/><path d="M18 34H32V63H18ZM68 34H82V63H68ZM30 40H70V63H30ZM40 24H60V42H40Z" fill="#fdba74"/><path d="M16 35Q18 26 25 18 32 26 34 35ZM66 35Q68 26 75 18 82 26 84 35ZM37 26Q38 14 50 6 62 14 63 26Z" fill="#dc2626"/><path d="M45 63V52Q50 45 55 52V63Z" fill="#7c2d12"/><path d="M22 43h6v8h-6ZM72 43h6v8h-6ZM46 30h8v8h-8Z" fill="#60a5fa"/><path d="M50 6V1" stroke="#f59e0b" stroke-width="2"/>`)
+    };
+    const symArt = n => ART[n] ? ART[n]() : "💞";
+    const TILE = { "Pervaneli Uçak": "#bcd2fd", "Kale": "#e3fde8" };
+    const prods = () => `<div class="bf-shop">${symbols().map(s => {
+        const own = D().syms.includes(s.name);
+        return `<button type="button" class="bf-prod" data-bf="buy" data-s="${esc(s.name)}"><div class="bf-tile" style="background:${TILE[s.name] || "#cdf2fe"}">${symArt(s.name)}</div><b>${esc(s.name)}</b><span>${own ? "✅ Sahipsin" : "🪙 " + fmt(s.price) + " Altın"}</span></button>`;
+    }).join("")}</div>`;
+    const bagDlg = () => dlg(`<b>🎒 Sembollerim</b>${D().syms.length ? `<div class="bf-grid">${D().syms.map(n => `<div class="bf-it"><div class="bf-sym">${symArt(n)}</div>${esc(n)}</div>`).join("")}</div>` : "<p>Henüz sembolün yok.</p>"}<button class="bf-btn" data-bf="x">Kapat</button>`);
+    window.renderSymShop = () => {
+        const el = document.getElementById("sym-shop-body"); if (!el) return;
+        el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px;color:#3f3f46">Sembol</b><button type="button" data-bf="bag" aria-label="Sembollerim" style="font-size:24px">🎒</button></div><div style="font-size:11px;color:#94a3b8">Yakın arkadaş davetinde ve Samimi Alan'da kullanılır. Bakiye: 🪙 ${fmt(S().coins)}</div>${prods()}`;
+    };
+    const conn = (b, t) => { t = t == null ? b.conn : t; if (t === 0) return ""; const top = Math.ceil(lvOf(b) / 2); t = t || top; return REL[b.rel][1] + ["", "✨", "⭐", "👑"][t - 1]; };
+    const col = r => `--c1:${REL[r][2]};--c2:${REL[r][3]}`;
+    const card = b => `<div class="bf-card" style="${col(b.rel)}" data-bf="space" data-n="${esc(b.name)}"><em>${REL[b.rel][1]} LV${lvOf(b)}</em><div class="bf-sym">${symArt(b.sym)}</div>${avp(b)}<b>${esc(b.name)}</b></div>`;
+
+    /* ---------- Profildeki bölüm ---------- */
+    function section(self, p) {
+        let body;
+        if (self) {
+            const l = D().list.slice().sort((a, b) => b.aff - a.aff);
+            const cells = (cpl() ? [cpCard(cpl())] : []).concat(l.slice(0, cpl() ? 3 : 4).map(card));
+            D().pending.forEach(p => { if (cells.length < 4) cells.push(pendCard(p)); });
+            ["abi", "kanka", "dost", "sirdas"].filter(r => !l.some(b => b.rel === r)).forEach(r => {
+                if (cells.length < 4) cells.push(`<div class="bf-empty" data-bf="invite" data-rel="${r}"><em>${REL[r][1]}</em>${REL[r][0]}<span>+</span></div>`);
+            });
+            ["cirak", "abla"].forEach(r => { if (cells.length < 4) cells.push(`<div class="bf-empty" data-bf="invite" data-rel="${r}"><em>${REL[r][1]}</em>${REL[r][0]}<span>+</span></div>`); });
+            body = `<div class="bf-head" data-bf="list"><span>yakın arkadaş (${D().list.length + (cpl() ? 1 : 0)})</span><i>›</i></div><div class="bf-row">${cells.join("")}</div>`;
+        } else {
+            const b = bond(p.name), pp = pend(p.name), cc = isCp(p.name) ? cpl() : null;
+            body = `<div class="bf-head" data-bf="${b ? "space" : cc ? "cp" : pp ? "pending" : "invite"}" data-n="${esc(p.name)}">yakın arkadaş<i>›</i></div><div class="bf-row">` + (b
+                ? `<div class="bf-card" style="${col(b.rel)}" data-bf="space" data-n="${esc(b.name)}"><em>${REL[b.rel][1]} LV${lvOf(b)}</em><div class="bf-sym">${symArt(b.sym)}</div>${av(me())}<b>${esc(me().name)}</b></div>`
+                : cc ? cpCard(cc, me()) : pp ? pendCard(pp) : `<div class="bf-empty" data-bf="invite" data-n="${esc(p.name)}" data-e="${esc(p.avatar || "")}"><em>💞</em>Davet et<span>+</span></div>`) + `</div>`;
+        }
+        return `<div class="bf-sec" data-self="${self ? 1 : ""}" data-n="${esc(p.name)}" data-e="${esc(p.avatar || "")}">${body}</div>`;
+    }
+    const oldEquip = window.equipBestieSymbol;
+    let OLD = null;
+    const doOldEquip = (name, price) => {
+        const before = Number(S().coins || 0), r = oldEquip.call(window, name, price);
+        if (Number(S().coins || 0) < before) { SND.coin(); if (!D().syms.includes(name)) { D().syms.push(name); save(); window.renderSymShop(); } }
+        return r;
+    };
+    if (oldEquip) window.equipBestieSymbol = function (name, price) {
+        /* Mağazadan sembol takarken onay ekranı */
+        const sel = document.getElementById("bestie-friend-select"), fid = sel ? sel.value : null;
+        const f = (S().friends || []).find(x => String(x.id) === String(fid));
+        if (!f) return toast("⚠️ Önce bir arkadaş seçin!");
+        if (!korOk(f)) return;
+        if (Number(S().coins || 0) < Number(price || 0)) return toast(`⚠️ ${fmt(price)} Altın gerekli!`);
+        OLD = { name, price };
+        SND.pop();
+        ask(symConfirm(name, f.name, null) + `<p style="color:#b45309;font-weight:800">🪙 ${fmt(price)} Altın ödenecek</p>`, "oldok", "Onayla");
+    };
+    window.__bfRows = m => { try { return section(!!(m.self || m.rmSelf || m.id === "u_self"), m); } catch (e) { console.error(e); return ""; } };
+    const refresh = () => document.querySelectorAll(".bf-sec").forEach(el => { el.outerHTML = section(!!el.dataset.self, { name: el.dataset.n, avatar: el.dataset.e }); });
+
+    /* ---------- Sayfalar ---------- */
+    let V = null, BUY = null;
+    function page(v) {
+        V = v;
+        let o = document.getElementById("bf-page");
+        if (!o) { o = document.createElement("div"); o.id = "bf-page"; o.className = "bf-ov"; document.body.appendChild(o); }
+        const same = o.dataset.p === v.p, y = o.scrollTop;
+        o.dataset.p = v.p; o.innerHTML = `<div class="bf-in">${PAGES[v.p](v)}</div>`;
+        o.classList.toggle("bf-soft", v.p !== "list");
+        o.scrollTop = same ? y : 0;
+    }
+    const top = (t, sub, right) => `<div class="bf-top"><button data-bf="back" aria-label="Geri">←</button><b>${t}${sub ? `<small>${sub}</small>` : ""}</b>${right || ""}</div>`;
+    const dlg = html => { close(); const d = document.createElement("div"); d.className = "bf-dlg bf-ov"; d.style.background = "rgba(0,0,0,.6)"; d.innerHTML = `<div>${html}</div>`; document.body.appendChild(d); };
+    const close = () => document.querySelectorAll(".bf-dlg").forEach(e => e.remove());
+    const symConfirm = (sym, who, rel) => `<div class="bf-big" style="height:110px">${symArt(sym)}</div><b>Sembol onayı</b><p><b>${esc(sym)}</b> sembolü <b>${esc(who)}</b> kişisine takılsın mı?${rel ? `<br><small>İlişki: ${REL[rel][1]} ${REL[rel][0]}</small>` : ""}</p>`;
+    const ask = (html, act, label) => (SND.pop(), dlg(`${html}<div class="bf-two"><button class="bf-btn" style="background:#eef2f7;color:#64748b" data-bf="x">İptal et</button><button class="bf-btn" data-bf="${act}">${label}</button></div>`));
+
+    const PAGES = {
+        list() {
+            const d = D(), l = d.list, best = l.slice().sort((a, b) => b.aff - a.aff)[0];
+            const c0 = cpl(), cells = l.map(card).concat(d.pending.map(pendCard));
+            for (let i = cells.length; i < d.slots; i++) cells.push(`<div class="bf-empty" data-bf="invite"><em>✨</em><span>🪑</span><i class="bf-inv">Davet et</i>Boş</div>`);
+            if (d.slots < MAXSLOT) cells.push(`<div class="bf-lock" data-bf="slot"><span>🔒</span>Daha fazla yakın arkadaşın kilidini açmak için tıklayın</div>`);
+            return top("yakın arkadaşım", "", `<button data-bf="dots" aria-label="Menü">•••</button>`) +
+                (c0 ? `<div class="bf-banner bf-cpban ${cpCls()}" data-bf="cpedit"><div>${av(me())}<br>${esc(me().name)}</div><div>${cpRing(84)}<br>CP • birlikte<br><span style="font-size:24px">${cpDays(c0)}</span> Gün</div><div>${avp(c0)}<br>${esc(c0.name)}</div></div>` : best ? `<div class="bf-banner" data-bf="space" data-n="${esc(best.name)}"><div>${av(me())}<br>${esc(me().name)}</div><div>birlikte<br><span style="font-size:24px">${days(best)}</span> Gün</div><div>${avp(best)}<br>${esc(best.name)}</div></div>` : "") +
+                `<div class="bf-box">${cells.join("")}</div>`;
+        },
+        invite(v) {
+            const fr = (S().friends || []).filter(f => !bond(f.name) && !pend(f.name) && !isCp(f.name));
+            if (v.who && !fr.some(f => key(f.name) === key(v.who.name)) && !bond(v.who.name) && !pend(v.who.name) && !isCp(v.who.name)) fr.unshift(v.who);
+            const who = v.who;
+            return top("yakın arkadaş") +
+                `<div class="bf-pair">${av(me())}<span class="bf-link">${who ? "" : "&nbsp;"}</span>${who ? avp(who) : `<span class="bf-av">?</span>`}</div>` +
+                `<b>Arkadaşını seçin</b><div class="bf-chips">${fr.length ? fr.map(f => `<button class="bf-chip ${who && key(who.name) === key(f.name) ? "on" : ""}" data-bf="who" data-n="${esc(f.name)}">${f.photo ? "" : esc(f.avatar || "🧑")} ${esc(f.name)}</button>`).join("") : `<small>Davet edecek arkadaşın yok. Bir profilden "Arkadaş Ekle" yap ya da o profildeki "Davet et"e dokun.</small>`}</div>` +
+                (who ? (k => `<small style="display:block;font-weight:800;color:${k >= 1000 ? "#16a34a" : "#dc2626"}">${k >= 1000 ? "✅" : "❌"} ${esc(who.name)} koruma değeri: ${fmt(k)} / ${fmt(1000)}${k >= 1000 ? "" : " • takmak için hediye göndererek artır"}</small>`)(window.__korOf ? window.__korOf(who.name) : 0) : "") +
+                `<b>İlişkiyi seçin</b><div class="bf-chips">${Object.keys(REL).map(r => `<button class="bf-chip ${v.rel === r ? "on" : ""}" data-bf="rel" data-rel="${r}">${REL[r][1]} ${REL[r][0]}</button>`).join("")}</div>` +
+                `<b>sembol seçimi</b><div class="bf-grid">${symbols().filter(s => D().syms.includes(s.name)).map(s => `<button class="bf-it ${v.sym === s.name ? "on" : ""}" data-bf="sym" data-s="${esc(s.name)}"><div class="bf-sym">${symArt(s.name)}</div>${esc(s.name)}</button>`).join("")}<button class="bf-it" data-bf="shop">🎁<br>Mağazaya git ›</button></div>${D().syms.length ? "" : `<small style="display:block;margin-top:6px;color:#e11d48;font-weight:700">Sembol seçmek için önce mağazadan satın almalısın.</small>`}` +
+                `<button class="bf-btn" data-bf="send" ${who && v.sym ? "" : "disabled"}>Davet gönder</button>`;
+        },
+        shop() {
+            return top("Sembol", "🪙 " + fmt(S().coins), `<button data-bf="bag" aria-label="Sembollerim">🎒</button>`) + prods();
+        },
+        space(v) {
+            const b = bond(v.n); if (!b) return top("Samimi Alan");
+            const lv = lvOf(b), next = LV[lv], pct = Math.min(100, b.aff < 6000 ? b.aff / 6000 * 25 : 25 + (b.aff - 6000) / 40000 * 75);
+            const now = Date.now();
+            return top("Samimi Alan", "Sizinle " + days(b) + " gün", `<button data-bf="menu">•••</button>`) +
+                `<div style="border-radius:22px;background:${BGS[b.bg || 0][1]};padding:8px 0 4px"><div class="bf-big">${symArt(b.sym)}</div></div>` +
+                `<div style="background:#fff;border-radius:18px;padding:4px 10px 12px;margin-top:12px;text-align:center"><div class="bf-pair">${av(me())}<span class="bf-link">${conn(b)}</span>${avp(b)}</div><b>${REL[b.rel][0]} • LV${lv}</b><br><small>Yakınlık ${fmt(b.aff)}${next ? " / " + fmt(next) : " (en üst seviye)"}</small>${b.show != null && b.cards && b.cards[b.show] > now ? `<div style="margin-top:6px;font-weight:800">${LIM[b.show][1]} ${LIM[b.show][0]}</div>` : ""}</div>` +
+                `<div class="bf-chest"><b>Yakın Arkadaş Sandığı</b><div style="font-size:74px">🧰</div><div style="color:#fb7185">Mevcut Yakınlık Enerjisi: ${fmt(b.aff)}</div><div class="bf-bar"><i style="width:${pct}%"></i>${CHEST.map((c, i) => `<button style="left:${i ? 96 : 25}%" data-bf="chest" data-i="${i}">${(b.claimed || {})[c.k] ? "✅" : i ? "🎁" : "🧰"}<small>${fmt(c.need)}</small></button>`).join("")}</div><small style="opacity:.6">Hediye göndererek yakın ilişki bağını güçlendirin</small><button class="bf-btn pink" data-bf="gifts">Hediye Et</button></div>` +
+                `<div style="background:#fff;border-radius:18px;padding:12px"><b>Yakın arkadaş sembol duvarı</b><div class="bf-grid">${(b.wall || [b.sym]).filter(Boolean).map(n => `<div class="bf-it"><div class="bf-sym">${symArt(n)}</div></div>`).join("")}</div><b>Sınırlı ilişki</b>${b.picks && b.picks.length ? `<small style="color:#db2777"> • ${b.picks.length} kart hakkın var, birine dokun</small>` : ""}<div class="bf-grid">${LIM.map((c, i) => { const on = (b.cards || {})[i] > now; return `<div class="bf-lim ${on ? "" : "off"}" style="--c1:${c[2]};--c2:${c[3]}" data-bf="lim" data-i="${i}">${on ? c[1] : "🔒"}<small>${c[0]}${on ? "<br>" + Math.ceil((b.cards[i] - now) / 864e5) + " gün" : ""}</small></div>`; }).join("")}</div></div>`;
+        },
+        edit(v) {
+            const b = bond(v.n); if (!b) return top("Yakın arkadaş profili düzenle");
+            const tab = v.tab || 0, lv = lvOf(b);
+            let body;
+            if (tab === 0) body = `<div class="bf-big">${symArt(v.pick || b.sym)}</div><div class="bf-grid">${symbols().filter(s => D().syms.includes(s.name)).map(s => `<button class="bf-it ${(v.pick || b.sym) === s.name ? "on" : ""}" data-bf="pick" data-v="${esc(s.name)}"><div class="bf-sym">${symArt(s.name)}</div></button>`).join("")}<button class="bf-it" data-bf="shop">🎁<br>Mağazaya git ›</button></div><button class="bf-btn" data-bf="apply">Uygula</button>`;
+            else if (tab === 1) {
+                const t = v.pick == null ? (b.conn == null ? Math.ceil(lv / 2) : b.conn) : v.pick, need = t * 2 - 1, ok = t === 0 || lv >= need;
+                body = `<div class="bf-pair" style="margin:36px 0">${av(me())}<span class="bf-link">${conn(b, t) || (t === 0 ? ringSwap(b) : "")}</span>${av(b)}</div><div class="bf-grid">${[1, 2, 3, 4].map(i => `<button class="bf-it ${t === i ? "on" : ""} ${lv >= i * 2 - 1 ? "" : "off"}" data-bf="pick" data-v="${i}"><span style="background:#ff4757;color:#fff;border-radius:8px;padding:0 6px">LV${i * 2 - 1}-${i * 2}</span><span style="font-size:30px">${conn(b, i)}</span></button>`).join("")}<button class="bf-it ${t === 0 ? "on" : ""}" data-bf="pick" data-v="0">Devre dışı<span style="font-size:30px">🚫</span></button></div><button class="bf-btn ${t === 0 ? "red" : ""}" data-bf="apply" ${ok ? "" : "disabled"}>${t === 0 ? "Devre dışı bırakmak için tıklayın" : ok ? "Giyinmek için tıklayın" : "elde edilmedi"}</button>`;
+            } else {
+                const s = v.pick == null ? (b.bg || 0) : v.pick;
+                body = `<div class="bf-grid">${BGS.map((g, i) => `<button class="bf-it ${s === i ? "on" : ""} ${lv >= g[2] ? "" : "off"}" data-bf="pick" data-v="${i}" style="height:190px;background:${g[1]}">${g[0]}${lv >= g[2] ? "" : "<br>🔒 LV" + g[2]}</button>`).join("")}</div><button class="bf-btn" data-bf="apply" ${lv >= BGS[s][2] ? "" : "disabled"}>Uygula</button>`;
+            }
+            return top("Yakın arkadaş profili düzenle") + `<div class="bf-tabs">${["Sembol", "Mik. bağlantısı", "Arka Plan"].map((t, i) => `<button class="${tab === i ? "on" : ""}" data-bf="tab" data-i="${i}">${t}</button>`).join("")}</div>` + body;
+        }
+    };
+
+    /* ---------- Hediyeler yakınlığı artırır (uygulamanın her yerinden) ---------- */
+    function addAff(n, v) { const b = bond(n); if (b && v > 0) b.aff = (b.aff || 0) + Math.floor(v); }
+    ["__korAdd", "__korIn"].forEach(f => { const o = window[f]; window[f] = function (n, v) { const r = o && o.apply(this, arguments); try { addAff(n, Number(v)); } catch (e) {} return r; }; });
+    const giftList = () => GIFTS.filter(g => !g.vip && g.price > 0).sort((a, b) => a.price - b.price);
+    const giftDlg = () => dlg(`<b>Hediye Et</b><br><small>🪙 ${fmt(S().coins)}</small><div class="bf-grid" style="max-height:50vh;overflow:auto">${giftList().map(g => `<button class="bf-it" data-bf="give" data-g="${esc(g.id)}"><span style="font-size:28px">${g.icon}</span>${esc(g.name)}<span>🪙 ${fmt(g.price)}</span></button>`).join("")}</div><button class="bf-btn" data-bf="x">Kapat</button>`);
+
+    let back = [];
+    const go = v => { if (V && document.getElementById("bf-page")) back.push(V); else back = []; page(v); };
+    const rm = () => { const o = document.getElementById("bf-page"); if (o) o.remove(); V = null; back = []; refresh(); };
+    window.__bfBack = () => { if (document.querySelector(".bf-dlg")) return close(); const v = back.pop(); if (v) page(v); else rm(); };
+
+    /* ---------- CP pembe alan özelleştirme ---------- */
+    const CPT = { bg: ["Pembe kalp", "Mor inci", "Ay & şehir", "Yıldızlı gece"], mic: ["💗", "✨", "🌙", "👑"], frame: ["Gümüş", "Altın", "Gül", "Safir"] };
+    const CPF = ["none", "sepia(1) saturate(4) hue-rotate(-5deg)", "sepia(1) saturate(4) hue-rotate(300deg)", "sepia(1) saturate(5) hue-rotate(170deg)"];
+    /* sıra: LV1-2 mor, LV3-4 pembe, LV5-6 ay, LV7-8 gece */
+    CPT.bg = ["Mor inci", "Pembe kalp", "Ay & şehir", "Yıldızlı gece"];
+    const cpLook = () => { const c = cpl() || {}; return Object.assign({ bg: null, mic: 0, frame: 0 }, c.look); };
+    const cpCls = () => { const b = cpLook().bg; return b === null ? "" : "cpt cpt" + b; };
+    const cpRing = w => ringHTML(w);
+    /* Yüzük (CP) mik. bağlantısı: Mik. bağlantısı sekmesinde "Devre dışı" (micLink=0) seçilince kapalıdır */
+    const ringLinkOn = c => !!c && (c.micLink == null || Number(c.micLink) !== 0);
+    const ringSwap = b => (isCp(b.name) && ringLinkOn(cpl())) ? (CPT.mic[cpLook().mic] || CPT.mic[0]) : "";
+    /* Yakın arkadaşlık sembolü (profil önizlemesi için) */
+    window.__bfSym = n => { try { const f = bond(n); if (!f) return ""; return `<span style="display:inline-flex;width:64px;height:46px;align-items:center;justify-content:center;pointer-events:none">${symArt(f.sym).replace("<svg ", '<svg width="100%" ')}</span>`; } catch (e) { return ""; } };
+    window.__bfLink = (a, b) => {
+        const mine = key(me().name), isMe = x => !!x.me || key(x.name) === mine;
+        const o = isMe(a) ? b : isMe(b) ? a : null; if (!o) return "";
+        let inner = "";
+        /* Aynı kişiyle hem yüzük hem yakın arkadaşlık varsa: yüzüğün mik. bağlantısı açıkken yüzük, kapatılırsa yakın arkadaşlık sembolü çıkar */
+        if (isCp(o.name) && ringLinkOn(cpl())) inner = `<span style="font-size:24px">${CPT.mic[cpLook().mic] || CPT.mic[0]}</span>`;
+        else { const f = bond(o.name); if (f) inner = symArt(f.sym).replace("<svg ", '<svg width="100%" '); }
+        return inner ? `<span class="bf-seatsym" style="display:flex;flex:none;align-items:center;justify-content:center;width:48px;height:min(13.7vw,62px);font-size:28px;filter:drop-shadow(0 0 5px #fff8);pointer-events:none">${inner}</span>` : "";
+    };
+    PAGES.cpedit = v => {
+        const c = cpl(); if (!c) return top("Profili düzenle");
+        const aff = Number(c.love || 0), lv = Math.min(8, 1 + Math.floor(aff / 10000)), look = cpLook(), tab = v.tab || "bg";
+        const cur = tab === "bg" ? (look.bg === null ? -1 : look.bg) : look[tab];
+        const sel = v.sel === undefined ? Math.max(0, cur) : v.sel;
+        const pv = Object.assign({}, look, { [tab]: sel });
+        const open = lv >= sel * 2 + 1, next = lv < 8 ? lv * 10000 : 0, base = (lv - 1) * 10000;
+        const item = i => tab === "bg" ? `<span class="cpt cpt${i} cpe-mini"></span>` : `<span class="cpe-ic">${CPT.mic[i]}</span>`;
+        return top("Yakın arkadaş profili düzenle") +
+            `<div class="cpe-pv ${pv.bg === null ? "cpt cpt1" : "cpt cpt" + pv.bg}"><div>${av(me())}<b>${esc(me().name)}</b></div><div>${tab === "mic" ? `<span class="cpe-link">${CPT.mic[sel]}</span>` : cpRing(78)}</div><div>${av(c)}<b>${esc(c.name)}</b></div></div>` +
+            `<div class="cpe-days">zaten CP oldu<br><b>${cpDays(c)}</b> Gün</div>` +
+            `<div class="cpe-lv"><b>💗 LV ${lv}</b><span>yakınlık değeri ${fmt(aff)}</span><i><u style="width:${next ? Math.max(3, Math.min(100, (aff - base) / (next - base) * 100)) : 100}%"></u></i><small>${next ? "LV" + (lv + 1) + " için " + fmt(Math.max(0, next - aff)) + " daha" : "En yüksek seviye"}</small></div>` +
+            `<div class="cpe-list">${[0, 1, 2, 3].map(i => `<button class="${i === sel ? "on" : ""}" data-bf="cpsel" data-i="${i}"><em>LV${i * 2 + 1}-${i * 2 + 2}${lv < i * 2 + 1 ? " 🔒" : ""}</em>${item(i)}<small>${tab === "bg" ? CPT.bg[i] : ""}</small></button>`).join("")}</div>` +
+            `<button class="cpe-go" data-bf="cpapply" data-i="${sel}" ${!open || cur === sel ? "disabled" : ""}>${!open ? "elde edilmedi" : cur === sel ? "Kullanılıyor" : "Uygula"}</button>` +
+            `<button class="cpe-ring" data-bf="cp">💍 Yüzük sayfasını aç</button>`;
+    };
+    (function () {
+        const st = document.createElement("style");
+        st.textContent = `.cpt{border:3px solid #fde3a7!important;color:#fff!important}
+.cpt0{background:linear-gradient(#6b66c4,#54509f)!important}
+.cpt1{background:radial-gradient(circle at 50% 45%,#fbcfe8 0 14%,#f9a8c4 15% 30%,transparent 31%),linear-gradient(#f58aa8,#f7a8c0)!important}
+.cpt2{background:radial-gradient(circle at 50% 42%,#4f46a5 0 22%,#c4b5fd 23% 26%,transparent 27%),linear-gradient(#5b7bea 55%,#3b358c)!important}
+.cpt3{background:radial-gradient(#fff 1px,transparent 2px) 0 0/23px 19px,linear-gradient(#1e1b5e,#6d4bb3)!important}
+.cpe-tabs{display:flex;background:#fff;border-radius:99px;padding:4px;margin:8px 0 18px}.cpe-tabs button{flex:1;border:0;background:none;padding:9px 2px;border-radius:99px;font-weight:700;font-size:12px;color:#8b8fa8}.cpe-tabs .on{background:#ede9fe;color:#1e1b4b}
+.cpe-pv{display:flex;align-items:center;justify-content:space-between;text-align:center;border-radius:18px;padding:22px 12px;min-height:150px}.cpe-pv>div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px}.cpe-link{font-size:34px;letter-spacing:2px}.cpe-link:before,.cpe-link:after{content:"┈"}
+.cpe-days{text-align:center;margin:10px;font-weight:700;color:#6d28d9}.cpe-days b{font-size:22px}
+.cpe-lv{background:#fff;border-radius:14px;padding:12px;display:grid;gap:6px;font-size:13px;color:#1e1b4b}.cpe-lv i{height:6px;background:#f3e8ff;border-radius:9px;overflow:hidden}.cpe-lv u{display:block;height:100%;background:#d946ef}
+.cpe-list{display:flex;gap:10px;overflow-x:auto;padding:14px 2px}.cpe-list button{flex:0 0 96px;background:#fff;border:2px solid transparent;border-radius:14px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#1e1b4b}.cpe-list .on{border-color:#06b6d4}.cpe-list em{font-style:normal;font-size:10px;font-weight:800;color:#fff;background:#fb566b;border-radius:8px;padding:2px 8px}.cpe-mini{width:100%;height:40px;border-width:1px!important;border-radius:6px}.cpe-ic{font-size:28px;height:44px;display:flex;align-items:center}
+.cpe-go,.cpe-ring{width:100%;border:0;border-radius:99px;padding:14px;font-weight:800;font-size:15px}.cpe-go{background:#06c8f5;color:#fff}.cpe-go:disabled{background:#e5e7eb;color:#9ca3af}.cpe-ring{background:none;color:#be185d;margin-top:6px}`;
+        document.head.appendChild(st);
+    })();
+
+    const korOk = w => { const k = window.__korOf ? window.__korOf(w.name) : 0; if (k >= 1000) return true; close(); toast(`⚠️ ${w.name} koruma değeri ${fmt(k)} / 1.000. Hediye göndererek artır.`); return false; };
+    function act(el) {
+        const a = el.dataset.bf, n = el.dataset.n, d = D(), b = V && V.n ? bond(V.n) : null;
+        if (!/^(send|buyok|oldok|sendok|applyok|claim)$/.test(a)) SND.tap();
+        if (a === "back") window.__bfBack();
+        else if (a === "x") close();
+        else if (a === "list") go({ p: "list" });
+        else if (a === "space") go({ p: "space", n });
+        else if (a === "invite") {
+            if (n && isCp(n)) { toast("💍 Bu kişi zaten yüzüklü CP'in, yakın arkadaş listende yer alıyor."); return; }
+            if (n && pend(n)) { toast("⏳ Bu arkadaşına zaten davet gönderildi, yanıt bekleniyor."); return; }
+            if (used() >= d.slots) { toast("Boş yuva yok. Önce yeni bir yuva aç."); if (!V || V.p !== "list") go({ p: "list" }); return; }
+            const who = n ? ((S().friends || []).find(f => key(f.name) === key(n)) || { name: n, avatar: el.dataset.e || "🧑" }) : null;
+            go({ p: "invite", who, rel: el.dataset.rel || "abi", sym: null });
+        }
+        else if (a === "who") { V.who = (S().friends || []).find(f => key(f.name) === key(n)) || V.who; page(V); }
+        else if (a === "rel") { V.rel = el.dataset.rel; page(V); }
+        else if (a === "sym") { if (!D().syms.includes(el.dataset.s)) { toast("⚠️ Bu sembolü önce mağazadan satın almalısın!"); return; } V.sym = el.dataset.s; page(V); }
+        else if (a === "send") {
+            const w = V.who;
+            if (!w || bond(w.name) || pend(w.name) || isCp(w.name) || used() >= d.slots || !V.sym || !korOk(w)) return;
+            ask(symConfirm(V.sym, w.name, V.rel), "sendok", "Onayla ve davet et");
+        }
+        else if (a === "sendok") {
+            const w = V.who, sym = V.sym, rel = V.rel;
+            close();
+            if (!w || bond(w.name) || pend(w.name) || used() >= d.slots || !korOk(w)) return;
+            d.pending.push({ name: w.name, avatar: w.avatar || "🧑", photo: w.photo || "", rel, sym, at: Date.now(), due: Date.now() + 6000 + Math.random() * 7000, accept: Math.random() < 0.8 });
+            save(); SND.send();
+            toast(`📨 ${w.name} kişisine davet gönderildi, yanıt bekleniyor`);
+            siro(`📨 ${w.name} kişisine "${sym}" sembolüyle ${REL[rel][0]} yakın arkadaşlık daveti gönderdim. Yanıt bekleniyor, cevap gelince sana buradan haber vereceğim.`);
+            try { window.__dmSys({ name: w.name, text: `📨 Siro yakın arkadaşlık daveti gönderdi (${REL[rel][0]})` }); } catch (e) {}
+            back = back.filter(v => v.p !== "invite"); page({ p: "list" });
+        }
+        else if (a === "pending") {
+            const p = pend(n); if (!p) return;
+            dlg(`<div class="bf-big" style="height:110px">${symArt(p.sym)}</div><b>⏳ Davet gönderildi, yanıt bekleniyor</b><p><b>${esc(p.name)}</b> ile ${REL[p.rel][1]} ${REL[p.rel][0]} daveti. Yanıt gelince Siro sana mesaj atacak.</p><button class="bf-btn" data-bf="x">Tamam</button><button class="bf-btn red" data-bf="unsend" data-n="${esc(p.name)}">Daveti geri çek</button>`);
+        }
+        else if (a === "unsend") {
+            d.pending = d.pending.filter(p => key(p.name) !== key(n)); save(); close(); toast("Davet geri çekildi"); siro(`↩️ ${n} kişisine gönderdiğim yakın arkadaşlık davetini senin isteğinle geri çektim.`); if (V) page(V); refresh();
+        }
+        else if (a === "oldok") {
+            close(); if (OLD) doOldEquip(OLD.name, OLD.price); OLD = null;
+        }
+        else if (a === "dots") dlg(`${cpl() ? `<button class="bf-btn" data-bf="cpmenu">🎨 Profili özelleştir</button>` : ""}<button class="bf-btn" data-bf="help">❔ Yardım</button><button class="bf-btn" style="background:#eef2f7;color:#64748b" data-bf="x">Kapat</button>`);
+        else if (a === "cpmenu") { close(); go({ p: "cpedit" }); }
+        else if (a === "cpedit") go({ p: "cpedit" });
+        else if (a === "cptab") page({ p: "cpedit", tab: el.dataset.t });
+        else if (a === "cpsel") page({ p: "cpedit", tab: V.tab, sel: +el.dataset.i });
+        else if (a === "cpapply") {
+            const c = cpl(), t = V.tab || "bg";
+            if (c) { c.look = Object.assign(cpLook(), { [t]: +el.dataset.i }); save(); page(V); toast("✅ Uygulandı"); if (window.__rmPaintSeats) window.__rmPaintSeats(); }
+        }
+        else if (a === "cp") {
+            if (typeof window.__rgOpenHome === "function") { window.__rgOpenHome(); const h = document.getElementById("rg-home"); if (h) h.style.zIndex = 700; }
+        }
+        else if (a === "prof") {
+            const nm = n; if (!nm) return;
+            if (typeof window.__famFullProfile === "function") { try { window.__famFullProfile({ key: nm, emoji: el.dataset.e || "🧑", photo: el.dataset.ph || "", charm: 0, isSelf: false, mgr: false, g: "m" }); const pp = document.getElementById("fam2-prof"); if (pp) pp.style.zIndex = 720; } catch (e) { console.error(e); toast("Profil açılamadı"); } }
+            else toast("Profil açılamadı");
+        }
+        else if (a === "shop") go({ p: "shop" });
+        else if (a === "buy") {
+            const s = symbols().find(x => x.name === el.dataset.s);
+            if (!s || d.syms.includes(s.name)) return;
+            if (Number(S().coins || 0) < s.price) return toast(`⚠️ ${fmt(s.price)} Altın gerekli!`);
+            ask(`<div class="bf-big" style="height:110px">${symArt(s.name)}</div><b>${esc(s.name)}</b><p>${fmt(s.price)} Altın karşılığında satın alınsın mı?</p>`, "buyok", "Satın al"); BUY = s.name;
+        }
+        else if (a === "buyok") {
+            const s = symbols().find(x => x.name === BUY);
+            if (s && !d.syms.includes(s.name) && Number(S().coins || 0) >= s.price) { S().coins -= s.price; d.syms.push(s.name); save(); SND.coin(); toast(`✅ ${s.name} satın alındı (${fmt(s.price)} Altın)`); }
+            close(); window.renderSymShop();
+            if (V) page(V);
+        }
+        else if (a === "bag") bagDlg();
+        else if (a === "slot") ask(`<div style="font-size:44px">🔐</div><b>Yakın arkadaş yuvasının kilidini aç</b><p>${d.slots + 1}. yakın arkadaş yuvasının kilidini açmak için <b style="color:#f59e0b">${fmt(1000)}</b> altın para gerekir.</p>`, "slotok", "Hemen");
+        else if (a === "slotok") {
+            const c = 1000; close();
+            if (d.slots >= MAXSLOT) return;
+            if (Number(S().coins || 0) < c) return toast(`⚠️ ${fmt(c)} Altın gerekli!`);
+            S().coins -= c; d.slots++; save(); page(V);
+        }
+        else if (a === "help") dlg(`<b>Yakın arkadaş</b><p>Arkadaşını davet et, ilişki ve sembol seç. Ona gönderdiğin ve ondan gelen hediyeler yakınlığı artırır; seviye yükselir ve sandıklar açılır.</p><button class="bf-btn" data-bf="x">Tamam</button>`);
+        else if (!b) return;
+        else if (a === "menu") dlg(`<button class="bf-btn" data-bf="edit">Profili düzenle</button><button class="bf-btn red" data-bf="end">İlişkiyi bitir</button><button class="bf-btn" style="background:#eef2f7;color:#64748b" data-bf="x">Vazgeç</button>`);
+        else if (a === "edit") { close(); go({ p: "edit", n: b.name, tab: 0 }); }
+        else if (a === "end") ask(`<b>${esc(b.name)} ile yakın arkadaşlık bitsin mi?</b><p>Yakınlık puanı ve kartlar silinir.</p>`, "endok", "Bitir");
+        else if (a === "endok") { d.list = d.list.filter(x => x !== b); save(); close(); back = back.filter(v => !v.n); window.__bfBack(); }
+        else if (a === "tab") { V.tab = Number(el.dataset.i); V.pick = null; page(V); }
+        else if (a === "pick") { V.pick = V.tab ? Number(el.dataset.v) : el.dataset.v; page(V); }
+        else if (a === "apply") {
+            const p = V.pick;
+            if (!V.tab && p != null && p !== b.sym) { ask(symConfirm(p, b.name, b.rel), "applyok", "Onayla"); return; }
+            if (p != null) { if (V.tab === 1) b.conn = p; else if (V.tab) b.bg = p; }
+            save(); SND.pop(); toast("✅ Uygulandı"); page(V); try { if (window.__rmPaintSeats) window.__rmPaintSeats(); } catch (e) {}
+        }
+        else if (a === "applyok") {
+            const p = V.pick; close();
+            if (p != null) { b.sym = p; b.wall = b.wall || []; if (!b.wall.includes(p)) b.wall.push(p); }
+            save(); SND.accept(); toast(`💞 "${p}" sembolü ${b.name} kişisine takıldı`); page(V);
+        }
+        else if (a === "gifts") {
+            /* Uygulamanın kendi Hediye bölümü */
+            if (typeof window.__famGiftTo === "function" && window.__famGiftTo({ key: b.name, emoji: b.avatar, photo: b.photo })) {
+                const t = setInterval(() => { const g = document.getElementById("fam2-gp"); if (!g || g.style.display === "none") { clearInterval(t); if (V && document.getElementById("bf-page") && !document.querySelector(".bf-dlg")) page(V); } }, 600);
+            } else giftDlg();
+        }
+        else if (a === "give") {
+            const g = giftList().find(x => x.id === el.dataset.g); if (!g) return;
+            if (!S().fullAccountUnlocked) { if (Number(S().coins || 0) < g.price) return toast("⚠️ Yeterli altın yok!"); S().coins -= g.price; }
+            const gain = Math.max(50, g.price * 10);
+            window.__korAdd(b.name, gain); save(); toast(`🎁 ${g.icon} ${g.name} gönderildi • yakınlık +${fmt(gain)}`); page(V); giftDlg();
+        }
+        else if (a === "chest") {
+            const c = CHEST[Number(el.dataset.i)], got = (b.claimed || {})[c.k], ready = b.aff >= c.need;
+            dlg(`<b>${c.n}</b><div style="font-size:70px">🧰</div><p>${fmt(c.need)} Yakınlık değerinde açılır</p><p><b>Sandık ödülleri</b><br>⏳ Sınırlı ilişki (${c.days} gün)${c.cards ? "<br>🎁 Sınırlı ilişki hediye kartı ×1 (7 gün)" : ""}</p><button class="bf-btn" data-bf="claim" data-i="${el.dataset.i}" ${ready && !got ? "" : "disabled"}>${got ? "Alındı" : ready ? "Aç" : "Henüz açılmadı"}</button><button class="bf-btn" style="background:#eef2f7;color:#64748b" data-bf="x">Kapat</button>`);
+        }
+        else if (a === "claim") {
+            const c = CHEST[Number(el.dataset.i)];
+            b.claimed = b.claimed || {};
+            if (b.claimed[c.k] || b.aff < c.need) return;
+            b.claimed[c.k] = 1; b.picks = (b.picks || []).concat(c.days, c.cards ? [7] : []); save(); close(); page(V); toast("🎉 Kartını seçmek için sınırlı ilişkilerden birine dokun");
+        }
+        else if (a === "lim") {
+            const i = Number(el.dataset.i), c = LIM[i], on = (b.cards || {})[i] > Date.now(), has = b.picks && b.picks.length;
+            dlg(`<div class="bf-lim" style="--c1:${c[2]};--c2:${c[3]};font-size:90px;border-width:6px">${c[1]}<small style="font-size:16px">${c[0]}</small></div><p>${on ? "Bu kart açık." : "Yakın Arkadaş Sandığı'ndan alabilirsiniz."}</p>${has ? `<button class="bf-btn pink" data-bf="use" data-i="${i}">Kart hakkını kullan (${b.picks[0]} gün)</button>` : on ? `<button class="bf-btn" data-bf="show" data-i="${i}">Alanda göster</button>` : ""}<button class="bf-btn" style="background:#eef2f7;color:#64748b" data-bf="x">Kapat</button>`);
+        }
+        else if (a === "use") {
+            const i = Number(el.dataset.i); if (!b.picks || !b.picks.length) return;
+            const g = b.picks.shift(); b.cards = b.cards || {}; b.cards[i] = Math.max(Date.now(), b.cards[i] || 0) + g * 864e5; b.show = i; save(); close(); page(V);
+        }
+        else if (a === "show") { b.show = Number(el.dataset.i); save(); close(); page(V); }
+    }
+    /* ---------- Davet yanıtları: Siro tekrar mesaj atar ---------- */
+    function resolvePending() {
+        const d = D(), now = Date.now(), due = d.pending.filter(p => p.due <= now);
+        if (!due.length) return;
+        due.forEach(p => {
+            d.pending = d.pending.filter(x => x !== p);
+            if (p.accept && !bond(p.name)) {
+                d.list.push({ name: p.name, avatar: p.avatar || "🧑", photo: p.photo || "", rel: p.rel, sym: p.sym, since: Date.now(), aff: 0, wall: [p.sym] });
+                SND.accept(); toast(`💞 ${p.name} davetini kabul etti!`);
+                siro(`✅ ${p.name} yakın arkadaşlık davetini kabul etti! Artık ${REL[p.rel][0]} olarak "${p.sym}" sembolüyle bağlısınız. Samimi Alan'ı profilinden açabilirsin 💞`);
+            } else {
+                SND.reject(); toast(`❌ ${p.name} davetini reddetti`);
+                siro(`❌ ${p.name} yakın arkadaşlık davetini reddetti. İstersen daha sonra tekrar davet gönderebilirsin.`);
+            }
+        });
+        save(); refresh();
+        if (V && document.getElementById("bf-page") && !document.querySelector(".bf-dlg")) page(V);
+    }
+    setInterval(() => { try { resolvePending(); } catch (e) { console.error(e); } }, 1500);
+    setTimeout(() => { try { resolvePending(); } catch (e) {} }, 800);
+    document.addEventListener("click", e => {
+        const el = e.target.closest && e.target.closest("[data-bf]");
+        if (!el) return;
+        e.preventDefault(); e.stopPropagation();
+        if (el.disabled) return;
+        try { act(el); } catch (x) { console.error(x); }
+    }, true);
+})();
+</script>
+
+<script>
+/* ===== KEŞFET KARTI: Paylaşılanlar kartları • Mağazadan satın alınır • VIP seviyesine göre VIP kartları ===== */
+(function () {
+    "use strict";
+    const S = () => window.state || state;
+    const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+    const fmt = n => Number(n || 0).toLocaleString("tr-TR");
+    const toast = m => { try { showToast(m); } catch (e) {} };
+    const save = () => { try { syncUI(); } catch (e) {} try { saveToLocalStorage(); } catch (e) {} };
+    const DAY = 864e5;
+    /* Mağaza kartları (fiyat = 3 günlük) */
+    const SHOP = [
+        { id: "s_love", n: "Saf Aşk", art: "💞", c1: "#e9d5ff", c2: "#fbcfe8", tx: "#581c87", price: 300 },
+        { id: "s_snow", n: "Kar Kristali", art: "❄️", c1: "#c7d2fe", c2: "#e0f2fe", tx: "#1e3a8a", price: 400 },
+        { id: "s_leaf", n: "Altın Yaprak", art: "🍂", c1: "#fde68a", c2: "#fdba74", tx: "#7c2d12", price: 500 },
+        { id: "s_star", n: "Gece Yıldızı", art: "🌠", c1: "#312e81", c2: "#7c3aed", tx: "#ffffff", price: 600 },
+        { id: "s_rain", n: "Gökkuşağı Bulutu", art: "🌈", c1: "#fecdd3", c2: "#a7f3d0", tx: "#134e4a", price: 700 }
+    ];
+    /* VIP kartları: VIP seviyesi yeterliyse ücretsiz kullanılır */
+    const VG = [["#fde68a", "#f59e0b", "#451a03"], ["#cbd5e1", "#64748b", "#ffffff"], ["#86efac", "#15803d", "#ffffff"], ["#7dd3fc", "#0369a1", "#ffffff"], ["#fdba74", "#c2410c", "#ffffff"],
+        ["#fca5a5", "#b91c1c", "#ffffff"], ["#c4b5fd", "#6d28d9", "#ffffff"], ["#f0abfc", "#a21caf", "#ffffff"], ["#67e8f9", "#1e1b4b", "#ffffff"], ["#fde047", "#be123c", "#ffffff"]];
+    const VIPART = ["👑", "⚔️", "🛡️", "💎", "🦁", "🔥", "⚡", "🐉", "🌌", "👑✨"];
+    const VIPN = ["Krallık", "Şövalye", "Muhafız", "Asilzade", "Baron", "Dük", "Prens", "Kral", "Sultan", "Efsane"];
+    const VIP = VG.map((g, i) => ({ id: "v" + (i + 1), n: "VIP " + (i + 1) + " • " + VIPN[i], art: VIPART[i], c1: g[0], c2: g[1], tx: g[2], vip: i + 1 }));
+    const ALL = SHOP.concat(VIP);
+    const byId = id => ALL.find(c => c.id === id);
+    const D = () => { const s = S(); if (!s.disc || typeof s.disc !== "object") s.disc = {}; s.disc.owned = s.disc.owned || {}; if (s.disc.cur == null) s.disc.cur = ""; return s.disc; };
+    const vipLv = () => Number(S().vipLevel || 0);
+    const left = c => { const e = Number(D().owned[c.id] || 0); return e > Date.now() ? e - Date.now() : 0; };
+    const usable = c => c.vip ? vipLv() >= c.vip : left(c) > 0;
+    const daysTxt = c => { const l = left(c); const d = Math.ceil(l / DAY); return d > 1 ? d + " gün kaldı" : Math.max(1, Math.ceil(l / 36e5)) + " saat kaldı"; };
+    window.__dcFor = id => { try { const c = id && byId(id); return c && usable(c) ? c : null; } catch (e) { return null; } };
+    window.__dcCur = () => { try { const c = byId(D().cur); return c && usable(c) ? c.id : ""; } catch (e) { return ""; } };
+
+    /* ses */
+    let AC = null;
+    const tone = (f, t0, d, v, type) => { try { if (S().soundEnabled === false) return; if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; AC = new C(); } if (AC.state === "suspended") AC.resume(); const t = AC.currentTime + t0, o = AC.createOscillator(), g = AC.createGain(); o.type = type || "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.14, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.05); } catch (e) {} };
+    const snd = { tap: () => tone(620, 0, 0.06, 0.07, "sine"), buy: () => { tone(988, 0, 0.09, 0.08, "square"); tone(1319, 0.08, 0.3, 0.08, "square"); }, ok: () => [523, 659, 784].forEach((f, i) => tone(f, i * 0.09, 0.25, 0.14)), err: () => { tone(200, 0, 0.16, 0.08, "square"); tone(160, 0.14, 0.2, 0.08, "square"); } };
+
+    /* stil */
+    const st = document.createElement("style");
+    st.textContent = `
+.mm-dcp .mm-hd{position:relative;margin:-14px -14px 10px;padding:30px 14px 14px;background:linear-gradient(120deg,var(--d1),var(--d2));color:var(--dt);border-radius:0 0 20px 20px;overflow:hidden;min-height:92px}
+.mm-dcp .mm-nm b,.mm-dcp .mm-nm small,.mm-dcp .mm-dots{color:var(--dt)!important}
+.mm-dcp .mm-nm b{background:none!important;-webkit-text-fill-color:var(--dt)!important;text-shadow:none!important;animation:none!important;filter:none!important}
+.mm-dcn{position:absolute;top:0;left:0;background:rgba(0,0,0,.28);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:0 0 12px 0}
+.mm-dcart{position:absolute;right:46px;top:8px;font-size:52px;line-height:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25));pointer-events:none}
+.dc-ov{position:fixed;inset:0;z-index:760;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.dc-sh{background:#fff;color:#1e1b3a;width:100%;max-width:440px;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px 22px}
+.dc-sh h3{font-weight:900;font-size:16px;margin:0 0 4px}
+.dc-sh small{color:#64748b}
+.dc-prev{border-radius:18px;padding:30px 14px 14px;position:relative;margin:12px 0;min-height:110px;display:flex;align-items:center;gap:10px;overflow:hidden;font-weight:800}
+.dc-prev .mm-dcart{font-size:58px}
+.dc-btn{display:block;width:100%;border:0;border-radius:99px;padding:14px;font-weight:900;font-size:15px;background:#00cbf9;color:#fff;margin-top:12px}
+.dc-btn.g{background:#eef2f7;color:#64748b}.dc-btn:disabled{background:#dbe4ec;color:#94a3b8}
+.dc-dur{display:flex;gap:8px;margin-top:10px}.dc-dur button{flex:1;border:2px solid transparent;background:#f1f5f9;border-radius:12px;padding:10px 2px;font-weight:800;font-size:13px;color:#64748b}.dc-dur button.on{border-color:#00cbf9;background:#ecfeff;color:#0891b2}.dc-dur small{display:block;font-weight:700;font-size:10px;color:#d97706}
+.dc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dc-tile{border:0;background:#f8fafc;border-radius:16px;padding:8px;text-align:center;font-weight:800;font-size:12px;color:#1e1b3a;position:relative}
+.dc-tile .dc-mini{border-radius:12px;height:74px;display:flex;align-items:center;justify-content:center;font-size:38px;margin-bottom:6px;position:relative}
+.dc-tile.on{outline:3px solid #8b5cf6}
+.dc-tile.off .dc-mini{filter:grayscale(.85);opacity:.6}
+.dc-tile span{display:block;font-size:11px;color:#d97706;margin-top:2px}
+.dc-tile span.ok{color:#059669}
+.dc-h{font-weight:900;font-size:13px;margin:14px 0 8px;color:#334155}
+`;
+    document.head.appendChild(st);
+
+    let ov = null;
+    const close = () => { if (ov) { ov.remove(); ov = null; } };
+    const show = html => { close(); ov = document.createElement("div"); ov.className = "dc-ov"; ov.innerHTML = `<div class="dc-sh">${html}</div>`; document.body.appendChild(ov); ov.addEventListener("click", e => { if (e.target === ov) close(); }); return ov; };
+    const prev = c => `<div class="dc-prev" style="background:linear-gradient(120deg,${c.c1},${c.c2});color:${c.tx}"><span class="mm-dcn">Keşfet Kartı</span><div class="mm-dcart">${c.art}</div><div><div style="font-size:15px">Sen</div><div style="font-size:11px;opacity:.8">şimdi</div></div></div>`;
+    const mini = c => `<div class="dc-mini" style="background:linear-gradient(120deg,${c.c1},${c.c2})">${c.art}</div>`;
+    const refreshFeed = () => { try { window.__momRefresh && window.__momRefresh(); } catch (e) {} };
+
+    function equip(c) {
+        if (!c || !usable(c)) return;
+        D().cur = c.id; save(); snd.ok(); close(); toast(`🪪 "${c.n}" kartı kullanılıyor — yeni paylaşımlarında görünecek`); refreshShop(); refreshFeed();
+    }
+    function unequip() { D().cur = ""; save(); snd.tap(); close(); toast("Keşfet Kartı kaldırıldı"); refreshShop(); refreshFeed(); }
+    const PRICE = { 3: 1, 7: 2, 15: 4 };
+    let sel = 3;
+    function buyDlg(id) {
+        const c = byId(id); if (!c || c.vip) return; sel = 3;
+        const paint = () => {
+            const base = c.price, tot = base * PRICE[sel], own = left(c) > 0;
+            show(`<h3>${esc(c.n)}</h3><small>Keşfet Kartı • Paylaşılanlar'da paylaşımlarının üstünde görünür</small>${prev(c)}
+              ${own ? `<div style="color:#059669;font-weight:800;font-size:13px">✅ ${daysTxt(c)} • süre eklenir</div>` : ""}
+              <div style="margin-top:10px;font-weight:800;font-size:13px">Ne kadar süreyle satın alacağınızı seçin</div>
+              <div class="dc-dur">${[3, 7, 15].map(d => `<button data-d="${d}" class="${sel === d ? "on" : ""}">${d} Günlük<small>🪙 ${fmt(base * PRICE[d])}</small></button>`).join("")}</div>
+              <div style="text-align:center;margin-top:10px;font-weight:900;color:#d97706">🪙 ${fmt(tot)} Altın <small>(Bakiye: ${fmt(S().coins)})</small></div>
+              <button class="dc-btn" data-do="buy">Satın al</button>${own ? `<button class="dc-btn" style="background:#8b5cf6" data-do="use">Kullan</button>` : ""}<button class="dc-btn g" data-do="x">Kapat</button>`);
+            ov.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { sel = Number(b.dataset.d); snd.tap(); paint(); });
+            ov.querySelector('[data-do="x"]').onclick = close;
+            const u = ov.querySelector('[data-do="use"]'); if (u) u.onclick = () => equip(c);
+            ov.querySelector('[data-do="buy"]').onclick = () => {
+                const t = c.price * PRICE[sel];
+                if (Number(S().coins || 0) < t) { snd.err(); return toast(`⚠️ ${fmt(t)} Altın gerekli!`); }
+                S().coins -= t; const d = D(); d.owned[c.id] = Math.max(Date.now(), Number(d.owned[c.id] || 0)) + sel * DAY; d.cur = c.id; save(); snd.buy();
+                toast(`✅ ${c.n} (${sel} gün) satın alındı ve kullanılıyor`); close(); refreshShop(); refreshFeed();
+            };
+        };
+        paint();
+    }
+    function vipDlg(id) {
+        const c = byId(id); if (!c) return;
+        if (!usable(c)) { snd.err(); return toast(`🔒 Bu kart VIP ${c.vip} ve üzeri üyelere özel`); }
+        const on = D().cur === c.id;
+        show(`<h3>${esc(c.n)}</h3><small>👑 VIP ${c.vip} üyelerine özel • ücretsiz</small>${prev(c)}<button class="dc-btn" data-do="use" ${on ? "disabled" : ""}>${on ? "Kullanılıyor" : "Kullan"}</button><button class="dc-btn g" data-do="x">Kapat</button>`);
+        ov.querySelector('[data-do="x"]').onclick = close; ov.querySelector('[data-do="use"]').onclick = () => equip(c);
+    }
+    const shopTile = c => { const own = left(c) > 0; return `<button class="dc-tile ${D().cur === c.id && own ? "on" : ""}" data-dc="${c.id}">${mini(c)}${esc(c.n)}${own ? `<span class="ok">✅ ${daysTxt(c)}</span>` : `<span>🪙 ${fmt(c.price)} / 3 gün</span>`}</button>`; };
+    const vipTile = c => { const ok = usable(c); return `<button class="dc-tile ${ok ? "" : "off"} ${D().cur === c.id && ok ? "on" : ""}" data-dc="${c.id}">${mini(c)}${esc(c.n)}${ok ? `<span class="ok">${D().cur === c.id ? "✅ Kullanılıyor" : "Ücretsiz • Kullan"}</span>` : `<span>🔒 VIP ${c.vip} gerekli</span>`}</button>`; };
+    function refreshShop() { if (window.renderDiscShop) window.renderDiscShop(); }
+    window.renderDiscShop = () => {
+        const el = document.getElementById("disc-shop-body"); if (!el) return;
+        const cur = byId(D().cur), curOk = cur && usable(cur);
+        el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px;color:#3f3f46">Keşfet Kartı</b><span style="font-size:11px;color:#d97706;font-weight:800">🪙 ${fmt(S().coins)}</span></div>
+        <div style="font-size:11px;color:#94a3b8;margin:2px 0 8px">Paylaşılanlar'daki paylaşımlarını özel kartla süsle. Kartlar altınla satın alınır; VIP kartları VIP seviyene göre ücretsizdir.</div>
+        <div style="font-size:12px;font-weight:800;color:#6d28d9;margin-bottom:6px">Şu an: ${curOk ? esc(cur.n) : "Kart yok"} ${curOk ? `<button data-dcu="1" style="margin-left:6px;font-size:11px;color:#e11d48">Kaldır</button>` : ""}</div>
+        <div class="dc-h">🛒 Mağaza Kartları</div><div class="dc-grid">${SHOP.map(shopTile).join("")}</div>
+        <div class="dc-h">👑 VIP Kartları <small style="font-weight:600">(VIP seviyen: ${vipLv() || "yok"})</small></div><div class="dc-grid">${VIP.map(vipTile).join("")}</div>`;
+        el.querySelectorAll("[data-dc]").forEach(b => b.onclick = () => { snd.tap(); const c = byId(b.dataset.dc); c.vip ? vipDlg(c.id) : buyDlg(c.id); });
+        const u = el.querySelector("[data-dcu]"); if (u) u.onclick = unequip;
+    };
+    /* VIP ekranı: her seviyede açılan Keşfet Kartı */
+    const vipBtnText = c => !usable(c) ? `🔒 VIP ${c.vip} ile açılır` : D().cur === c.id ? "✅ Kullanılıyor" : "Kartı kullan";
+    window.__dcVipPrev = lv => { const c = byId("v" + lv); return c ? `<small>🪪 Bu seviyede gelen Keşfet Kartı:</small>${prev(c).replace('style="', 'style="width:230px;max-width:100%;box-sizing:border-box;')}<button type="button" class="dc-btn" style="margin-top:0;padding:10px;font-size:13px" data-dcvip="${c.id}" onclick="__dcVipUse('${c.id}')">${vipBtnText(c)}</button>` : ""; };
+    window.__dcVipUse = id => { const c = byId(id); if (!c) return; if (!usable(c)) { snd.err(); return toast(`🔒 Bu kart VIP ${c.vip} ve üzeri üyelere özel`); } equip(c); document.querySelectorAll("[data-dcvip]").forEach(b => { b.textContent = vipBtnText(byId(b.dataset.dcvip)); }); };
+    /* Paylaşılanlar üst çubuğundaki 🪪 */
+    window.__dcPick = () => {
+        const list = ALL.filter(usable), cur = D().cur;
+        show(`<h3>🪪 Keşfet Kartı</h3><small>Yeni paylaşımlarında kullanılacak kartı seç</small>
+          ${list.length ? `<div class="dc-grid" style="margin-top:10px">${list.map(c => `<button class="dc-tile ${cur === c.id ? "on" : ""}" data-p="${c.id}">${mini(c)}${esc(c.n)}<span class="ok">${c.vip ? "VIP kartı" : daysTxt(c)}</span></button>`).join("")}</div>` : `<div style="text-align:center;padding:22px 0;color:#64748b;font-weight:700">Henüz kullanabileceğin bir kartın yok.<br>Mağazadan satın alabilir ya da VIP olabilirsin.</div>`}
+          ${cur ? `<button class="dc-btn g" data-do="none">Kart kullanma</button>` : ""}<button class="dc-btn" data-do="shop">🛒 Mağazaya git</button><button class="dc-btn g" data-do="x">Kapat</button>`);
+        ov.querySelectorAll("[data-p]").forEach(b => b.onclick = () => equip(byId(b.dataset.p)));
+        const n = ov.querySelector('[data-do="none"]'); if (n) n.onclick = unequip;
+        ov.querySelector('[data-do="x"]').onclick = close;
+        ov.querySelector('[data-do="shop"]').onclick = () => { close(); try { document.querySelectorAll(".f2-pg,.mm-pg").forEach(e => { e.style.display = "none"; }); } catch (e) {} try { switchTab("shop"); } catch (e) {} try { switchShopSub("disc"); } catch (e) {} };
+    };
+})();
+</script>
+<script>
+/* ===== LÜKS KARTLAR: odaya giriş efektleri • Mağazadan süreli alınır ===== */
+(function () {
+    "use strict";
+    const S = () => window.state || state;
+    const fmt = n => Number(n || 0).toLocaleString("tr-TR");
+    const toast = m => { try { showToast(m); } catch (e) {} };
+    const save = () => { try { syncUI(); } catch (e) {} try { saveToLocalStorage(); } catch (e) {} };
+    const DAY = 864e5;
+    /* fx: hazır animasyon seviyesi, ride: kartın üstünden geçen araç */
+    const CARDS = [
+        { id: "l_rose", n: "Gül Yağmuru", ic: "🌹", a: "#fb7185", b: "#9f1239", c: "#3b0716", p: ["🌹", "❤", "✦"], fx: 7, price: 2000 },
+        { id: "l_rocket", n: "Uzay Roketi", ic: "🪐", a: "#a5b4fc", b: "#6d28d9", c: "#0b0724", p: ["⭐", "✨", "☄️"], fx: 8, ride: "🚀", price: 4000 },
+        { id: "l_dia", n: "Elmas Gece", ic: "💎", a: "#e0f2fe", b: "#4f46e5", c: "#14123f", p: ["💎", "✧", "✦"], fx: 9, price: 6000 },
+        { id: "l_heli", n: "Altın Helikopter", ic: "💰", a: "#fde047", b: "#a16207", c: "#2e1a03", p: ["🪙", "✨"], fx: 8, ride: "🚁", price: 8000 },
+        { id: "l_phx", n: "Anka Kuşu", ic: "🐦‍🔥", a: "#fb923c", b: "#b91c1c", c: "#2a0703", p: ["🔥", "✨"], fx: 10, price: 12000 }
+    ];
+    /* süre (gün) → fiyat çarpanı */
+    const PLANS = [[3, 1], [7, 2], [15, 4]];
+    const byId = id => CARDS.find(c => c.id === id);
+    const D = () => { const s = S(); if (!s.lux || typeof s.lux !== "object") s.lux = {}; s.lux.owned = s.lux.owned || {}; s.lux.cur = s.lux.cur || ""; return s.lux; };
+    const owns = c => { const e = D().owned[c.id]; return e === "forever" || Number(e || 0) > Date.now(); };
+    const leftTxt = c => { const e = D().owned[c.id]; if (e === "forever") return "Sürekli senin"; const l = Number(e) - Date.now(); return l > DAY ? Math.ceil(l / DAY) + " gün kaldı" : Math.max(1, Math.ceil(l / 36e5)) + " saat kaldı"; };
+    window.__lcCur = () => { try { const c = byId(D().cur); return c && owns(c) ? c.id : ""; } catch (e) { return ""; } };
+    window.__lcMake = (id, name, emoji, photo) => {
+        const c = byId(id), d = window.__fxMake(name, emoji, c.fx, false, photo || null);
+        d.style.cssText = `--a:${c.a};--b:${c.b};--c:${c.c}`;
+        d.querySelector(".fx-ic").textContent = c.ic;
+        d.querySelector(".fx-lb").textContent = "GİRİŞ EFEKTİ • " + c.n;
+        d.querySelectorAll(".fx-p").forEach((p, i) => { p.textContent = c.p[i % c.p.length]; });
+        const car = d.querySelector(".fx-car");
+        if (car) { if (c.ride) car.textContent = c.ride; else car.remove(); }
+        return d;
+    };
+
+    const st = document.createElement("style");
+    st.textContent = `
+.lc-ov{position:fixed;inset:0;z-index:760;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.lc-sh{background:#14101f;color:#fff;width:100%;max-width:440px;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px 22px}
+.lc-dur{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.lc-dur button{border:2px solid #3b3355;border-radius:12px;padding:10px 2px;font-weight:800;font-size:12px}
+.lc-dur button.on{border-color:#fbbf24;background:#3a2a08}.lc-dur small{display:block;font-size:10px;color:#fbbf24}
+.lc-btn{display:block;width:100%;border-radius:99px;padding:13px;font-weight:900;font-size:15px;margin-top:10px;background:#fbbf24;color:#231600}
+.lc-btn.g{background:#2b2540;color:#cbd5e1}
+.lc-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:16px;margin-top:8px;color:#fff;font-weight:800;font-size:14px}
+.lc-row i{font-style:normal;font-size:30px}.lc-row small{display:block;font-size:11px;font-weight:700;opacity:.9}`;
+    document.head.appendChild(st);
+
+    let ov = null, sel = 3;
+    const close = () => { if (ov) { ov.remove(); ov = null; } };
+    function open(id) {
+        const c = byId(id); close();
+        const own = owns(c), forever = D().owned[c.id] === "forever", on = window.__lcCur() === c.id;
+        const mult = PLANS.find(p => p[0] === sel)[1];
+        ov = document.createElement("div"); ov.className = "lc-ov";
+        ov.innerHTML = `<div class="lc-sh"><b style="font-size:17px">${c.ic} ${c.n}</b><div style="font-size:11px;color:#a5a0c0">Sohbet odasına girişinde görünür</div>
+            <div class="rm-fxstage" style="margin-top:10px"></div>
+            ${own ? `<div style="color:#6ee7b7;font-weight:800;font-size:13px">✅ ${leftTxt(c)}</div>` : ""}
+            ${forever ? "" : `<div class="lc-dur">${PLANS.map(([d, m]) => `<button type="button" data-d="${d}" class="${sel === d ? "on" : ""}">${d ? d + " gün" : "Sürekli"}<small>🪙 ${fmt(c.price * m)}</small></button>`).join("")}</div>
+            <button type="button" class="lc-btn" data-do="buy">Satın al • 🪙 ${fmt(c.price * mult)}</button>`}
+            ${own ? `<button type="button" class="lc-btn g" data-do="use">${on ? "Kartı çıkar" : "Kartı kullan"}</button>` : ""}
+            <button type="button" class="lc-btn g" data-do="x">Kapat</button></div>`;
+        document.body.appendChild(ov);
+        const s = S();
+        ov.querySelector(".rm-fxstage").appendChild(window.__lcMake(c.id, String(s.username || "Sen"), s.avatar || "😎", s.customPhoto));
+        ov.onclick = e => {
+            if (e.target === ov) return close();
+            const b = e.target.closest("[data-d],[data-do]"); if (!b) return;
+            if (b.dataset.d !== undefined) { sel = Number(b.dataset.d); return open(id); }
+            const a = b.dataset.do;
+            if (a === "x") return close();
+            if (a === "use") D().cur = on ? "" : c.id;
+            if (a === "buy") {
+                const total = c.price * mult;
+                if (Number(s.coins || 0) < total) return toast(`⚠️ ${fmt(total)} Altın gerekli!`);
+                s.coins -= total;
+                const d = D(); d.owned[c.id] = sel ? Math.max(Date.now(), Number(d.owned[c.id] || 0)) + sel * DAY : "forever"; d.cur = c.id;
+                toast(`✅ ${c.n} alındı ve kullanılıyor`);
+            }
+            save(); window.renderLuxShop(); open(id);
+        };
+    }
+    window.renderLuxShop = () => {
+        const el = document.getElementById("lux-shop-body"); if (!el) return;
+        el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px;color:#3f3f46">Giriş Efektleri</b><span style="font-size:11px;color:#d97706;font-weight:800">🪙 ${fmt(S().coins)}</span></div>
+            <div style="font-size:11px;color:#94a3b8">Odaya girişini süsleyen efektler. 3, 7 ya da 15 günlük alabilirsin.</div>` +
+            CARDS.map(c => `<button type="button" class="lc-row" data-lc="${c.id}" style="background:linear-gradient(120deg,${c.b},${c.c});border:2px solid ${c.a}"><i>${c.ic}</i><span>${c.n}<small>${owns(c) ? (window.__lcCur() === c.id ? "✅ Kullanılıyor • " : "") + leftTxt(c) : "🪙 " + fmt(c.price) + " / 3 gün"}</small></span></button>`).join("");
+        el.querySelectorAll("[data-lc]").forEach(b => { b.onclick = () => { sel = 3; open(b.dataset.lc); }; });
+    };
+})();
+</script>
+<script id="sb-friend-confirm">
+(function () {
+  var list = function (k) { if (!Array.isArray(state[k])) state[k] = []; return state[k]; };
+  var same = function (p) { return function (f) { return String(f.id) === String(p.id) || f.name === p.name; }; };
+  function save() { try { saveToLocalStorage(); } catch (e) {} try { syncUI(); } catch (e) {} }
+  function ask(title, buttons, close) {
+    var o = document.createElement("div");
+    o.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(2,6,23,.6);display:flex;align-items:center;justify-content:center;padding:24px";
+    var c = document.createElement("div");
+    c.setAttribute("role", "dialog"); c.setAttribute("aria-modal", "true");
+    c.style.cssText = "background:#fff;color:#0f172a;border-radius:22px;padding:20px;width:100%;max-width:320px;text-align:center";
+    var t = document.createElement("p"); t.textContent = title; t.style.cssText = "font-weight:800;font-size:16px;margin:0 0 14px"; c.appendChild(t);
+    buttons.concat([[close || "Vazgeç", "#e2e8f0", null, "#334155"]]).forEach(function (x) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = x[0];
+      b.style.cssText = "display:block;width:100%;padding:13px;margin-top:8px;border-radius:14px;font-weight:800;background:" + x[1] + ";color:" + (x[3] || "#fff");
+      b.onclick = function (e) { e.stopPropagation(); o.remove(); if (x[2]) x[2](); };
+      c.appendChild(b);
+    });
+    o.onclick = function (e) { e.stopPropagation(); if (e.target === o) o.remove(); };
+    o.appendChild(c); document.body.appendChild(o);
+  }
+  window.sbIsFriend = function (p) { return list("friends").some(same(p)); };
+  function isBlocked(p) { return list("blockedUsers").some(same(p)); }
+  function remove(p) {
+    var ids = list("friends").filter(same(p)).map(function (f) { return f.id; });
+    state.friends = state.friends.filter(function (f) { return !same(p)(f); });
+    ids.forEach(function (id) { if (window.__dmUnfriend) window.__dmUnfriend(id); });
+    save();
+  }
+  function askAdd(name, add) { ask(name + " arkadaş olarak eklensin mi?", [["Arkadaş ekle", "#0284c7", add]]); }
+  window.sbAskBlock = function (p, after) {
+    ask(p.name + " engellensin mi?", [["Engelle", "#dc2626", function () {
+      if (!isBlocked(p)) list("blockedUsers").push({ id: String(p.id), name: p.name });
+      remove(p); showToast("⛔ " + p.name + " engellendi"); if (after) after();
+    }]]);
+  };
+  window.sbMenu = function (p, add, after) {
+    var done = function () { if (after) after(); };
+    var title = p.name + " • ID: " + p.id;
+    if (isBlocked(p)) return ask(title, [["Engeli kaldır", "#0284c7", function () {
+      state.blockedUsers = state.blockedUsers.filter(function (f) { return !same(p)(f); }); save(); showToast("✅ " + p.name + " engeli kaldırıldı"); done();
+    }]]);
+    var first = sbIsFriend(p)
+      ? ["Arkadaşı sil", "#0284c7", function () {
+          ask("Bu arkadaşı silmek istediğinize emin misiniz?", [["Evet, sil", "#dc2626", function () { remove(p); showToast("➖ " + p.name + " arkadaşlıktan silindi"); done(); }]]);
+        }]
+      : ["Arkadaş ekle", "#0284c7", function () { askAdd(p.name, function () { add(); done(); }); }];
+    ask(title, [first, ["Engelle", "#0284c7", function () { sbAskBlock(p, done); }]]);
+  };
+  window.sbMessage = function (p, add, before) {
+    if (isBlocked(p)) return showToast("⛔ " + p.name + " engelli. Önce engeli kaldır.");
+    var f = list("friends").find(same(p));
+    if (!f) return ask("Mesaj göndermek için önce " + p.name + " arkadaş olarak eklensin mi?", [["Arkadaş ekle", "#0284c7", add]]);
+    if (before) before();
+    window.inspectedPlayer = { id: f.id, name: f.name, avatar: f.avatar };
+    if (window.dmOpenForInspected) dmOpenForInspected();
+  };
+  var opAdd = function () { addInspectedPlayerAsFriend(); save(); };
+  window.sbInspectedMenu = function () { var p = window.inspectedPlayer; if (p) sbMenu(p, opAdd); };
+  window.sbInspectedMessage = function () {
+    var p = window.inspectedPlayer; if (p) sbMessage(p, opAdd, function () { closeModal("modal-other-profile"); });
+  };
+  window.sbAddById = function () {
+    var i = document.getElementById("friend-id-input"), v = i ? i.value.trim() : "";
+    var p = v && buildInspectablePlayer(v);
+    if (!p) return addFriendById();
+    var keys = [v, p.id, p.name].map(function (x) { return String(x).toLocaleLowerCase("tr"); });
+    var old = list("friends").find(function (f) { return [f.id, f.name].some(function (x) { return keys.indexOf(String(x).toLocaleLowerCase("tr")) > -1; }); });
+    if (old) return ask(old.name + " zaten ekli. Bu kullanıcı arkadaş listende var.", [], "Tamam");
+    if (isBlocked(p)) return showToast("⛔ " + p.name + " engelli. Önce engeli kaldır.");
+    askAdd(p.name, function () { addFriendById(); save(); });
+  };
 })();
 </script>
 </body>
