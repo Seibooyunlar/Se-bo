@@ -576,6 +576,7 @@ body.dark-theme #fam2-root,body.dark-theme .f2-ov{--bg:#0f172a;--card:#1e293b;--
 .f2-rkme{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:8px 14px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--ln);box-shadow:0 -6px 16px rgba(0,0,0,.12);display:flex;align-items:center;gap:8px}.f2-rkme:before{content:"Senin sıran";position:absolute;top:-22px;left:14px;font-size:11px;font-weight:800;color:#fff;background:#7c3aed;padding:3px 10px;border-radius:10px 10px 0 0}.f2-rkme .f2-rkr{flex:1}.f2-rkme>span{flex:1;font-size:12px;color:var(--sub)}.f2-rkme>button{background:#6366f1!important;color:#fff!important;border-radius:12px;padding:8px 12px;font-weight:800}
 .f2-mbar{display:flex;align-items:center;gap:10px;margin:2px 0 10px}.f2-seg{flex:1;display:flex;background:var(--card);border-radius:12px;padding:3px}.f2-seg button{flex:1;padding:8px 0;border-radius:10px;font-size:14px;font-weight:700;color:var(--sub)}.f2-seg button.on{background:#fff;color:var(--tx);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .f2-medit{flex:none;background:var(--card)!important;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:800}
+.f2-mleg button{font-size:11px;font-weight:800;color:var(--sub);padding:4px 10px;border-radius:12px}.f2-mleg button.on{background:var(--acc);color:#fff!important}
 .f2-mleg{display:flex;justify-content:flex-end;gap:12px;font-size:11px;color:var(--sub);font-weight:700;margin:0 0 4px}
 .f2-mrk{width:24px;flex:none;text-align:center;font-size:18px}.f2-mrk span{font-size:14px;font-weight:800;color:var(--sub)}
 .f2-mst{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:70px}.f2-mst b{font-size:15px;font-weight:900;color:var(--tx)}.f2-mst small{font-size:12px;color:var(--sub);font-weight:700}
@@ -1354,6 +1355,8 @@ window.recropProfilePhoto=function(){
 @keyframes rkSpin{to{transform:rotate(360deg)}}
 /* isim, rozet */
 .rk-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:#fff}
+.rk-nm.rk-vr{font-family:Georgia,"Times New Roman",serif;font-weight:900;display:inline-block;max-width:100%;overflow:visible;padding:0 3px;vertical-align:bottom;text-overflow:clip}
+.rk-nm.rk-vr.rk-inl{font-family:inherit}
 .rk-nm.gold{font-family:Georgia,"Times New Roman",serif;font-weight:900;background:linear-gradient(180deg,#fff7c2,#fbbf24 45%,#d97706);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(120,53,15,.7))}
 .rk-famb{flex:none;display:inline-flex;align-items:center;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;border-radius:99px;padding:1px 8px;font-weight:900;font-size:11px;box-shadow:0 0 6px rgba(245,158,11,.5)}.rk-hexb{flex:none;display:inline-flex;align-items:center;line-height:0}.rk-vipb{position:relative;overflow:hidden;flex:none;display:inline-flex;align-items:center;gap:4px;padding:3px 10px 3px 7px;border-radius:44px;border:2px solid transparent;background:linear-gradient(180deg,rgba(255,236,160,.2),rgba(255,236,160,0) 45%) padding-box,linear-gradient(180deg,#2e2312,#0a0703 60%,#1c1409) padding-box,linear-gradient(135deg,#fff3b0 0%,#d4a73c 30%,#8a5e0d 50%,#e8bd4a 72%,#fff3b0 100%) border-box;box-shadow:0 0 0 1px rgba(60,40,5,.9),inset 0 0 0 1px rgba(255,226,122,.3),inset 0 -3px 6px rgba(0,0,0,.6),0 0 10px rgba(212,167,60,.45),0 3px 8px rgba(0,0,0,.5);color:#f7d774;font-family:Georgia,"Times New Roman",serif;font-weight:800;font-size:12px;letter-spacing:.8px;white-space:nowrap;text-shadow:0 1px 0 #000,0 0 8px rgba(255,210,90,.55);-webkit-font-smoothing:antialiased}.rk-vipb .rk-vcrown{width:15px;height:15px;flex:none;filter:drop-shadow(0 0 2px rgba(255,210,90,.7))}.rk-vipb:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,236,160,.4),transparent);transform:skewX(-20deg);animation:f3shine 2.2s ease-in-out infinite;pointer-events:none}.rk-lvb{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:22px}
 .rk-lvb i{font-style:normal;font-size:20px;line-height:1}
@@ -3020,6 +3023,7 @@ window.envCoverAdd=function(i){var a=window.envCoverOwned();if(a.indexOf(i)<0)a.
                 <input id="friend-id-input" type="text" placeholder="Oyuncu ID gir..." class="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500">
                 <button onclick="sbAddById()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black active:scale-95 transition">Ekle</button>
             </div>
+            <button id="kiy-btn" class="mx-3 mt-3 py-3 rounded-xl bg-emerald-600 text-white text-sm font-black">🚦 Kırmızı Işık, Yeşil Işık oyna</button>
             <div id="online-players-list" class="p-4 space-y-2.5 overflow-y-auto no-scrollbar flex-1"></div>
         </div>
     </div>
@@ -3191,7 +3195,7 @@ window.envCoverAdd=function(i){var a=window.envCoverOwned();if(a.indexOf(i)<0)a.
                 <div class="flex items-center gap-2">
                     <div>
                         <h3 class="font-black text-base text-amber-300">VIP 1 – VIP 10 SİSTEMİ</h3>
-                        <p class="text-[11px] text-red-200">VIP 10'da isminin üzerinden Kırmızı Işık geçer!</p>
+                        <p class="text-[11px] text-red-200">VIP 10'da isminin üzerinden Kırmızı Işık geçer, odalarda atılamaz ve mikrofondan indirilemez! VIP 5+ arkadaş ekleme ücretini belirler.</p>
                     </div>
                 </div>
                 <button onclick="closeModal('modal-vip')" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center font-bold">✕</button>
@@ -3397,6 +3401,8 @@ window.envCoverAdd=function(i){var a=window.envCoverOwned();if(a.indexOf(i)<0)a.
                 <button class="st-x" onclick="closeModal('modal-settings')">✕</button>
             </div>
             <div class="st-body no-scrollbar">
+<button type="button" class="st-btn ghost st-full st-open" style="justify-content:space-between;padding:14px;margin-bottom:10px;background:var(--card)" onclick="stSub(true)"><span>👤 Profil ve VIP Arkadaş Ekleme</span><span>›</span></button>
+<div id="st-sub"><button type="button" class="st-btn ghost" style="margin-bottom:10px" onclick="stSub(false)">‹ Ayarlara dön</button>
                 <!-- Profil özeti -->
                 <div class="st-prof">
                     <div id="set-photo-preview" class="st-av">🧑</div>
@@ -3404,17 +3410,6 @@ window.envCoverAdd=function(i){var a=window.envCoverOwned();if(a.indexOf(i)<0)a.
                         <label class="st-btn pri">📷 Fotoğraf Yükle<input type="file" accept="image/*" onchange="uploadProfilePhoto(event)" class="hidden"></label>
                         <button class="st-btn ghost" onclick="clearProfilePhoto()">🗑️ Fotoğrafı Kaldır</button>
                     </div>
-                </div>
-
-                <!-- Genel -->
-                <div class="st-group">
-                    <div id="set-dark-row" class="st-row">
-                        <span class="st-ic">🌙</span><div class="st-tx"><b>Koyu Tema</b><small>Göz yormayan görünüm</small></div>
-                        <button id="set-dark-sw" onclick="toggleDarkTheme()" class="st-sw"><span id="set-dark-knob"></span></button>
-                    </div>
-                    <button onclick="openAccounts()" class="st-row st-link">
-                        <span class="st-ic">👥</span><div class="st-tx"><b>Hesaplar</b><small>Hesap ekle / başka hesaba geç</small></div><i>›</i>
-                    </button>
                 </div>
 
                 <!-- Profil bilgileri -->
@@ -3428,6 +3423,32 @@ window.envCoverAdd=function(i){var a=window.envCoverOwned();if(a.indexOf(i)<0)a.
                         <button onclick="saveSettingsProfile()" class="st-btn pri st-full">💾 Kaydet</button>
                     </div>
                 </details>
+
+                <!-- VIP arkadaş ekleme ücreti -->
+                <details class="st-acc">
+                    <summary><span class="st-ic">👑</span><b>VIP Arkadaş Ekleme</b><i>›</i></summary>
+                    <div class="st-in">
+                        <p class="st-note">Bu özellik sadece VIP 5 ve üzeri kullanıcılara özeldir: kendini ekleme ücretini belirleyebilir ya da ücretsiz yapabilirsin. VIP 5'in altındaki kullanıcılar ücretsiz eklenir.</p>
+                        <p id="set-vipfr-lock" class="st-err" style="display:none;background:#fef3c7;color:#78350f">🔒 Bu ayar için VIP 5 veya daha yüksek olmalısın.</p>
+                        <div id="set-vipfr-body">
+                            <label>Arkadaş ekleme ücreti (🪙)<input id="set-vipfr-fee" type="number" inputmode="numeric" min="0" max="10000000" placeholder="örn: 5000"></label>
+                            <div class="st-row" style="padding:6px 0"><span class="st-ic">🆓</span><div class="st-tx"><b>Ücretsiz</b><small>Herkes seni bedava ekleyebilsin</small></div><input id="set-vipfr-free" type="checkbox" style="width:22px;height:22px"></div>
+                            <button onclick="saveVipFriendSettings()" class="st-btn pri st-full">💾 Kaydet</button>
+                        </div>
+                    </div>
+                </details>
+
+</div>
+                <!-- Genel -->
+                <div class="st-group">
+                    <div id="set-dark-row" class="st-row">
+                        <span class="st-ic">🌙</span><div class="st-tx"><b>Koyu Tema</b><small>Göz yormayan görünüm</small></div>
+                        <button id="set-dark-sw" onclick="toggleDarkTheme()" class="st-sw"><span id="set-dark-knob"></span></button>
+                    </div>
+                    <button onclick="openAccounts()" class="st-row st-link">
+                        <span class="st-ic">👥</span><div class="st-tx"><b>Hesaplar</b><small>Hesap ekle / başka hesaba geç</small></div><i>›</i>
+                    </button>
+                </div>
 
                 <!-- Kayıt & Yedek -->
                 <details class="st-acc">
@@ -3862,6 +3883,8 @@ window.envCoverAdd=function(i){var a=window.envCoverOwned();if(a.indexOf(i)<0)a.
         vipLevel: 0,
         vipExp: 0,
         vipSpendAccumulator: 0,
+        friendAddFee: 0,
+        friendAddFree: false,
         customTitle: "🌱 YENİ ÜYE",
         familyActivity: 0,
         claimedActivityChests: [],
@@ -4259,6 +4282,54 @@ window.envCoverAdd=function(i){var a=window.envCoverOwned();if(a.indexOf(i)<0)a.
         showToast(`🎁 Hediye alıcısı ${inspectedPlayer.name} olarak seçildi!`);
     }
 
+    /* ---- VIP kullanıcıları arkadaş eklemek altınla: varsayılan ücret = VIP seviyesi x 1.000 🪙.
+       VIP 5+ kullanıcılar Ayarlar'dan kendi ücretini belirleyebilir veya ücretsiz yapabilir. ---- */
+    function friendTargetVip(p) {
+        try {
+            if (p && state.username && p.name === state.username) return Math.min(10, Number(state.vipLevel || 0));
+            const v = window.__vipOfName ? Number(window.__vipOfName(p.name)) : NaN;
+            if (!isNaN(v)) return Math.min(10, v);
+        } catch (e) {}
+        return Math.min(10, Number(p && p.vipLevel) || 0);
+    }
+    function friendAddFeeOf(p) {
+        const v = friendTargetVip(p);
+        if (v < 5) return 0; /* ücretli ekleme sadece VIP 5 ve üzeri kullanıcılarda */
+        {
+            const rec = (state.vipFriendFees || {})[String(p.id)];
+            if (rec) return rec.free ? 0 : Math.max(0, Math.floor(Number(rec.fee) || 0));
+            let h = 7; const k = String(p.name || p.id); for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) % 1000003;
+            if (h % 5 === 0) return 0; /* bazı VIP kullanıcılar ücretsiz yapmıştır */
+            return v * 1000 + (h % 5) * 500;
+        }
+        return 0;
+    }
+    function chargeFriendAdd(p) {
+        const fee = friendAddFeeOf(p);
+        if (fee <= 0) return true;
+        if (!state.fullAccountUnlocked && Number(state.coins || 0) < fee) {
+            showToast(`⚠️ ${p.name} (VIP ${friendTargetVip(p)}) kullanıcısını eklemek için ${fee.toLocaleString("tr-TR")} 🪙 gerekli!`);
+            return false;
+        }
+        if (!state.fullAccountUnlocked) state.coins = Number(state.coins || 0) - fee;
+        showToast(`👑 VIP ${friendTargetVip(p)} ekleme ücreti: -${fee.toLocaleString("tr-TR")} 🪙`);
+        return true;
+    }
+    function fillVipFriendSettings() {
+        const v = Math.min(10, Number(state.vipLevel || 0)), ok = v >= 5;
+        const box = document.getElementById("set-vipfr-body"), lock = document.getElementById("set-vipfr-lock");
+        if (box) box.style.display = ok ? "" : "none"; if (lock) lock.style.display = ok ? "none" : "";
+        const f = document.getElementById("set-vipfr-fee"), sw = document.getElementById("set-vipfr-free");
+        if (f) f.value = Number(state.friendAddFee) > 0 || state.friendAddFree ? Number(state.friendAddFee || 0) : v * 1000;
+        if (sw) sw.checked = !!state.friendAddFree;
+    }
+    function saveVipFriendSettings() {
+        if (Math.min(10, Number(state.vipLevel || 0)) < 5) return showToast("🔒 Bu ayar için VIP 5 veya üstü olmalısın!");
+        const fee = Math.max(0, Math.min(10000000, Math.floor(Number((document.getElementById("set-vipfr-fee") || {}).value) || 0)));
+        state.friendAddFee = fee; state.friendAddFree = !!(document.getElementById("set-vipfr-free") || {}).checked;
+        try { saveToLocalStorage(); } catch (e) {}
+        showToast(state.friendAddFree ? "✅ Arkadaş ekleme ücretsiz yapıldı" : `✅ Arkadaş ekleme ücreti ${fee.toLocaleString("tr-TR")} 🪙 olarak kaydedildi`);
+    }
     function addInspectedPlayerAsFriend() {
         if (!inspectedPlayer) return;
         const exists = (state.friends || []).some(f => f.id === inspectedPlayer.id);
@@ -4266,6 +4337,7 @@ window.envCoverAdd=function(i){var a=window.envCoverOwned();if(a.indexOf(i)<0)a.
             showToast(`ℹ️ ${inspectedPlayer.name} zaten arkadaş listende!`);
             return;
         }
+        if (!chargeFriendAdd(inspectedPlayer)) return;
         state.friends.push({
             id: inspectedPlayer.id,
             name: inspectedPlayer.name,
@@ -5498,6 +5570,8 @@ window.envCoverAdd=function(i){var a=window.envCoverOwned();if(a.indexOf(i)<0)a.
             vipDailyDate: String(baseState.vipDailyDate || ""),
             vipExp: Number(baseState.vipExp || 0),
             vipSpendAccumulator: Number(baseState.vipSpendAccumulator || 0),
+            friendAddFee: Number(baseState.friendAddFee || 0),
+            friendAddFree: Boolean(baseState.friendAddFree),
             customTitle: String(baseState.customTitle || "🌱 YENİ ÜYE").slice(0, 32),
             familyActivity: Number(baseState.familyActivity || 0),
             claimedActivityChests: Array.isArray(baseState.claimedActivityChests) ? baseState.claimedActivityChests.slice(-10) : [],
@@ -5609,6 +5683,8 @@ window.envCoverAdd=function(i){var a=window.envCoverOwned();if(a.indexOf(i)<0)a.
                         <div>
                             <div class="text-xs font-black text-amber-300">VIP ${t.lv} • ${t.title}</div>
                             ${t.perk ? `<div class="text-[11px] text-slate-200 mt-0.5">${t.perk}</div>` : ""}
+                            ${t.lv >= 5 ? `<div class="text-[11px] text-emerald-300 mt-0.5">💸 Arkadaş ekleme ücretini kendin belirle veya ücretsiz yap (Ayarlar › VIP Arkadaş Ekleme)</div>` : ""}
+                            ${t.lv >= 10 ? `<div class="text-[11px] text-rose-300 mt-0.5">🛡️ Sohbet odalarında kimse seni odadan atamaz, engelleyemez, mikrofondan indiremez</div>` : ""}
                             <div class="text-[10px] text-amber-200/80 mt-0.5">Hedef Harcama: ${t.req.toLocaleString("tr-TR")} 🪙</div>
                             <div class="vip-font-demo">
                                 <small>Bu seviyede isim yazı fontu:</small>
@@ -6426,6 +6502,7 @@ window.envCoverAdd=function(i){var a=window.envCoverOwned();if(a.indexOf(i)<0)a.
             return;
         }
         const player = buildInspectablePlayer(idVal);
+        if (!chargeFriendAdd(player)) return;
         state.friends.push({
             id: player.id,
             name: player.name,
@@ -12763,7 +12840,8 @@ function syncUI() {
             if (fName) fName.textContent = fam.name || "Ailem";
             if (fLvBadge) fLvBadge.textContent = `Lv.${curFamLv}`;
             if (fMeta) {
-                fMeta.textContent = `ID: ${fam.id || "Q10008"} • Üye: ${memberList.length}/${lvCfg.maxMembers} • Admin: ${adminCount}/${lvCfg.maxAdmins} • L.Yrd: ${coLeaderCount}/${lvCfg.maxCoLeaders}`;
+                let memTotal = memberList.length; try { const o2 = JSON.parse(localStorage.getItem("seiboFam2_v1") || "null"); if (o2 && o2.famId === fam.id && Array.isArray(o2.roster)) memTotal = Math.max(memTotal, o2.roster.length + 1); } catch (e) {}
+                fMeta.textContent = `ID: ${fam.id || "Q10008"} • Üye: ${memTotal}/${lvCfg.maxMembers} • Admin: ${adminCount}/${lvCfg.maxAdmins} • L.Yrd: ${coLeaderCount}/${lvCfg.maxCoLeaders}`;
             }
             if (fVault) fVault.textContent = Number(fam.vault || 0).toLocaleString("tr-TR");
             if (fAct) fAct.textContent = Number(fam.activity || 0).toLocaleString("tr-TR");
@@ -12940,6 +13018,7 @@ function fillSettingsProfile() {
     if (d) { d.max = new Date().toISOString().slice(0, 10); d.value = state.birthDate || ""; }
     if (er) er.classList.add("hidden");
     updateSettingsPhotoPreview();
+    try { fillVipFriendSettings(); } catch (e) {}
 }
 
 function saveSettingsProfile() {
@@ -13885,7 +13964,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     /* Aile Parası ve Kapsül Kartları kişiseldir: aile değiştirince kaldığı yerden devam eder */
     const COIN_KEY = "sp_fam_coin";
     const carryCoin = () => { try { const o = JSON.parse(localStorage.getItem(COIN_KEY) || "null"); if (F2 && o && o.id !== F2.famId) { F2.fcoin = o.v; if (o.c != null) F2.cards = o.c; if (o.d) F2.dailyCard = o.d; } if (F2) localStorage.setItem(COIN_KEY, JSON.stringify({ id: F2.famId, v: Number(F2.fcoin || 0), c: Number(F2.cards || 0), d: F2.dailyCard || "" })); } catch (e) {} };
-    const save = () => { try { fundWatch(); } catch (e) {} carryCoin(); try { localStorage.setItem(KEY, JSON.stringify(F2)); } catch (e) {} };
+    const save = () => { try { fundWatch(); } catch (e) {} carryCoin(); if (F2 && state.family) state.family.shields = Number(F2.shieldVal || 0); try { localStorage.setItem(KEY, JSON.stringify(F2)); } catch (e) {} };
     const FEED_MS = 7 * 864e5;
     const feed = (who, text, t, x) => { F2.feed.unshift({ t: t || Date.now(), who, text, x }); const lim = Date.now() - FEED_MS; F2.feed = F2.feed.filter(e => e.t >= lim); if (F2.feed.length > 1500) F2.feed.length = 1500; };
     const pushLog = (key, e) => { F2[key] = F2[key] || []; F2[key].unshift(e); if (F2[key].length > 120) F2[key].length = 120; };
@@ -14053,7 +14132,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     document.addEventListener("visibilitychange", () => { try { if (!document.hidden && state.family && F2 && F2.famId === state.family.id) { sim(); syncUI(); render(); } } catch (e) { console.error(e); } });
 
     /* Rakip ailelerin koruma kalkanları: seviyeye göre bol ve rastgele dağıtılır, her gün rastgele yenilenir */
-    const shieldCap = lv => Math.max(1, Number(lv) || 1) * 30;
+    const shieldCap = lv => 400;
     /* Rakip ailelerin sandıkları: kalkan bitince çalınabilir */
     const cleanChests = inv => { const o = {}; [0, 1, 2].forEach(k => { o[k] = Math.max(0, Math.floor(Number(inv && inv[k]) || 0)); }); return o; };
     const chestN = r => { const c = r && r.chests; return c ? [0, 1, 2].reduce((s, k) => s + Math.max(0, Number(c[k]) || 0), 0) : 0; };
@@ -14066,10 +14145,10 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
             if (!r.aT) r.aT = Date.now();
             const ah = Math.floor((Date.now() - r.aT) / 36e5);
             if (ah > 0) { const h = Math.min(ah, 24); r.activity = Number(r.activity || 0) + h * rnd(lv * 50, lv * 200); r.vault = Number(r.vault || 0) + h * rnd(lv * 20, lv * 100); r.aT += ah * 36e5; }
-            if (r.shV !== 3) { r.shields = Math.max(Number(r.shields || 0), rnd(lv * 10, lv * 20)); r.shV = 3; r.shT = Date.now(); }
+            if (r.shV !== 4) { r.shields = rnd(0, 250); r.shV = 4; r.shT = Date.now(); } /* her ailenin kalkanı seviyeden bağımsız, rastgele */
             /* Her saat aile seviyesine göre rastgele yeni kalkan gelir (üst sınır: seviye x 30) */
             const hrs = Math.floor((Date.now() - (Number(r.shT) || 0)) / 36e5);
-            if (hrs > 0) { for (let i = 0; i < Math.min(hrs, 24); i++) r.shields = Math.max(Number(r.shields || 0), Math.min(shieldCap(lv), Number(r.shields || 0) + rnd(lv, lv * 3))); r.shT = Number(r.shT || 0) + hrs * 36e5; }
+            if (hrs > 0) { for (let i = 0; i < Math.min(hrs, 24); i++) r.shields = Math.max(0, Math.min(shieldCap(lv), Number(r.shields || 0) + rnd(-6, 12))); r.shT = Number(r.shT || 0) + hrs * 36e5; }
             if (r.chV !== 1) { r.chests = cleanChests({ 0: rnd(0, 2 + Math.floor(lv / 3)), 1: lv >= 2 ? rnd(0, 1 + Math.floor(lv / 4)) : 0, 2: lv >= 4 ? rnd(0, Math.floor(lv / 4)) : 0 }); r.chV = 1; }
         });
         const d = dayStr();
@@ -14084,15 +14163,14 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         if (F2.shieldVal > 0) { amt = Math.min(F2.shieldVal, rnd(1, 4)); F2.shieldVal -= amt; kind = "shield"; fd(`ailesinden ${by} bize saldırdı! Koruma kalkanı ${amt} azaldı (kalan: ${fmt(F2.shieldVal)})`); }
         else { const lost = Math.min(Math.floor(Number(state.family.vault || 0) * 0.03), 3000); if (lost > 0) { state.family.vault -= lost; amt = lost; kind = "fund"; fd(`ailesinden ${by} kalkansız hazinemizden ${fmt(lost)} Aile Fonu çaldı!`); } else fd(`ailesinden ${by} saldırdı ama hazinede alınacak fon yoktu`); }
         pushLog("raidLog", { t: Date.now(), dir: "in", fam: rv.name, famId: rv.id, by, kind, amt, retal: !!retal });
-        if (!quiet) { toast(`🏴‍☠️ ${rv.name} ailesi ${retal ? "karşılık verdi" : "bize saldırdı"}!`);
+        if (!quiet) { 
         try { sysMsg(`${rv.name} ailesinden ${by} ${retal ? "karşılık olarak " : ""}bize saldırdı 🏴‍☠️`); } catch (e) {} }
     };
     /* Karşı tarafın çal atma sayısı rastgele: 1–6 arası (küçük sayılar daha olası) */
     const raidBurst = (rv, retal, force) => {
         const n = force || Math.min(6, 1 + Math.floor(Math.random() * Math.random() * 6) + (Math.random() < 0.15 ? 1 : 0));
-        for (let i = 0; i < n; i++) raidIn(rv, retal, true);
-        toast(`🏴‍☠️ ${rv.name} ailesi ${n > 1 ? n + " kez " : ""}${retal ? "karşılık verdi" : "bize saldırdı"}!`);
-        try { sysMsg(`${rv.name} ailesi ${retal ? "karşılık olarak " : ""}bize ${n} kez saldırdı 🏴‍☠️`); } catch (e) {}
+        /* Her çal ayrı mesaj olarak, 5 saniye arayla gelir */
+        for (let i = 0; i < n; i++) { const box = F2, one = () => { if (!F2 || F2 !== box || !state.family || Date.now() - (F2.newMemberAt || 0) < 60000) return; raidIn(rv, retal); save(); try { syncUI(); render(); } catch (e) {} }; if (i) setTimeout(one, i * 5000); else one(); }
     };
     const rivalRaids = () => {
         const d = dayStr(); if (F2.lastRaid === d) return; F2.lastRaid = d;
@@ -14110,7 +14188,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
                 F2.theirs = F2.theirs || {};
                 const known = F2.ours && F2.ours[q.famId] !== undefined, bonus = known ? (F2.bonus = F2.bonus || {}, F2.bonus[q.famId] === undefined && (F2.bonus[q.famId] = Math.random() < 0.4 ? 0 : 1 + Math.floor(Math.random() * (2 + Math.ceil(F2.ours[q.famId] / 2)))), F2.bonus[q.famId]) : 0, allow = known ? Math.max(0, F2.ours[q.famId] + bonus - (F2.theirs[q.famId] || 0)) : 2, go = !!(q.yes && rv && allow > 0);
                 if (e) e.retal = go ? "yes" : "no";
-                if (go) { const n = 1 + Math.floor(Math.random() * allow); F2.theirs[q.famId] = (F2.theirs[q.famId] || 0) + n; raidBurst(rv, true, n); } else if (rv) toast(`😌 ${rv.name} ailesi karşılık vermedi`);
+                if (go) { const n = 1 + Math.floor(Math.random() * allow); F2.theirs[q.famId] = (F2.theirs[q.famId] || 0) + n; raidBurst(rv, true, n); } 
             });
             F2.retal = keep;
             if (F2.ours) Object.keys(F2.ours).forEach(id => { if (!keep.some(q => q.famId === id)) { delete F2.ours[id]; if (F2.theirs) delete F2.theirs[id]; if (F2.bonus) delete F2.bonus[id]; } });
@@ -14141,6 +14219,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         Object.keys(vault).forEach(id => {
             const sv = vault[id]; if (!sv || !sv.fam || id === cur) return;
             const i = state.rivalFamilies.findIndex(r => r.id === id), e = rivalFromFam(sv.fam, sv.f2 && sv.f2.roster, sv.f2 ? sv.f2.shieldVal : null, sv.f2 ? sv.f2.inv : null);
+            if (i >= 0 && state.rivalFamilies[i].shields != null) { e.shields = Math.max(0, Number(state.rivalFamilies[i].shields) || 0); if (sv.f2) sv.f2.shieldVal = e.shields; }
             if (i < 0) state.rivalFamilies.push(e); else state.rivalFamilies[i] = Object.assign({}, state.rivalFamilies[i], e);
         });
     };
@@ -14253,7 +14332,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         ${nx ? (upgradeReady() ? (canManage() ? `<button class="f2-upbtn" data-a="upgrade">⬆️ Aileyi Yükselt • Lv.${lv} → Lv.${nx.lv}</button>` : `<div class="f2-dim" style="margin:6px 0">Aktiflik ve fon tamam! Yükseltmeyi Lider veya Lider Yardımcısı yapabilir.</div>`) : `<div class="f2-dim" style="margin:6px 0">Lv.${nx.lv} için: Aktiflik ${fmt(act)}/${fmt(nx.reqAct)} • Aile Fonu ${fmt(f.vault)}/${fmt(nx.reqVault)}</div>`) : ""}
         <div class="f2-weekbox"><div class="f2-weekl"><span>Haftanın Aktiflik</span><b>${fmt(F2.weekAct)}</b><small>Pt saat 00:00'da yenile</small></div><div class="f2-gifts">${wk}</div></div>
         <div class="f2-gap"></div>
-        ${sec("Aile hazinesi", `<span class="f2-fund">👛 ${fmt(f.vault)} <button class="f2-plus gold" data-a="donate">+</button></span>`)}
+        ${sec("Aile hazinesi", `<span class="f2-fund">👛 ${fmt(f.vault)} <button class="f2-plus gold" data-a="donate">+</button>${canManage() ? `<button class="f2-plus gold" data-a="withdraw" title="Hazineden para çek" style="margin-left:4px">−</button>` : ""}</span>`)}
         <div class="f2-sh">🛡️ Koruma kalkanı: <b>${fmt(F2.shieldVal)}</b>${hiddenShield() ? ` • 🙈 Gizli (${hhmm(F2.shieldHideUntil)} saatine kadar)` : ""}</div>
         <button class="f2-giftbar" style="background:linear-gradient(90deg,#3b82f6,#8b5cf6)!important" data-a="inv">${INV_IC}Sandıklarım <span class="f2-invn">${invTotal()}</span></button>
         <div class="f2-gap"></div>
@@ -14296,18 +14375,20 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
             ${canManage() ? (UI.edit ? "" : `<button class="f2-medit" data-a="editMem">🛡️ Yetki Ver</button>`) : ""}</div>
         ${UI.edit && canManage() ? `<div class="f2-editb"><span>🛡️ Yetki vermek için bir üyeye dokun</span><button data-a="editDone">Bitti</button></div>` : ""}
         ${apps}
-        <div class="f2-mleg"><span>🔥 Aktiflik</span><span>🪙 Bağış</span></div>
+        <div class="f2-mleg"><button data-a="memShow" data-k="act" class="${UI.memShow === "act" ? "on" : ""}">🔥 Aktiflik</button><button data-a="memShow" data-k="gold" class="${UI.memShow === "gold" ? "on" : ""}">🪙 Bağış</button></div>
         <div class="f2-members">${memRowsHtml()}</div>`;
     };
     const memRowsHtml = () => {
         const wk = UI.period !== "all", kA = wk ? "awk" : "atot", kG = wk ? "wk" : "tot", q = (UI.q || "").toLowerCase();
         const rows = allMembers().filter(m => !q || m.name.toLowerCase().includes(q))
             .sort((a, b) => (roleOrder[a.role] ?? 3) - (roleOrder[b.role] ?? 3) || (b[kA] || 0) - (a[kA] || 0) || (b[kG] || 0) - (a[kG] || 0));
+        const sh = UI.memShow || "";
+        if (sh) rows.sort((a, b) => (roleOrder[a.role] ?? 3) - (roleOrder[b.role] ?? 3) || (b[sh === "act" ? kA : kG] || 0) - (a[sh === "act" ? kA : kG] || 0));
         const rk = i => i < 3 ? ["🥇", "🥈", "🥉"][i] : `<span>${i + 1}</span>`;
         return rows.map((m, i) => `
             <button class="f2-mem r-${m.role}" data-a="member" data-id="${esc(m.id)}"><div class="f2-mrk">${rk(i)}</div><div class="f2-mav">${avIn(m)}</div>
                 <div class="f2-mi"><b>${esc(m.name)}${m.self ? " (Sen)" : ""}</b>${chip(m.role)}</div>
-                <div class="f2-mst"><b>🔥 ${kf(m[kA] || 0)}</b><small>🪙 ${kf(m[kG] || 0)}</small></div></button>`).join("") || `<p class="f2-empty">Üye bulunamadı.</p>`;
+                <div class="f2-mst">${sh === "gold" ? `<b>🪙 ${kf(m[kG] || 0)}</b>` : sh === "act" ? `<b>🔥 ${kf(m[kA] || 0)}</b>` : `<b>🔥 ${kf(m[kA] || 0)}</b><small>🪙 ${kf(m[kG] || 0)}</small>`}</div></button>`).join("") || `<p class="f2-empty">Üye bulunamadı.</p>`;
     };
 
     /* Dünya Anları: son 7 günün olayları (her gün için sabit tohumlu, yenilemede değişmez) */
@@ -14485,7 +14566,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
             /* Tüm Aile sekmeleri: tek ekrana sığdır (çok uzun listeler en az bu orana kadar küçülür, kalanı kaydırılır) */
             if (root.offsetParent) {
                 const mn = root.closest("main"), bd = root.querySelector(".f2-body"), bh = bb ? bb.offsetHeight : 0;
-                const MINZ = { home: 0.55, tasks: 0.6, manage: 0.6, members: 0.7, discover: 0.7 }[UI.tab] || 0.7;
+                const MINZ = { home: 0.55, tasks: 0.74, manage: 0.6, members: 0.7, discover: 0.7 }[UI.tab] || 0.7;
                 if (UI.tab === "home" && mn) mn.scrollTop = 0;
                 root.style.setProperty("padding-bottom", (bh + (UI.tab === "home" ? 4 : 12)) + "px", "important");
                 const fit = () => {
@@ -14494,7 +14575,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
                     const avail = window.innerHeight - nh - bh - top - 6, h = bd.scrollHeight;
                     if (avail > 120 && h > avail) bd.style.zoom = Math.max(MINZ, avail / h).toFixed(3);
                 };
-                if (UI.tab !== "discover") { fit(); requestAnimationFrame(fit); } else bd.style.zoom = 1;
+                if (UI.tab !== "discover" && UI.tab !== "members" && UI.tab !== "manage") { fit(); requestAnimationFrame(fit); } else bd.style.zoom = 1; /* Üye, Yönet, Keşfet: küçültme yok, yakından görünür */
             }
             if (!window.__f2rz) { window.__f2rz = 1; window.addEventListener("resize", () => { try { var ae = document.activeElement; if (ae && ae.id === "f2-q") return; if (visible()) render(); } catch (e) {} }); }
         } catch (e) {}
@@ -14556,6 +14637,27 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         if (F2.chat.length > 80) F2.chat.splice(0, F2.chat.length - 80);
         save(); try { refreshChat(); } catch (e) {} closeSheet(); syncUI(); toast(`👛 Hazineye +${fmt(n)} bağışlandı!`);
     };
+    /* Aile hazinesinden para çekme: sadece Lider ve Lider Yardımcısı */
+    const withdrawSheet = () => {
+        if (!canManage()) return toast("⚠️ Hazineden para çekmek için Lider veya Lider Yardımcısı olmalısın!");
+        const v = Math.floor(Number(state.family.vault || 0));
+        sheet(`<h3>💸 Hazineden Para Çek</h3><div class="f2-hint">Hazine: <b>${fmt(v)}</b> 🪙 • Çekilen altın cüzdanına eklenir.<br>⚠️ Kapsül günlük bakım ücreti (${fmt(maintFee())}) için hazinede para bırakmayı unutma.</div>
+        <input id="f2-wd" type="number" inputmode="numeric" min="1" max="${v}" placeholder="Miktar (örn: 1000)">
+        <div class="f2-chipsrow">${[1000, 10000, 100000].filter(n => n <= v).map(n => `<button data-a="wdQuick" data-n="${n}">${fmt(n)}</button>`).join("")}<button data-a="wdQuick" data-n="${v}">Tümü</button></div>
+        <div class="f2-two"><button data-a="closeSheet">Vazgeç</button><button class="pri" data-a="wdOk">Çek</button></div>`);
+    };
+    const doWithdraw = n => {
+        if (!canManage()) return toast("⚠️ Sadece Lider ve Lider Yardımcısı hazineden para çekebilir!");
+        n = Math.floor(Number(n) || 0);
+        if (n <= 0) return toast("⚠️ Geçerli bir miktar gir!");
+        const v = Math.floor(Number(state.family.vault || 0));
+        if (n > v) return toast("⚠️ Hazinede bu kadar altın yok!");
+        state.family.vault = v - n; state.coins = Number(state.coins || 0) + n;
+        feed(myName(), `Aile hazinesinden ${fmt(n)} Aile Fonu çekti`);
+        F2.chat.push({ type: "sys", text: `${ROLE[myRole()] || ""} ${myName()} hazineden ${fmt(n)} 🪙 çekti`.trim(), t: Date.now() });
+        if (F2.chat.length > 80) F2.chat.splice(0, F2.chat.length - 80);
+        save(); try { refreshChat(); } catch (e) {} closeSheet(); syncUI(); render(); toast(`💸 Hazineden ${fmt(n)} 🪙 çekildi!`);
+    };
     const CHEER_TIERS = [
         { n: "Küçük Tezahürat", ic: "📣", price: 200, act: 100 },
         { n: "Orta Tezahürat", ic: "🎉", price: 1000, act: 600 },
@@ -14616,7 +14718,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         if (Number(r.vault || 0) <= 0 && !chestN(r)) return toast(`⚠️ ${r.name} ailesinin fonu bitti, çalınacak bir şey yok!`);
         state.family.raiders -= 1;
         const ent = { id: "r" + Date.now().toString(36) + rnd(10, 99), t: Date.now(), dir: "out", fam: r.name, famId: r.id, by: myName(), kind: "fund", amt: 0, retal: "wait" };
-        if (Number(r.shields || 0) > 0) { r.shields -= 1; ent.kind = "shield"; ent.amt = 1; myAct(20); feed(myName(), `${r.name} ailesinin kalkanını kırdı`, undefined, { tf: r.id }); toast(`🛡️ ${r.name} kalkanı kırıldı!`); }
+        if (Number(r.shields || 0) > 0) { r.shields -= 1; ent.kind = "shield"; ent.amt = 1; myAct(20); feed(myName(), `${r.name} ailesinin kalkanını kırdı`, undefined, { tf: r.id }); }
         else if (chestN(r) > 0 && (Number(r.vault || 0) <= 0 || Math.random() < 0.5)) {
             const have = [0, 1, 2].filter(k => Number((r.chests || {})[k]) > 0), k = pick(have), cn = CHESTS[k] ? CHESTS[k].name : "Sandık";
             r.chests[k] = Number(r.chests[k]) - 1; F2.inv = F2.inv || { 0: 0, 1: 0, 2: 0 }; F2.inv[k] = (F2.inv[k] || 0) + 1;
@@ -14976,7 +15078,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         const balls = BALLS.map((b, i) => `<div class="f2-ball" style="left:${6 + (i % 5) * 18 + (i > 4 ? 9 : 0)}%;bottom:${i > 4 ? 30 : 4}px;background:radial-gradient(circle at 35% 30%,${b[0]},${b[1]});animation-delay:${i * 0.13}s"><span>★</span></div>`).join("");
         return `<div class="f2-cap-top"><button data-a="capClose">‹</button><b>${machineName()}</b></div>
         <div class="f2-tiers">${[1, 2, 3].map(t => `<span class="${t === capTier() ? "on" : ""}">${t > capTier() ? "🔒" : "✦"} ${t}. Seviye ×${[1, 2, 4][t - 1]} · Aile Lv.${["1-3", "4-7", "8-10"][t - 1]}</span>`).join("")}</div>
-        <div class="f2-cap-cur"><div>👛 <span>Aile Fonları</span><b>${kf(f.vault)}</b><button class="f2-plus gold" data-a="donate">+</button></div><div>🎟️ <span>Kapsül Oyuncak</span><b>${fmt(F2.cards)}</b><button class="f2-plus gold" data-a="buyCards">+</button></div></div>
+        <div class="f2-cap-cur"><div>👛 <span>Aile Fonları</span><b>${kf(f.vault)}</b><button class="f2-plus gold" data-a="donate">+</button>${canManage() ? `<button class="f2-plus gold" data-a="withdraw" title="Hazineden para çek" style="margin-left:4px">−</button>` : ""}</div><div>🎟️ <span>Kapsül Oyuncak</span><b>${fmt(F2.cards)}</b><button class="f2-plus gold" data-a="buyCards">+</button></div></div>
         <div class="f2-mach ${capBusy ? "shake" : ""}"><div class="f2-m-dome"><span>⭐</span></div><div class="f2-m-glass">${balls}</div><div class="f2-m-lip"></div><div class="f2-crank"><div class="f2-crank-k">⟳</div></div>
             <div class="f2-m-base"><button class="f2-m-slot" data-a="dailyCard" ${canDaily ? "" : "disabled"}><span class="shop">🎟️</span><small>${canDaily ? "Günlük kartı al (+3)" : "Her gün 00:00'da kartı"}</small></button>
                 <button class="f2-m-btn" data-a="draw" data-n="1"><span class="coin">★</span><b>${freeSpin() ? "Ücretsiz aç" : "Bir kez aç"}</b><small>${freeSpin() ? "🎁 Günlük 1 hak" : "2 Kart"}</small></button>
@@ -15280,6 +15382,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         if (sv && sv.fam && sv.f2) {
             /* Daha önce katıldığın aile: kayıtlı hâliyle geri yüklenir */
             state.family = clone(sv.fam); F2 = clone(sv.f2); delete state.famVault[r.id];
+            F2.shieldVal = Math.max(0, Number(r.shields || 0)); state.family.shields = F2.shieldVal; F2.newMemberAt = Date.now();
             if (state.deadFams) delete state.deadFams[r.id];
             const sm = (state.family.members || []).find(x => x.id === "u_self");
             if (sm) { sm.name = state.username || sm.name; sm.avatar = state.avatar || sm.avatar; sm.level = Number(state.level) || sm.level; }
@@ -15298,8 +15401,8 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
             applicants: []
         };
         ensure();
-        const n = rivMembers(r);
-        for (let k = 0; k < n; k++) {
+        const n = rivMembers(r); /* Ailenin vitrinde gösterilen üye sayısı (sen dahil) aynen korunur: n-1 üye + sen = n */
+        for (let k = 0; k < n - 1; k++) {
             const m = mkBot(k === 0 ? "leader" : k === 1 && n > 4 ? "coleader" : k <= 3 && n > 6 ? "admin" : "member");
             m.tot = rnd(2000, 90000); m.wk = rnd(0, Math.floor(m.tot / 5)); m.atot = rnd(1000, 60000); m.awk = rnd(0, Math.floor(m.atot / 4));
             F2.roster.push(m);
@@ -15444,7 +15547,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         const title = { charm: "Cazibe Sıralaması", fam: "Aile Aktiflik Sıralaması", vip: "VIP Üyelik Sıralaması", room: "Sohbet Odası Sıralaması", pair: "Partner Sıralaması", bff: "Yakın Arkadaş Sıralaması", grp: "Grup Sohbeti Sıralaması", chr: "Karakter Sıralaması" }[RK.t];
         const val = { charm: wk ? "Bu hafta kazanılan cazibe" : "Toplam cazibe", fam: wk ? "Bu haftanın aile aktifliği" : "Toplam aile aktifliği", vip: wk ? "Bu hafta VIP puanı (harcama)" : "VIP seviyesi", room: wk ? "Bu hafta odaya gelen hediye puanı" : "Toplam oda hediye puanı", bff: wk ? "Bu hafta kazanılan yakınlık" : "Toplam yakınlık", pair: wk ? "Bu hafta kazanılan aşk puanı" : "Toplam aşk puanı", grp: wk ? "Bu hafta grubun kazandığı deneyim" : "Toplam grup deneyimi", chr: wk ? "Bu hafta karakterine eklenen giysi değeri" : "Giyilen kıyafetin toplam değeri (pahalıdan ucuza)" }[RK.t];
         const medal = i => i < 3 ? ["🥇", "🥈", "🥉"][i] : `<span>${i + 1}</span>`;
-        const row = (r, i) => `<div class="f2-rkr ${r.me ? "me" : ""} ${i < 3 ? "top" + (i + 1) : ""}" ${rkAct(r)}><div class="f2-rkn">${medal(i)}</div><span class="f2-rkav">${r.av}</span><div class="f2-rki"><b>${esc(r.n)}${r.me ? " (Sen)" : ""} ${famB(r)}${grpB(r)}</b><small>${esc(r.sub || "")}</small></div><div class="f2-rkv">${unit} ${fmtv(r.v)}</div></div>`;
+        const row = (r, i) => `<div class="f2-rkr ${r.me ? "me" : ""} ${i < 3 ? "top" + (i + 1) : ""}" ${rkAct(r)}><div class="f2-rkn">${medal(i)}</div><span class="f2-rkav">${r.av}</span><div class="f2-rki"><b>${RK.t === "fam" || RK.t === "room" || RK.t === "grp" ? esc(r.n) : rkNmV(r.n, r.lv, false, "rk-inl")}${r.me ? " (Sen)" : ""} ${famB(r)}${grpB(r)}</b><small>${esc(r.sub || "")}</small></div><div class="f2-rkv">${unit} ${fmtv(r.v)}</div></div>`;
         const meBar = noMe ? (RK.t === "room" ? `<div class="f2-rkme"><span>Kendi sohbet odanı aç, odan da sıralamaya girsin.</span></div>` : RK.t === "pair" ? `<div class="f2-rkme"><span>Bir arkadaşına yüzük tak, çiftiniz de sıralamaya girsin.</span></div>` : RK.t === "grp" ? `<div class="f2-rkme"><span>Mesajlardan bir grup kur, grubun da sıralamaya girsin.</span></div>` : RK.t === "chr" ? `<div class="f2-rkme"><span>Karakterini oluştur ve giysi giy, sen de sıralamaya gir.</span></div>` : `<div class="f2-rkme"><span>Bir aileye katıl ya da aile kur, ailen de sıralamaya girsin.</span><button data-a="joinList">🔎 Aile Bul</button></div>`) : mi >= 0 ? `<div class="f2-rkme">${row(rows[mi], mi)}</div>` : "";
         return `<div class="f2-rktabs">${[["charm", "💖 Cazibe"], ["fam", "🏰 Aile Aktiflik"], ["vip", "👑 VIP"], ["room", "🎤 Sohbet Odası"], ["pair", "💞 Partner"], ["grp", "👥 Grup Sohbeti"], ["chr", "👗 Karakter"]].map(([k, t]) => `<button class="${RK.t === k ? "on" : ""}" data-a="rkTab" data-t="${k}">${t}</button>`).join("")}</div>
             <div class="f2-seg" style="margin:8px 0">${RK.t === "fam" || RK.t === "pair" || RK.t === "grp" || RK.t === "chr" ? "" : `<button class="${RK.p === "day" ? "on" : ""}" data-a="rkPer" data-p="day">Günlük</button>`}<button class="${RK.p === "week" ? "on" : ""}" data-a="rkPer" data-p="week">Haftalık</button><button class="${RK.p === "all" ? "on" : ""}" data-a="rkPer" data-p="all">Genel</button></div>
@@ -15466,7 +15569,11 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         if (RK.t === "vip") return `<span class="rk-vipb"><svg class="rk-vcrown" viewBox="0 0 26 26" aria-hidden="true"><polygon points="7,4 2,10 9,10" fill="#e8b93f"/><polygon points="17,4 22,10 15,10" fill="#d4a02a"/><polygon points="7,4 17,4 15,10 9,10" fill="#fff3b0"/><polygon points="2,10 9,10 12,22" fill="#c9951a"/><polygon points="22,10 15,10 12,22" fill="#9a6a12"/><polygon points="9,10 15,10 12,22" fill="#ffd95e"/><polygon points="9,10 12,10 12,22" fill="#ffe99a" opacity=".7"/><path d="M7,4h10l5,6-10,12L2,10z M2,10h20M9,10l3-6 3 6M9,10l3 12 3-12" fill="none" stroke="#6b4a0c" stroke-width=".6" stroke-linejoin="round"/></svg> VIP ${Math.min(10, r.lv)}</span>`;
         return `<span class="rk-lvb"><i>👑</i><em>${r.lv}</em></span>`;
     };
-    const rkNm = (r, cls) => `<span class="rk-nm ${r.lv >= 3 || r.me ? "gold" : ""} ${cls || ""}">${esc(r.n)}</span>`;
+    /* VIP kırmızı ışık: Aile, Sohbet Odası ve Grup Sohbeti sıralamaları hariç tüm sıralamalarda isim VIP seviyesine göre kırmızı ışıkla görünür */
+    const RK_NOVIP = ["fam", "room", "grp"];
+    const rkVipOf = (n, lv) => { if (lv != null && lv !== "") return Math.min(10, Number(lv) || 0); try { return Math.min(10, Number(window.__vipOfName && window.__vipOfName(n)) || 0); } catch (e) { return 0; } };
+    const rkNmV = (name, lv, gold, cls, attrs) => { const v = RK_NOVIP.indexOf(RK.t) >= 0 ? 0 : rkVipOf(name, lv); return v > 0 ? `<span class="rk-nm rk-vr ${v >= 10 ? "vip10-red-sweep-light" : "vip-red-light-" + v} ${cls || ""}" ${attrs || ""}>${esc(name)}</span>` : `<span class="rk-nm ${gold ? "gold" : ""} ${cls || ""}" ${attrs || ""}>${esc(name)}</span>`; };
+    const rkNm = (r, cls) => rkNmV(r.n, r.lv, r.lv >= 3 || r.me, cls);
     const RK_PR = {};
     const rkAct = r => r.grp ? `data-a="rkGrp" data-gid="${esc(r.gid||"")}" data-n="${esc(r.n)}" data-m="${Number(r.mem||0)}" data-e="${Number(r.ex||0)}"` : r.room ? `data-a="rkRoom" data-id="${esc(r.rid)}"` : r.nop ? "" : r.me ? (r.fid || RK.t === "fam" ? "" : `data-a="rkSelf"`) : r.fid ? `data-a="rivFam" data-id="${esc(r.fid)}"` : `data-a="rkProf" data-n="${esc(r.n)}"`;
     const rkHtml = () => {
@@ -15476,13 +15583,13 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         rows.forEach(r => { if (!r.me && !r.fid) RK_PL[r.n] = r; if (r.pr) { RK_PR[r.na + "|a"] = { n: r.na, h: r.pa, self: !!r.me, es: r.nb, esH: r.pb, rid: r.rid }; RK_PR[r.nb + "|b"] = { n: r.nb, h: r.pb, c: r.v, es: r.na, esH: r.pa, rid: r.rid }; } });
         const mi = rows.findIndex(r => r.me), list = rows.slice(0, 50), isP = t === "pair" || t === "bff", isC = t === "chr";
         const CRW = '<svg viewBox="0 0 48 30"><path d="M4 26 L2 7 L14 15 L24 2 L34 15 L46 7 L44 26 Z"/></svg>';
-        const crow = (r, i) => `<div class="rk-cr ${i < 3 ? "c" + (i + 1) : ""} ${r.me ? "me" : ""}" ${rkAct(r)}><div class="rk-cn">${i < 3 ? `<span class="rk-ccw">${CRW}<b>${i + 1}</b></span>` : i + 1}</div><div class="rk-av"><span class="rk-avi">${rkAv(r)}</span></div><div class="rk-cm"><span class="rk-nm gold">${esc(r.n)}${r.me ? " (Sen)" : ""}</span><small>Giysi Değeri <b>${num(r.v)}</b></small></div><div class="rk-cf">${r.fig || ""}</div></div>`;
+        const crow = (r, i) => `<div class="rk-cr ${i < 3 ? "c" + (i + 1) : ""} ${r.me ? "me" : ""}" ${rkAct(r)}><div class="rk-cn">${i < 3 ? `<span class="rk-ccw">${CRW}<b>${i + 1}</b></span>` : i + 1}</div><div class="rk-av"><span class="rk-avi">${rkAv(r)}</span></div><div class="rk-cm">${rkNmV(r.n + (r.me ? " (Sen)" : ""), r.lv, true)}<small>Giysi Değeri <b>${num(r.v)}</b></small></div><div class="rk-cf">${r.fig || ""}</div></div>`;
         const prAv = (r, sm) => `<div class="rk-pr${sm ? " sm" : ""}"><span class="rk-pa" data-a="${t === "bff" ? "" : "rkPair"}" data-k="${esc(r.na)}|a">${r.pa}</span><span class="rk-rg">${t === "bff" ? `<i style="font-style:normal;font-size:22px">${r.em}</i>` : window.__rgRingHTML ? window.__rgRingHTML(r.rid, sm ? 32 : 42) : "💍"}</span><span class="rk-pa" data-a="${t === "bff" ? "" : "rkPair"}" data-k="${esc(r.nb)}|b">${r.pb}</span></div>`;
         const pod = [1, 0, 2].map(i => { const r = list[i]; if (!r) return `<div class="rk-pc p${i + 1} empty"></div>`; return `<div class="rk-pc p${i + 1} ${r.me ? "me" : ""}" ${rkAct(r)}>
             <div class="rk-crw"><svg viewBox="0 0 48 30"><path d="M4 26 L2 7 L14 15 L24 2 L34 15 L46 7 L44 26 Z"/></svg><b>${i + 1}</b></div>
             ${isP && r.pr ? `<div class="rk-pp">${prAv(r, 1)}</div>` : `<div class="rk-pav ${rkRing(r, i)}"><span class="rk-avi">${rkAv(r, 1)}</span></div>`}
-            <div class="rk-sh">${isP && r.pr ? `<div class="rk-pnm"><span class="rk-nm gold" data-a="${t === "bff" ? "" : "rkPair"}" data-k="${esc(r.na)}|a">${esc(r.na)}</span><span class="rk-nm gold" data-a="${t === "bff" ? "" : "rkPair"}" data-k="${esc(r.nb)}|b">${esc(r.nb)}</span></div>` : `<div class="rk-shn" ${RK.t === "fam" || RK.t === "grp" || RK.t === "vip" ? 'style="flex-direction:column;gap:2px"' : ""}>${rkNm(r)}${rkLvB(r)}</div>`}<div class="rk-shv">${num(r.v)}</div></div></div>`; }).join("");
-        const row = (r, i) => `<div class="rk-row ${r.me ? "me" : ""}" ${rkAct(r)}><div class="rk-no">${i + 1}</div>${isP && r.pr ? prAv(r) + `<div class="rk-mid rk-pmid"><span class="rk-nm gold" data-a="${t === "bff" ? "" : "rkPair"}" data-k="${esc(r.na)}|a">${esc(r.na)}</span><span class="rk-nm gold" data-a="${t === "bff" ? "" : "rkPair"}" data-k="${esc(r.nb)}|b">${esc(r.nb)}</span></div>` : `<div class="rk-av ${rkRing(r, i)}"><span class="rk-avi">${rkAv(r)}</span></div><div class="rk-mid ${RK.t === "fam" || RK.t === "grp" ? "rk-pmid" : ""}">${rkNm(r)}${rkLvB(r)}</div>`}<div class="rk-val"><b>${num(r.v)}</b><small>${lbl}</small></div></div>`;
+            <div class="rk-sh">${isP && r.pr ? `<div class="rk-pnm">${rkNmV(r.na, null, true, "", `data-a="${t === "bff" ? "" : "rkPair"}" data-k="${esc(r.na)}|a"`)}${rkNmV(r.nb, null, true, "", `data-a="${t === "bff" ? "" : "rkPair"}" data-k="${esc(r.nb)}|b"`)}</div>` : `<div class="rk-shn" ${RK.t === "fam" || RK.t === "grp" || RK.t === "vip" ? 'style="flex-direction:column;gap:2px"' : ""}>${rkNm(r)}${rkLvB(r)}</div>`}<div class="rk-shv">${num(r.v)}</div></div></div>`; }).join("");
+        const row = (r, i) => `<div class="rk-row ${r.me ? "me" : ""}" ${rkAct(r)}><div class="rk-no">${i + 1}</div>${isP && r.pr ? prAv(r) + `<div class="rk-mid rk-pmid">${rkNmV(r.na, null, true, "", `data-a="${t === "bff" ? "" : "rkPair"}" data-k="${esc(r.na)}|a"`)}${rkNmV(r.nb, null, true, "", `data-a="${t === "bff" ? "" : "rkPair"}" data-k="${esc(r.nb)}|b"`)}</div>` : `<div class="rk-av ${rkRing(r, i)}"><span class="rk-avi">${rkAv(r)}</span></div><div class="rk-mid ${RK.t === "fam" || RK.t === "grp" ? "rk-pmid" : ""}">${rkNm(r)}${rkLvB(r)}</div>`}<div class="rk-val"><b>${num(r.v)}</b><small>${lbl}</small></div></div>`;
         const me = mi >= 0 ? rows[mi] : null;
         const meName = t === "chr" ? (state.username || "Sen") : t === "bff" ? (me ? me.n : "Yakın arkadaşın yok") : t === "pair" ? (me ? me.n : "Partnerin yok") : t === "grp" ? (me ? me.n : "Grubun yok") : t === "room" ? (me ? me.n : "Odan yok") : t === "fam" ? (state.family ? state.family.name : "Ailen yok") : (state.username || "Sen");
         const meAvH = t === "pair" ? (me ? me.av : "💞") : t === "grp" ? (me ? me.av : "👥") : t === "room" ? (me ? me.av : "🎤") : t === "fam" ? (me ? me.av : "🏰") : meAv();
@@ -15490,7 +15597,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         if (per === "stars") {
             const today = new Date().getDate(), n = today > 1 ? today - 1 : 7;
             const cards = Array.from({ length: n }, (_, i) => { const w = rkPast(i + 1)[0], k = rkDk(i + 1); if (!w) return ""; if (!w.me) RK_PL[w.n] = w;
-                return `<div ${w.me ? 'data-a="rkSelf"' : `data-a="rkProf" data-n="${esc(w.n)}"`} style="text-align:center;min-width:0"><div style="aspect-ratio:1;border:2px solid #e8b93f;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:46px;background:rgba(255,255,255,.08)" class="rk-star">${w.av}</div><span class="rk-nm gold" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(w.n)}</span><small style="opacity:.7">${k.slice(8)}/${k.slice(5, 7)}</small></div>`; }).join("");
+                return `<div ${w.me ? 'data-a="rkSelf"' : `data-a="rkProf" data-n="${esc(w.n)}"`} style="text-align:center;min-width:0"><div style="aspect-ratio:1;border:2px solid #e8b93f;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:46px;background:rgba(255,255,255,.08)" class="rk-star">${w.av}</div>${rkNmV(w.n, w.lv, true, "", 'style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"')}<small style="opacity:.7">${k.slice(8)}/${k.slice(5, 7)}</small></div>`; }).join("");
             return `<style>.rk-star img{width:100%;height:100%;object-fit:cover}</style><div class="rk-bg"></div>
             <div class="rk-top"><button class="rk-ib" data-a="pgClose" data-id="fam2-rk"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><b>Sıralama</b><button class="rk-ib rk-q" data-a="rkHelp">?</button></div>
             <div class="rk-tabs">${[["charm", "Popülerlik"], ["vip", "VIP"]].map(([k, x]) => `<button class="${t === k ? "on" : ""}" data-a="rkTab" data-t="${k}">${x}</button>`).join("")}</div>
@@ -15504,7 +15611,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         <div class="rk-seg">${pers.map(([k, x]) => `<button class="${per === k ? "on" : ""}" data-a="rkPer" data-p="${k}">${x}</button>`).join("")}</div>${isC ? `<div class="rk-seg">${[["all", "Tümü"], ["m", "Erkek"], ["f", "Kadın"]].map(([k, x]) => `<button class="${RK.cg === k ? "on" : ""}" data-a="rkGen" data-g="${k}">${x}</button>`).join("")}</div>` : ""}
         ${isC ? "" : `<div class="rk-pod">${pod}</div>`}
         <div class="rk-list${isC ? " chr" : ""}">${isC ? (list.map(crow).join("") || `<p class="rk-empty">Henüz kimse yok</p>`) : list.slice(3).map((r, k) => row(r, k + 3)).join("") || `<p class="rk-empty">Henüz başka sıralama yok</p>`}</div>
-        <div class="rk-me"><div class="rk-no">${me && mi < 50 ? mi + 1 : "-"}</div>${isP && me && me.pr ? prAv(me) : `<div class="rk-av"><span class="rk-avi">${meAvH}</span></div>`}<div class="rk-mid"><span class="rk-nm gold">${isP && me && me.pr ? esc(me.na) + " ❤ " + esc(me.nb) : esc(meName)}</span>${me && (t === "fam" || t === "grp") ? `<span style="display:block">${rkLvB(me)}</span>` : ""}<small>${lbl} <b>${me ? num(me.v) : 0}</b></small></div>${t === "bff" || t === "room" || t === "pair" || t === "grp" || t === "chr" ? "" : t === "fam" ? (state.family ? "" : `<button class="rk-go" data-a="joinList">Aile bul</button>`) : `<button class="rk-go" data-a="rkGift">Hediye al</button>`}</div>`;
+        <div class="rk-me"><div class="rk-no">${me && mi < 50 ? mi + 1 : "-"}</div>${isP && me && me.pr ? prAv(me) : `<div class="rk-av"><span class="rk-avi">${meAvH}</span></div>`}<div class="rk-mid">${isP && me && me.pr ? rkNmV(me.na, null, true) + " ❤ " + rkNmV(me.nb, null, true) : rkNmV(meName, (t === "fam" || t === "room" || t === "grp" || !(me || t === "charm" || t === "vip" || t === "chr")) ? 0 : (me && me.lv != null ? me.lv : Math.min(10, Number(state.vipLevel || 0))), true)}${me && (t === "fam" || t === "grp") ? `<span style="display:block">${rkLvB(me)}</span>` : ""}<small>${lbl} <b>${me ? num(me.v) : 0}</b></small></div>${t === "bff" || t === "room" || t === "pair" || t === "grp" || t === "chr" ? "" : t === "fam" ? (state.family ? "" : `<button class="rk-go" data-a="joinList">Aile bul</button>`) : `<button class="rk-go" data-a="rkGift">Hediye al</button>`}</div>`;
     };
     const viewRank = () => { if (!RK.t) RK.t = "fam"; return `<div class="f2-rkwrap" style="padding:4px 2px 12px">${rkInner(true)}</div>`; };
     const rkRefresh = () => { rePage("fam2-rk"); };
@@ -15725,7 +15832,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
                 : (memVip(s) > 0 ? `<div class="f3-bub f3-vipb f3-vl${memVip(s)}">${window.__rp?__rp.q(m):""}<span class="f3-vt">${esc(m.text)}</span></div>` : `<div class="f3-bub">${window.__rp?__rp.q(m):""}${esc(m.text)}</div>`);
             out += `<div${window.__rp ? __rp.a(me ? "Sen" : s.name, m.text || (m.type === "gift" ? "🎁 " + m.gname : m.type === "don" ? "💰 Hazine bağışı" : m.type === "cheer" ? "📣 " + (m.tn || "Tezahürat") : m.type === "room" ? "🎤 Oda daveti" : ""), m.t) : ""} class="f3-row ${me && m.type !== "gift" && m.type !== "don" && m.type !== "cheer" ? "me" : ""}"><button class="f3-av" data-a="profile" data-id="${esc(s.id)}">${avIn(s)}</button><div>${m.type === "gift" || m.type === "don" || m.type === "cheer" || !me ? head : ""}${body}</div></div>`;
         });
-        return `<div class="f3-cw"><div class="f3-ctop"><button data-a="pgClose" data-id="fam2-chat">‹</button><b>${esc(f.name)}</b><span>(${n})</span><button class="r" data-a="chatPick">🎁</button></div>
+        return `<div class="f3-cw"><div class="f3-ctop"><button data-a="pgClose" data-id="fam2-chat">‹</button><b>${esc(f.name)}</b><span>(${n})</span><button class="r" data-a="chatHome" title="Aile ana sayfası" style="font-size:24px">🏠</button></div>
             <div class="f3-cmsgs">${out || `<p class="f2-empty">Aile sohbeti boş. Birinin profiline girip hediye gönderebilirsin 🎁</p>`}</div>
             <div class="f3-cbar"><input id="f3-ci" maxlength="120" placeholder="Mesaj yaz..." autocomplete="off"><button class="g" data-a="envPick" title="Kırmızı zarf">🧧</button><button class="g" data-a="chatPick">🎁</button><button class="s" data-a="chatSend">➤</button></div></div>`;
     };
@@ -15759,6 +15866,16 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         try { famEnvMaybe(); } catch (e) { console.error(e); }
         openPage("fam2-chat", chatPage); const p = $("fam2-chat"); p.classList.add("f3-chatpg"); p.style.zIndex = 76; scrollChat();
     };
+    /* Mesajlar ekranında "Aile" sohbeti: son mesaj bilgisi + sohbeti aç */
+    window.__famChatInfo = () => {
+        try {
+            if (!state.family || !ensureQuiet()) return null;
+            const ch = (F2.chat || []).slice().reverse().find(m => m && (m.text || m.type)) || null;
+            const lt = !ch ? "" : ch.text ? ch.text : ch.type === "gift" ? "🎁 " + (ch.gname || "Hediye") : ch.type === "don" ? "💰 Hazine bağışı" : ch.type === "cheer" ? "📣 Tezahürat" : ch.type === "room" ? "🎤 Oda daveti" : "";
+            return { name: state.family.name || "Aile", n: (F2.roster || []).length + 1, emblem: state.family.emblem || "🏰", photo: state.family.emblemPhoto || "", who: ch && !ch.me && ch.name && ch.type !== "sys" ? ch.name : "", text: lt, t: ch ? ch.t : 0 };
+        } catch (e) { return null; }
+    };
+    window.__famOpenChat = () => { try { openChat(); const p = $("fam2-chat"); if (p) p.style.zIndex = 320; } catch (e) { console.error(e); } };
     const giftSheet = () => openChat();
     const pickMemberSheet = () => {
         const list = allMembers().sort((a, b) => roleOrder[a.role] - roleOrder[b.role]);
@@ -16362,6 +16479,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         sub: d => { UI.sub = d.s; render(); },
         mode: d => { UI.mode = d.m; render(); },
         period: d => { UI.period = d.p; render(); },
+        memShow: d => { UI.memShow = UI.memShow === d.k ? "" : d.k; render(); },
         sort: d => { if (UI.sortKey === d.k) UI.sortDir *= -1; else { UI.sortKey = d.k; UI.sortDir = -1; } render(); },
         plus: () => { UI.plus = !UI.plus; render(); },
         rules: () => { try { openModal("modal-family-info"); } catch (e) {} },
@@ -16399,8 +16517,10 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         taskClaim: d => { const t = TASKS.find(x => x.id === d.id); if (!t || F2.taskClaimed[t.id] || (F2.tasks[t.id] || 0) < t.target) return; F2.taskClaimed[t.id] = 1; giveRw(t.rw); save(); syncUI(); toast(`✅ Görev ödülü: ${rwText(t.rw)}`); },
         taskGo: d => { const t = TASKS.find(x => x.id === d.id); if (!t) return; ({ capsule: openCap, gift: () => giftSheet(), cheer: () => { UI.tab = "home"; UI.plus = true; render(); }, donate: donateSheet, game: () => { switchTab("home"); try { openModal("modal-game"); } catch (e) {} } })[t.go](); },
         donate: donateSheet, donQuick: d => { const i = $("f2-in"); if (i) i.value = d.n; }, donOk: () => doDonate(($("f2-in") || {}).value),
+        withdraw: withdrawSheet, wdQuick: d => { const i = $("f2-wd"); if (i) i.value = d.n; }, wdOk: () => doWithdraw(($("f2-wd") || {}).value),
         cheer: cheerSheet, cheerBuy: doCheer, steal: () => { UI.stealTab = "list"; stealSheet(); }, stealGo: d => doSteal(d.id), shop: shopSheet, buy: d => doBuy(d.id), buyMem: d => doBuyMember(d.id, d.c),
-        stBuy: d => storeBuy(d.k), stMore: () => { UI.cardsMore = !UI.cardsMore; rePage("fam2-store"); }, pgClose: d => { const p = $(d.id); if (p) p.style.display = "none"; if (d.id === "fam2-prof" && visBack && visBack.id === PF.id) visReturn(); },
+        stBuy: d => storeBuy(d.k), stMore: () => { UI.cardsMore = !UI.cardsMore; rePage("fam2-store"); }, chatHome: () => { const c = $("fam2-chat"); if (c) c.style.display = "none"; try { const dmc = document.querySelector('.dm-ov [data-x="close"]'); if (dmc) dmc.click(); } catch (e) {} try { switchTab("family"); } catch (e) {} UI.tab = "home"; try { render(); } catch (e) { console.error(e); } },
+        pgClose: d => { const p = $(d.id); if (p) p.style.display = "none"; if (d.id === "fam2-prof" && visBack && visBack.id === PF.id) visReturn(); },
         board: () => openPage("fam2-board", boardHtml), boardTake: d => boardTake(Number(d.i)), boardEdit, boardSave,
         chestInfo: d => chestInfoSheet(Number(d.id)), inv: invSheet, invOpen: d => openInv(Number(d.id)), invAll: () => openInv(-1),
         editMem: () => { UI.edit = true; UI.tab = "members"; UI.plus = false; render(); toast("🛡️ Yetki Ver: yetki vermek için bir üyeye dokun"); }, editDone: () => { UI.edit = false; render(); },
@@ -16685,9 +16805,9 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         if (!el.closest("#fam2-root, #fam2-sheet, #fam2-cap, .f2-pg")) return;
         const fn = A[el.dataset.a]; if (!fn || el.disabled) return;
         e.preventDefault();
-        try { if (el.dataset.a !== "plus" && el.closest("#fam2-root") && UI.plus && !["tab", "capsule", "chat", "donate", "cheer", "steal", "shop", "famGift", "famPack"].includes(el.dataset.a)) UI.plus = false; fn(el.dataset, el); }
+        try { if (el.dataset.a !== "plus" && el.closest("#fam2-root") && UI.plus && !["tab", "capsule", "chat", "donate", "withdraw", "cheer", "steal", "shop", "famGift", "famPack"].includes(el.dataset.a)) UI.plus = false; fn(el.dataset, el); }
         catch (err) { console.error(err); }
-        if (el.dataset.a === "cheer" || el.dataset.a === "steal" || el.dataset.a === "shop" || el.dataset.a === "donate" || el.dataset.a === "famGift" || el.dataset.a === "famPack") { UI.plus = false; render(); }
+        if (el.dataset.a === "cheer" || el.dataset.a === "steal" || el.dataset.a === "shop" || el.dataset.a === "donate" || el.dataset.a === "withdraw" || el.dataset.a === "famGift" || el.dataset.a === "famPack") { UI.plus = false; render(); }
     });
 
 
@@ -16932,6 +17052,16 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
             pool.slice(0, rnd(6, 16)).forEach(x => { t += rnd(8, 160) * 1000; p.vplan.push({ k, n: x.n, a: x.a, t, i: k === "quiz" && Math.random() < 0.55 ? q.a : rnd(0, q.o.length - 1) }); });
         });
     };
+    const AUD = { all: "🌍 Herkes", friends: "👥 Arkadaşlar", me: "🔒 Gönderi sahibi" };
+    /* Kitle dışında kalanların planlı etkileşimleri bekletilir, kitle genişleyince geri gelir */
+    const momAud = (p, a) => {
+        p.aud = AUD[a] ? a : "all"; if (p.aud !== "all") p.vb = 0;
+        const ok = {}; momClose().forEach(x => { ok[x.n] = 1; });
+        [["plan", "hold"], ["vplan", "vhold"]].forEach(([k, h]) => {
+            const L = (p[k] || []).concat(p[h] || []), see = x => p.aud === "all" || (p.aud === "friends" && ok[x.n]);
+            p[k] = L.filter(see).sort((x, y) => x.t - y.t); p[h] = L.filter(x => !see(x));
+        });
+    };
     const momVoteTxt = (x, p) => {
         const q = x.vk ? p[x.vk] : (p.poll || p.quiz), o = q && x.vi !== undefined && q.o[x.vi] ? esc(q.o[x.vi].t) : "";
         if (!q) return `<b>${esc(x.n)}</b> katıldı 🗳️`;
@@ -17024,7 +17154,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         const media = p.m ? (p.m.k === "v" ? `<video class="mm-media" data-mk="${esc(p.m.key)}" controls playsinline preload="metadata"></video>` : `<img class="mm-media" data-mk="${esc(p.m.key)}" alt="">`) : "";
         const dc = window.__dcFor ? window.__dcFor(p.dc) : null;
         return `<div class="mm-post ${p.vb ? "mm-vb" : ""} ${dc ? "mm-dcp" : ""}" ${dc ? `style="--d1:${dc.c1};--d2:${dc.c2};--dt:${dc.tx}"` : ""} data-pid="${p.id}">${p.vb ? `<div class="mm-vbh"><span>📣 VIP YAYINI</span><em>Herkese açık • tüm uygulama</em></div>` : ""}<div class="mm-hd">${dc ? `<span class="mm-dcn">Keşfet Kartı</span><div class="mm-dcart">${dc.art}</div>` : ""}<div class="mm-av">${avIn({ self: true, avatar: myAvatar() })}</div><div class="mm-nm"><b class="${Number(state.vipLevel || 0) > 0 ? "v" : ""}">${esc(myName())}</b>${momVipB()}${p.pin ? `<span class="mm-pin">📌 Sabit</span>` : ""}<small>${momAgo(p.t)}${p.co ? " • 🔒 Yorumlar kapalı" : ""}</small></div><button class="mm-dots" data-a="momMenu" data-id="${p.id}">•••</button></div>
-            ${p.tx ? `<div class="mm-tx">${esc(p.tx)}</div>` : ""}${media}<div class="mm-ext">${momExt(p)}</div>${p.vb ? `<div class="mm-vbs">${vbStats(p)}</div>` : ""}<div class="mm-fx">${momFx(p)}</div></div>`;
+            <small style="opacity:.65">${AUD[p.aud || "all"]}</small>${p.tx ? `<div class="mm-tx">${esc(p.tx)}</div>` : ""}${media}<div class="mm-ext">${momExt(p)}</div>${p.vb ? `<div class="mm-vbs">${vbStats(p)}</div>` : ""}<div class="mm-fx">${momFx(p)}</div></div>`;
     };
     const momFeedHtml = () => {
         const un = momUnread();
@@ -17101,7 +17231,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
             <div class="mm-pick"><button data-a="momPickImg">📷 Fotoğraf</button><button data-a="momPickVid">🎬 Video <small>(en fazla 10 dk)</small></button></div>
             <div class="mm-pick"><button data-a="momEd" data-k="poll" data-id="new">📊 Anket ekle</button><button data-a="momEd" data-k="quiz" data-id="new">🧠 Test ekle</button></div><div id="mm-extp"></div>
             ${Number(state.vipLevel || 0) > 0 ? `<label class="mm-opt mm-vbo"><input type="checkbox" id="mm-vb"><span><b>📣 VIP Yayını</b><small>Uygulamadaki herkese büyük yayın olarak gider • herkes görür, beğenir, yorum yapar</small></span></label>` : `<div class="mm-opt mm-vbo off" data-a="momVbLock"><span style="font-size:20px">🔒</span><span><b>📣 VIP Yayını</b><small>Sadece VIP üyelerine özel • VIP olunca paylaşımın tüm uygulamaya yayılır</small></span></div>`}
-            <label class="mm-opt"><input type="checkbox" id="mm-co"> 🔒 Yorumları kapat</label><label class="mm-opt"><input type="checkbox" id="mm-pin"> 📌 Profilde en üstte sabitle</label>
+            <label class="mm-opt">Kimler görebilir? <select id="mm-aud" style="margin-left:auto;padding:6px;border-radius:8px"><option value="all">🌍 Herkes</option><option value="friends">👥 Arkadaşlar</option><option value="me">🔒 Gönderi sahibi</option></select></label><label class="mm-opt"><input type="checkbox" id="mm-co"> 🔒 Yorumları kapat</label><label class="mm-opt"><input type="checkbox" id="mm-pin"> 📌 Profilde en üstte sabitle</label>
             <input type="file" id="mm-fimg" accept="image/*" class="mm-file"><input type="file" id="mm-fvid" accept="video/*" class="mm-file">
             <button class="mm-btn mm-send" data-a="momPost">🚀 Paylaş</button>`);
         const p = $("fam2-momc"); p.classList.add("mm-pg"); p.style.zIndex = 94; p.scrollTop = 0;
@@ -17143,7 +17273,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
             if (p.pin) MOM.posts.forEach(x => { x.pin = 0; });
             if (MC.blob) { await mPut(id, MC.blob); p.m = { k: MC.kind, key: id, d: MC.dur || 0 }; }
             p.vb = Number(state.vipLevel || 0) > 0 && $("mm-vb") && $("mm-vb").checked ? 1 : 0;
-            if (p.vb) momPlanVB(p); else momPlan(p); momVPlan(p); MOM.posts.unshift(p); momSave();
+            if ($("mm-aud") && $("mm-aud").value !== "all") p.vb = 0; if (p.vb) momPlanVB(p); else momPlan(p); momVPlan(p); momAud(p, $("mm-aud") ? $("mm-aud").value : "all"); MOM.posts.unshift(p); momSave();
             momClear(); closeOv("fam2-momc"); momShowFeed(); momBadges();
             if (p.vb) vbAnnounce(p); else toast("✅ Paylaşıldı! Beğenileri 🔔 bildirimlerden takip et");
         } catch (e) { console.error(e); toast("⚠️ Paylaşılamadı (cihaz depolaması dolu veya kapalı olabilir)."); if (btn) { btn.disabled = false; btn.textContent = "🚀 Paylaş"; } }
@@ -17237,8 +17367,9 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         },
         momMenu: d => {
             const p = momGet(d.id); if (!p) return; const di = `data-id="${esc(d.id)}"`;
-            sheet(`<h3>Paylaşım</h3>${sheetBtns([{ a: "momTogPin", d: di, t: p.pin ? "📌 Sabitlemeyi Kaldır" : "📌 Profilde Sabitle" }, { a: "momTogCo", d: di, t: p.co ? "💬 Yorumları Aç" : "🔒 Yorumları Kapat" }, p.poll ? { a: "momEdRm", d: `${di} data-k="poll"`, t: "📊 Anketi Kaldır" } : { a: "momEd", d: `${di} data-k="poll"`, t: "📊 Anket Ekle" }, p.quiz ? { a: "momEdRm", d: `${di} data-k="quiz"`, t: "🧠 Testi Kaldır" } : { a: "momEd", d: `${di} data-k="quiz"`, t: "🧠 Test Ekle" }, { a: "momDel", d: di, t: "🗑️ Paylaşımı Sil" }, { a: "closeSheet", t: "Vazgeç" }])}`); momSheetUp();
+            sheet(`<h3>Paylaşım</h3>${sheetBtns([...Object.keys(AUD).map(k => ({ a: "momSetAud", d: `${di} data-k="${k}"`, t: ((p.aud || "all") === k ? "✓ " : "") + AUD[k] + " görebilir" })), { a: "momTogPin", d: di, t: p.pin ? "📌 Sabitlemeyi Kaldır" : "📌 Profilde Sabitle" }, { a: "momTogCo", d: di, t: p.co ? "💬 Yorumları Aç" : "🔒 Yorumları Kapat" }, p.poll ? { a: "momEdRm", d: `${di} data-k="poll"`, t: "📊 Anketi Kaldır" } : { a: "momEd", d: `${di} data-k="poll"`, t: "📊 Anket Ekle" }, p.quiz ? { a: "momEdRm", d: `${di} data-k="quiz"`, t: "🧠 Testi Kaldır" } : { a: "momEd", d: `${di} data-k="quiz"`, t: "🧠 Test Ekle" }, { a: "momDel", d: di, t: "🗑️ Paylaşımı Sil" }, { a: "closeSheet", t: "Vazgeç" }])}`); momSheetUp();
         },
+        momSetAud: d => { const p = momGet(d.id); if (!p) return; momAud(p, d.k); momSave(); closeSheet(); rePage("fam2-mom"); momHydrate($("fam2-mom")); toast("Görünürlük: " + AUD[p.aud]); },
         momTogPin: d => { const p = momGet(d.id); if (!p) return; const on = !p.pin; MOM.posts.forEach(x => { x.pin = 0; }); if (on) p.pin = Date.now(); momSave(); closeSheet(); rePage("fam2-mom"); momHydrate($("fam2-mom")); momBadges(); toast(on ? "📌 Paylaşım sabitlendi" : "📌 Sabitleme kaldırıldı"); },
         momTogCo: d => { const p = momGet(d.id); if (!p) return; p.co = p.co ? 0 : 1; momSave(); closeSheet(); rePage("fam2-mom"); momHydrate($("fam2-mom")); toast(p.co ? "🔒 Yorumlar kapatıldı" : "💬 Yorumlar açıldı"); },
         momVote: d => { const p = momGet(d.id); if (!p || !p.poll) return; const q = p.poll; if (q.my >= 0) return toast("ℹ️ Zaten oy verdin."); q.my = +d.i; q.o[q.my].v++; momSave(); momExtUpd(p); },
@@ -17964,9 +18095,10 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
  function pinBar(t){if(!t.pin)return"";const i=t.msgs.findIndex(m=>m.t===t.pin.t&&m.text===t.pin.text);if(i<0){t.pin=null;return""}return `<div style="flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fef9c3;border-bottom:1px solid #fde68a;color:#713f12;font-size:13px;font-weight:700"><span>📌</span><span data-x="pinjump" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer">${esc(t.msgs[i].text)}</span><button data-x="unpin" style="flex:none;width:26px;height:26px;border:0;border-radius:50%;background:#fde68a;color:#713f12;font-weight:900">✕</button></div>`}
  function draw(){
   if(!root)return;if(V.length){gScreen();return}const t=cur&&D.th[cur];if(t)delete t.del;
-  if(!t){const L=Object.values(D.th).filter(x=>!x.del).sort((a,b)=>(b.pinT||0)-(a.pinT||0)||(b.last||0)-(a.last||0)),lsn=LSEL?Object.keys(LSEL.m).length:0;
+  if(!t){const L=Object.values(D.th).filter(x=>!x.del).sort((a,b)=>(b.pinT?1:0)-(a.pinT?1:0)||(b.last||0)-(a.last||0)||(b.pinT||0)-(a.pinT||0)),lsn=LSEL?Object.keys(LSEL.m).length:0;
    const day=ts=>{const d=new Date(ts),n=new Date();if(d.toDateString()===n.toDateString())return hhmm(ts);if((n-d)/864e5<7)return["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"][d.getDay()];return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()};
-   root.innerHTML=(LSEL?`<div class="dm-hd"><button class="dm-bk" data-x="lselx">✕</button><h1 style="font-size:20px">${lsn} sohbet seçildi</h1><span style="flex:1"></span><button class="dm-ic" data-x="lselall" style="width:auto;padding:0 12px;font-size:14px;font-weight:800">${lsn===L.length&&lsn?"Hiçbiri":"Tümünü seç"}</button></div>`:`<div class="dm-hd"><button class="dm-bk" data-x="close">‹</button><h1>Mesaj</h1><span style="flex:1"></span><button class="dm-ic" data-x="friends" title="Arkadaşlar">👥</button><button class="dm-ic" data-x="addf" title="Arkadaş ekle">＋</button></div>`)+`<div class="dm-list2">${L.length?L.map(x=>{const m=[...x.msgs].reverse().find(q=>q.k!=="sys")||x.msgs[x.msgs.length-1];return `<div class="dm-row2" data-id="${esc(x.id)}">${LSEL?`<span style="font-size:24px;flex:none;margin-right:4px">${LSEL.m[x.id]?"☑️":"⬜"}</span>`:""}<div class="dm-av2">${av(x.avatar,62)}${x.unread?'<i class="dm-dot"></i>':""}</div><div class="dm-in2"><b>${x.pinT?"📌 ":""}${nm(x)}${x.status==="pending"?'<span class="dm-tag">⏳ Bekliyor</span>':""}</b><small>${m?esc((m.who&&m.k!=="me"?m.who+": ":"")+m.text):"Mesaj yaz…"}</small></div><span class="dm-tm">${m?day(m.t):""}</span></div>`}).join(""):`<div class="dm-empty">Henüz arkadaşın yok.<br>Bir oyuncunun profilinden <b>➕ Arkadaş Ekle</b>'ye bas; burada görünür ve mesaj atabilirsin.</div>`}</div>${LSEL?`<div class="dm-bar" style="gap:8px"><button data-x="ldel" style="flex:1;background:#ef4444" ${lsn?"":"disabled"}>🗑 Sohbetleri sil (${lsn})</button><button data-x="lunf" style="flex:1;background:#be123c" ${lsn?"":"disabled"}>💔 Arkadaşlıktan çıkar</button></div>`:""}`}
+   const FI=window.__famChatInfo?window.__famChatInfo():null,famRow=FI?`<div class="dm-row2" data-fam="1" data-id="__fam_chat"><div class="dm-av2" style="display:flex;align-items:center;justify-content:center;font-size:34px;border-radius:50%;background:#e0e7ff;overflow:hidden">${FI.photo?`<img src="${esc(FI.photo)}" alt="" style="width:62px;height:62px;object-fit:cover">`:esc(FI.emblem)}</div><div class="dm-in2"><b>${esc(FI.name)}<span class="dm-tag" style="color:#fff;background:#6366f1">Aile</span></b><small>${FI.text?esc((FI.who?FI.who+": ":"")+FI.text):"Aile sohbeti • "+FI.n+" üye"}</small></div><span class="dm-tm">${FI.t?day(FI.t):""}</span></div>`:"";
+   root.innerHTML=(LSEL?`<div class="dm-hd"><button class="dm-bk" data-x="lselx">✕</button><h1 style="font-size:20px">${lsn} sohbet seçildi</h1><span style="flex:1"></span><button class="dm-ic" data-x="lselall" style="width:auto;padding:0 12px;font-size:14px;font-weight:800">${lsn===L.length&&lsn?"Hiçbiri":"Tümünü seç"}</button></div>`:`<div class="dm-hd"><button class="dm-bk" data-x="close">‹</button><h1>Mesaj</h1><span style="flex:1"></span><button class="dm-ic" data-x="friends" title="Arkadaşlar">👥</button><button class="dm-ic" data-x="addf" title="Arkadaş ekle">＋</button></div>`)+`<div class="dm-list2">${LSEL?"":famRow}${L.length?L.map(x=>{const m=[...x.msgs].reverse().find(q=>q.k!=="sys")||x.msgs[x.msgs.length-1];return `<div class="dm-row2" data-id="${esc(x.id)}">${LSEL?`<span style="font-size:24px;flex:none;margin-right:4px">${LSEL.m[x.id]?"☑️":"⬜"}</span>`:""}<div class="dm-av2">${av(x.avatar,62)}${x.unread?'<i class="dm-dot"></i>':""}</div><div class="dm-in2"><b>${x.pinT?"📌 ":""}${nm(x)}${x.status==="pending"?'<span class="dm-tag">⏳ Bekliyor</span>':""}</b><small>${m?esc((m.who&&m.k!=="me"?m.who+": ":"")+m.text):"Mesaj yaz…"}</small></div><span class="dm-tm">${m?day(m.t):""}</span></div>`}).join(""):`<div class="dm-empty">Henüz arkadaşın yok.<br>Bir oyuncunun profilinden <b>➕ Arkadaş Ekle</b>'ye bas; burada görünür ve mesaj atabilirsin.</div>`}</div>${LSEL?`<div class="dm-bar" style="gap:8px"><button data-x="ldel" style="flex:1;background:#ef4444" ${lsn?"":"disabled"}>🗑 Sohbetleri sil (${lsn})</button><button data-x="lunf" style="flex:1;background:#be123c" ${lsn?"":"disabled"}>💔 Arkadaşlıktan çıkar</button></div>`:""}`}
   else if(t.group){gChat(t)}else{const left=Math.max(0,LIM-(t.sent||0)),lock=t.status==="pending"&&left<=0,old=document.getElementById("dm-in"),ov=old?old.value:"";
    const selOn=!!(SEL&&SEL.id===t.id),selN=selOn?Object.keys(SEL.m).length:0,oldM=document.getElementById("dm-msgs"),oldTop=oldM?oldM.scrollTop:0;
    root.innerHTML=(selOn?`<div class="dm-top"><button data-x="selx">✕</button><b style="flex:1">${selN} mesaj seçildi</b><button data-x="selall" style="width:auto;padding:0 12px;font-size:13px">${selN===t.msgs.length&&selN?"Hiçbiri":"Tümünü seç"}</button></div>`:`<div class="dm-top"><button data-x="back">‹</button><b ${(t.sysOnly||String(t.id).indexOf("sys")===0)?"":'data-x="uprof" '}style="display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;cursor:pointer;flex:1">${av(t.avatar,28)} ${nm(t)}</b>${(t.sysOnly||String(t.id).indexOf("sys")===0)?"":'<button data-x="ring" style="width:auto;padding:0 12px;font-size:12px;font-weight:900;white-space:nowrap;background:linear-gradient(90deg,#ec4899,#8b5cf6)">💍 Yüzük Tak</button>'}<button data-x="dmmenu" title="Mesajları sil">🗑</button><button data-x="close">✕</button></div>`)+pinBar(t)+`<div class="dm-msgs${selOn?" dm-selmode":""}" id="dm-msgs" data-th="${esc(t.id)}">${t.msgs.map((m,mi)=>{const pk=` data-mi="${mi}"`+(selOn?` data-pk="${SEL.m[mi]?1:0}"`:"")+(window.__rp&&!selOn&&!t.sysOnly&&m.k!=="sys"?__rp.a(m.k==="me"?"Sen":t.name,m.text,m.t):"");return m.k==="sys"?`<div class="dm-sys"${pk}>${esc(m.text)}</div>`:`${m.k==="me"?`<div${pk} style="display:flex;align-items:flex-end;justify-content:flex-end;gap:8px;align-self:flex-end;width:100%">`:`<div${pk} style="display:flex;align-items:flex-end;gap:8px;max-width:92%"><div ${(selOn||t.sysOnly||String(t.id).indexOf("sys")===0)?"":'data-x="uprof" '}style="cursor:pointer;width:38px;height:38px;border-radius:50%;background:#e0e7ff;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none;overflow:hidden">${av(t.avatar,38)}</div>`}<div class="dm-b ${m.k==="me"?"dm-me":"dm-th"}${window.__vipDmCls(m,t)}${m.env?" dm-env":""}" style="max-width:${m.k==="me"?"78%":"100%"}">${m.env?window.SeiboEnv.bubble(m.env,m.k==="me",'data-x="envopen" data-mi="'+mi+'"'):(window.__rp?__rp.q(m):"")+(window.__vipDmCls(m,t)?`<span class="f3-vt">${esc(m.text)}</span>`:esc(m.text))}${m.lk?`<br><a data-x="golink" data-go="${esc(m.lk.go)}" style="color:#2563eb;font-weight:800;text-decoration:underline;cursor:pointer">${esc(m.lk.txt)}</a>`:""}<span class="dm-t">${hhmm(m.t)}</span></div>${m.k==="me"?myAvBox():""}</div>`}).join("")}${!t.msgs.length?'<div class="dm-sys" style="opacity:.75">Bu sohbette mesaj yok</div>':""}${t.typing&&!selOn?'<div class="dm-b dm-th dm-typ">yazıyor…</div>':""}</div>${selOn?`<div class="dm-bar"><button data-x="seldel" style="flex:1;background:#ef4444" ${selN?"":"disabled"}>🗑 Seçilenleri sil (${selN})</button></div>`:`${t.status==="pending"?`<div class="dm-note">⏳ Karşı taraf seni henüz eklemedi • Mesaj hakkın: ${left}/${LIM}</div>`:""}${t.sysOnly?"":`<div class="dm-bar"><button data-x="dmgift" title="Hediye gönder" style="flex:none;width:44px;padding:0;font-size:22px;background:linear-gradient(90deg,#ec4899,#f43f5e)">🎁</button><button data-x="dmenv" title="Kırmızı zarf gönder" style="flex:none;width:44px;padding:0;font-size:22px;background:linear-gradient(90deg,#ef4444,#b91c1c)">🧧</button><input id="dm-in" placeholder="${lock?"Mesaj hakkın doldu":"Mesaj yaz…"}" maxlength="300" autocomplete="off" ${lock?"disabled":""}><button data-x="send" ${lock?"disabled":""}>Gönder</button></div>`}`}`;
@@ -18328,6 +18460,7 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
    if(a==="tolead"){const m=g.members.find(x=>x.id===id),me=gMine(g);if(!m)return;gConfirm(m.name+" yeni grup lideri olsun mu?","Devret",()=>{m.role="owner";me.role="admin";gPush(T,{k:"sys",text:"👑 "+m.name+" yeni grup lideri oldu"});V=[];draw()});return}
   }
  function open(id){sync();tick();V=[];LSEL=null;if(!root){root=document.createElement("div");root.className="dm-ov";document.body.appendChild(root);
+   root.addEventListener("click",ev=>{const fr=ev.target.closest&&ev.target.closest(".dm-row2[data-fam]");if(!fr)return;ev.stopImmediatePropagation();ev.preventDefault();if(window.__famOpenChat)window.__famOpenChat()},true);
    root.addEventListener("click",e=>{if(LPF){LPF=false;return}if(!cur&&LSEL){const lx=e.target.closest("[data-x]"),lr=e.target.closest(".dm-row2");dmLSel(lx?lx.dataset.x:null,lr?lr.dataset.id:null);return}if(SEL&&SEL.id===cur&&!(e.target.closest("[data-x]"))){const pk=e.target.closest("#dm-msgs [data-mi]");if(pk){KEEPSC=true;dmSelToggle(pk.dataset.mi)}return}const gx=e.target.closest("[data-g]");if(gx){gAct(gx);return}const x=e.target.closest("[data-x]"),r=e.target.closest(".dm-row,.dm-row2");
     if(x&&x.dataset.x==="myprof"){if(!SEL&&window.__openUserProfile)window.__openUserProfile({isSelf:true});return}
     if(x&&["uprof","dmmenu","selx","selall","seldel","pinjump","unpin"].indexOf(x.dataset.x)>-1){const th=D.th[cur],a=x.dataset.x;if(!th)return;
@@ -21022,6 +21155,8 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
     var RCOL = { owner: "#f5b400", admin: "#3b82f6", helper: "#a855f7" };
     var RNAME = { owner: "Oda Sahibi", admin: "Admin", helper: "Yardımcı", member: "Üye" };
     var RANKV = { member: 0, admin: 1, helper: 2, owner: 3 };
+    /* VIP 10 kullanıcılar korumalıdır: hiç kimse onları odadan atamaz, engelleyemez veya mikrofondan indiremez */
+    function vip10Prot(name) { try { if (me && me().name === name) return false; return Number(window.__vipOfName ? window.__vipOfName(name) : 0) >= 10; } catch (e) { return false; } }
     var asRole = null;   /* rol önizleme: null = gerçek rol (oda sahibi) */
     function myRole() { return cur && cur.mine ? (asRole || "owner") : "member"; }
     function isStaff() { var r = myRole(); return r === "owner" || r === "admin" || r === "helper"; }
@@ -21068,6 +21203,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
     var noSit = {};   /* koltuktan indirilen, 10 dk kendi kendine tekrar oturamaz */
     function kickLeft(name) { if (!cur || !cur.mine) return 0; return Math.max(0, ((cfg.kicked || {})[name] || 0) - Date.now()); }
     function unseat(name) {
+        if (vip10Prot(name)) { toast("👑 VIP 10 kullanıcılar mikrofondan indirilemez"); return; }
         var done = false;
         seats.forEach(function (s, k) { if (s && !s.me && s.name === name) { seats[k] = null; scores[k] = 0; done = true; } });
         if (!done) return;
@@ -21078,6 +21214,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         paintSeats(); refreshCount(); memRefresh();
     }
     function blockUser(p) {
+        if (vip10Prot(p.n)) { toast("👑 VIP 10 kullanıcılar engellenemez"); return; }
         if (blockedNames().indexOf(p.n) < 0) cfg.blocked.push({ name: p.n, emoji: p.e || "👤", g: p.g || "m" });
         rmFrom("admins", p.n); rmFrom("helpers", p.n); saveCfg();
         seats.forEach(function (s, k) { if (s && !s.me && s.name === p.n) { seats[k] = null; scores[k] = 0; } });
@@ -21122,13 +21259,14 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         say(msg); toast(msg); selEnd(); paintMem();
     }
     function moreBtn(p) {
-        if (!cur || !isStaff() || p.n === me().name) return "";
+        if (!cur || !isStaff() || p.n === me().name || vip10Prot(p.n)) return "";
         var role = cfg.helpers.some(function (x) { return x.name === p.n; }) ? "helper" : cfg.admins.some(function (x) { return x.name === p.n; }) ? "admin" : (p.role || "member");
         if (!cur.mine || RANKV[myRole()] <= RANKV[role]) return "";
         if (selOn) return '<span class="ck' + (sel[p.n] ? " on" : "") + '">' + (sel[p.n] ? "✓" : "") + "</span>";
         return '<button class="m3" data-m="' + esc(p.n) + '" aria-label="Seçenekler">⋯</button>';
     }
     function kickFromRoom(name) {
+        if (vip10Prot(name)) { toast("👑 VIP 10 kullanıcılar odadan atılamaz"); return; }
         cfg.kicked = cfg.kicked || {};
         for (var kn in cfg.kicked) if (cfg.kicked[kn] <= Date.now()) delete cfg.kicked[kn];
         cfg.kicked[name] = Date.now() + 10 * 60000; saveCfg();
@@ -21167,10 +21305,10 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         var tag = RCOL[role] ? '<span class="pf-role" style="background:' + RCOL[role] + '">' + ({ owner: "Oda Sahibi", admin: "Admin", helper: "Yardımcı Oda Sahibi" }[role]) + "</span>" : "";
         var list = window.__ttlFor ? window.__ttlFor(name, isMe, p.g === "f" ? "f" : "m", isMe ? 99 : 9) : [];
         var tt = list.length ? '<div class="tt-pg">' + window.__ttlBanners(list) + '<span class="tt-more" id="pf-all">' + (isMe ? "Tüm ünvanlar ›" : "") + "</span></div>" : '<div class="pf-notit">🏅 Henüz ünvan yok</div>';
-        var kick = !isMe && si > -1 && isStaff() && RANKV[myRole()] > RANKV[role];
+        var kick = !isMe && si > -1 && isStaff() && RANKV[myRole()] > RANKV[role] && !vip10Prot(name);
         var leave = isMe && si > -1 && !(cur.mine && si === 0);
         var act = "";
-        var rkick = !isMe && isStaff() && RANKV[myRole()] > RANKV[role];
+        var rkick = !isMe && isStaff() && RANKV[myRole()] > RANKV[role] && !vip10Prot(name);
         if (kick) act += '<button class="a3" data-a="kick">🎙️ Mikrofondan İndir</button>';
         if (rkick) act += '<button class="a4" data-a="rkick">🚪 Odadan At</button>';
         if (!act) act = '<div class="pf-notit">Bu kullanıcı için uygun işlem yok</div>';
@@ -21188,7 +21326,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
             else if (a === "all") { if (isMe) { closePf(); try { window.__ttlOpen("titles"); } catch (x) {} } }
             else if (a === "set") { closePf(); mem.classList.remove("on"); openSettings(RANKV[myRole()] >= 2 ? "admins" : null); }
             else if (a === "leave") { closePf(); seats[si] = null; mySeat = -1; micOn = false; paintMic(); paintSeats(); toast("Koltuktan kalktın"); }
-            else if (a === "kick") { closePf(); logA(name + " mikrofondan indirildi"); seats[si] = null; paintSeats(); toast(name + " mikrofondan indirildi"); }
+            else if (a === "kick") { if (vip10Prot(name)) { closePf(); toast("👑 VIP 10 kullanıcılar mikrofondan indirilemez"); return; } closePf(); logA(name + " mikrofondan indirildi"); seats[si] = null; paintSeats(); toast(name + " mikrofondan indirildi"); }
             else if (a === "move") {
                 closePf();
                 pickSeat(name, function (t) {
@@ -21240,7 +21378,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         } catch (e) {}
         var tag = RCOL[role] ? '<span class="rl" style="background:' + RCOL[role] + '">' + RNAME[role] + "</span>" : "";
         var leave = s.me && !(cur.mine && i === 0);
-        var kick = !s.me && isStaff() && RANKV[myRole()] > RANKV[role];
+        var kick = !s.me && isStaff() && RANKV[myRole()] > RANKV[role] && !vip10Prot(name);
         var blue = leave ? ["leave", "Koltuktan Kalk"] : kick ? ["kick", "Koltuktan İndir"] : null;
         var h = '<div class="card"><div class="ban"><i class="rays"></i><i class="sp" style="left:14%;top:22%;font-size:16px">✦</i><i class="sp" style="right:15%;top:16%;font-size:22px;animation-delay:.8s">✦</i><i class="sp" style="right:26%;top:56%;font-size:12px;animation-delay:1.6s">✦</i><i class="sp" style="left:27%;top:60%;font-size:11px;animation-delay:2.2s">✦</i><div class="chr"><span>' + esc(s.emoji || "👤") + '</span></div><i class="pd"></i><em class="cap">🎮 Oyun karakteri</em></div><div class="bd"><div class="meds">🏅🎖️🛡️</div>' +
             '<div class="who"><div class="pav">' + avHtml(s.photo, s.emoji) + '</div><div style="min-width:0"><div class="pn">' + roleIcon(role) + "<b>" + nmH(name) + '</b><span style="color:#3b9bff">♂</span></div>' +
@@ -21252,7 +21390,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
             el.onclick = function () {
                 var a = el.getAttribute("data-a"); closePop();
                 if (a === "leave") { seats[i] = null; mySeat = -1; micOn = false; paintMic(); paintSeats(); toast("Koltuktan kalktın"); }
-                else if (a === "kick") { var nm = seats[i] && seats[i].name; logA((nm || "Kullanıcı") + " koltuktan indirildi"); seats[i] = null; paintSeats(); toast((nm || "Kullanıcı") + " koltuktan indirildi"); }
+                else if (a === "kick") { var nm = seats[i] && seats[i].name; if (nm && vip10Prot(nm)) { toast("👑 VIP 10 kullanıcılar mikrofondan indirilemez"); return; } logA((nm || "Kullanıcı") + " koltuktan indirildi"); seats[i] = null; paintSeats(); toast((nm || "Kullanıcı") + " koltuktan indirildi"); }
                 else toast("Yakında");
             };
         });
@@ -30975,5 +31113,46 @@ html.nrx-on body>*:not(#nrx),html.nrx-on body>*:not(#nrx) *{animation-play-state
   };
 })();
 </script>
+<style>
+#kiy{position:fixed;inset:0;z-index:100000;background:#10262b;color:#fff;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 14px 24px;display:none;text-align:center}
+#kiy button{border:0;border-radius:12px;padding:12px 18px;font-weight:800;margin:4px}
+#kiy-field{position:relative;height:48vh;margin:10px 0;border-radius:16px;background:#d9b77c;border-top:8px solid #fff;overflow:hidden;font-size:30px}
+#kiy-field span{position:absolute;bottom:0;transform:translateX(-50%);color:#111}
+#kiy-field small{display:block;font-size:10px;font-weight:800}
+#kiy-owl{font-size:36px}
+#kiy-go{width:100%;padding:22px!important;background:#22c55e;color:#052e16;font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none}
+</style>
+<div id="kiy">
+<button id="kiy-x" style="float:right">✕</button><h2>Kırmızı Işık, Yeşil Işık</h2>
+<p id="kiy-msg" aria-live="polite"></p><div id="kiy-owl">🦉</div><div id="kiy-field"></div>
+<button id="kiy-go">Basılı tut ve koş</button><button id="kiy-start">Başlat</button>
+<p style="opacity:.7;font-size:12px">Rakipler bilgisayar tarafından yönetilir.</p>
+</div>
+<script>
+(function(){
+const $=i=>document.getElementById("kiy"+i);let on=0,left,red,next,turn,hold=0,last,raf,R=[];
+const say=t=>$("-msg").textContent=t;
+function draw(){$("-field").innerHTML=R.map((r,i)=>`<span style="left:${12+i*19}%;bottom:${Math.min(r.y,82)}%">${r.out?"💥":r.win?"🏆":"🏃"}<small>${r.n}</small></span>`).join("");}
+function end(t){on=0;hold=0;cancelAnimationFrame(raf);const w=R.filter(r=>r.win).map(r=>r.n);say(t+(w.length?" Bitirenler: "+w.join(", "):""));$("-start").textContent="Tekrar oyna";}
+function light(v){red=v;$("-owl").textContent=v?"🦉":"🌙";$("").style.background=v?"#4c1218":"#10262b";}
+function step(t){if(!on)return;const d=Math.min(.1,(t-last)/1000);last=t;left-=d;next-=d;
+ if(next<=0){if(!red&&!turn){turn=1;next=.6;}else{const v=!red;turn=0;light(v);next=1.5+Math.random()*2.5;if(v)R.forEach((r,i)=>{if(i&&!r.out&&!r.win&&Math.random()<.07)r.out=1;});}}
+ say((turn?"⚠️ Baykuş dönüyor…":red?"🔴 Dur!":"🟢 Koş!")+" • "+Math.ceil(left)+" sn");
+ R.forEach((r,i)=>{if(r.out||r.win)return;if(i?!red&&!turn:hold){if(!i&&red){r.out=1;return;}r.y+=d*r.v;if(r.y>=82)r.win=1;}});
+ draw();const me=R[0];
+ if(me.out)return end("💥 Kıpırdadın, elendin!");if(me.win)return end("🏆 Çizgiyi geçtin!");if(left<=0)return end("⏰ Süre doldu!");
+ raf=requestAnimationFrame(step);}
+function reset(){cancelAnimationFrame(raf);on=0;hold=0;light(false);R=["Sen","Zeyno","Kaan","Elif","Defne"].map((n,i)=>({n,y:0,v:i?5+Math.random()*2.5:7}));draw();}
+$("-btn").onclick=()=>{reset();$("").style.display="block";say("Başlat’a bas, yeşilde koş.");};
+$("-x").onclick=()=>{reset();$("").style.display="none";};
+$("-start").onclick=()=>{reset();on=1;left=60;turn=0;next=3;last=performance.now();raf=requestAnimationFrame(step);};
+$("-go").onpointerdown=e=>{e.preventDefault();hold=1;};
+["pointerup","pointercancel","blur"].forEach(n=>addEventListener(n,()=>hold=0));
+$("-go").oncontextmenu=e=>e.preventDefault();
+})();
+</script>
+<style>#modal-settings #st-sub{display:none}#modal-settings .st-body.sub>*:not(#st-sub){display:none!important}#modal-settings .st-body.sub>#st-sub{display:block}</style>
+<script>function stSub(v){const b=document.querySelector("#modal-settings .st-body");b.classList.toggle("sub",v);b.scrollTop=0;}
+document.addEventListener("click",e=>{if(e.target.id==="modal-settings"||e.target.closest("#modal-settings .st-x"))stSub(false);},true);</script>
 </body>
 </html>
