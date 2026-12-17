@@ -3023,7 +3023,6 @@ window.envCoverAdd=function(i){var a=window.envCoverOwned();if(a.indexOf(i)<0)a.
                 <input id="friend-id-input" type="text" placeholder="Oyuncu ID gir..." class="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500">
                 <button onclick="sbAddById()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black active:scale-95 transition">Ekle</button>
             </div>
-            <button id="kiy-btn" class="mx-3 mt-3 py-3 rounded-xl bg-emerald-600 text-white text-sm font-black">🚦 Kırmızı Işık, Yeşil Işık oyna</button>
             
             <div id="online-players-list" class="p-4 space-y-2.5 overflow-y-auto no-scrollbar flex-1"></div>
         </div>
@@ -18066,9 +18065,9 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
  function av(a,n){return String(a).indexOf("data:image")===0?`<img src="${a}" alt="" style="width:${n}px;height:${n}px;border-radius:50%;object-fit:cover;display:block">`:esc(a)}
  function ensure(f,pending){
   if(!f||!f.id)return null;let t=D.th[f.id];
-  if(!t){t=D.th[f.id]={id:f.id,name:f.name,avatar:f.avatar||"🧑",status:pending?"pending":"friend",sent:0,unread:0,msgs:[],last:Date.now()};
+  if(!t){t=D.th[f.id]={id:f.id,name:f.name,avatar:f.photo||f.avatar||"🧑",emo:f.avatar||"🧑",status:pending?"pending":"friend",sent:0,unread:0,msgs:[],last:Date.now()};
    if(pending){t.acceptAt=Date.now()+rnd(45,240)*1000;t.willAccept=false;t.msgs.push({k:"sys",text:"Arkadaşlık isteği gönderildi. Karşı taraf seni ekleyene kadar en fazla "+LIM+" mesaj atabilirsin.",t:Date.now()})}}
-  t.name=f.name||t.name;t.avatar=f.avatar||t.avatar;return t}
+  t.name=f.name||t.name;t.avatar=f.photo||f.avatar||t.avatar;if(f.avatar)t.emo=f.avatar;return t}
  function sync(){friends().forEach(f=>ensure(f,false))}
  const unreadN=()=>Object.values(D.th).reduce((a,t)=>a+(t.unread||0),0);
  function badge(){const b=document.getElementById("dm-badge");if(!b)return;const n=unreadN();b.textContent=n>99?"99+":String(n);b.style.display=n?"flex":"none"}
@@ -18116,7 +18115,7 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
  function dmSelToggle(mi){if(!SEL)return;if(SEL.m[mi])delete SEL.m[mi];else SEL.m[mi]=1;draw()}
  function dmMenu(th){const canFam=!th.group&&!th.sysOnly&&String(th.id).indexOf("sys")!==0&&th.status==="friend";gSheet(`<h3>Seçenekler</h3>${canFam?`<button data-s="fam" style="display:block;width:100%;padding:14px;margin:6px 0;border:0;border-radius:14px;background:#fef3c7;color:#92400e;font-weight:800;font-size:15px;font-family:inherit">🏰 Aileye davet et</button>`:""}<button data-s="sel" style="display:block;width:100%;padding:14px;margin:6px 0;border:0;border-radius:14px;background:#eef2ff;color:#3730a3;font-weight:800;font-size:15px;font-family:inherit">☑️ Mesaj seç ve sil</button><button data-s="delc" style="display:block;width:100%;padding:14px;margin:6px 0;border:0;border-radius:14px;background:#fee2e2;color:#b91c1c;font-weight:800;font-size:15px;font-family:inherit">🗑 Sohbeti sil</button>${canFam?`<button data-s="unf" style="display:block;width:100%;padding:14px;margin:6px 0;border:0;border-radius:14px;background:#ffe4e6;color:#be123c;font-weight:800;font-size:15px;font-family:inherit">💔 Arkadaşlıktan çıkar</button>`:""}<button data-s="x" style="display:block;width:100%;padding:12px;margin:6px 0 0;border:0;border-radius:14px;background:#f1f5f9;color:#475569;font-weight:700;font-size:14px;font-family:inherit">Vazgeç</button><p class="g-note" style="margin:8px 0 0">İpucu: bir mesaja basılı tutarak sabitleme, silme ve diğer seçenekleri açabilirsin.</p>`,(b,el)=>{const a=b.dataset.s;el.remove();
    if(a==="unf"){dmUnfriend(th);return}
-   if(a==="fam"){const r=window.__famInviteFriend&&window.__famInviteFriend({id:th.id,name:th.name,avatar:th.avatar});if(!r){toast("⚠️ Aile sistemi hazır değil");return}toast(r.msg);if(r.ok)push(th,"sys","🏰 "+r.fam+" ailesine davet gönderildi");return}
+   if(a==="fam"){const r=window.__famInviteFriend&&window.__famInviteFriend({id:th.id,name:th.name,avatar:th.emo||th.avatar});if(!r){toast("⚠️ Aile sistemi hazır değil");return}toast(r.msg);if(r.ok)push(th,"sys","🏰 "+r.fam+" ailesine davet gönderildi");return}
    if(a==="sel"){if(!th.msgs.length){toast("Silinecek mesaj yok");return}SEL={id:th.id,m:{}};draw()}
    else if(a==="delc"){gConfirm("Bu sohbet silinsin mi? Mesajlar geri getirilemez.","Sohbeti Sil",()=>{delChat(th);cur=null;SEL=null;save();badge();draw();toast("🗑 Sohbet silindi")})}})}
  function delChat(t){t.msgs=[];t.pin=null;t.pinT=0;t.unread=0;t.del=1}
@@ -18536,7 +18535,7 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
   cur=id&&D.th[id]?id:null;if(cur){D.th[cur].unread=0;save()}badge();draw()}
  window.dmOpen=open;
  window.dmSystem=function(text,txt,go){try{sync();const id="sys_siro";let t=D.th[id];if(!t)t=D.th[id]={id,name:"Siro",avatar:SIRO_IMG,status:"friend",sent:0,unread:0,msgs:[],last:Date.now(),sysOnly:true};t.name="Siro";t.avatar=SIRO_IMG;t.sysOnly=true;push(t,"th",text,go===false?null:{txt:txt||"Kontrol et",go:go||"family"})}catch(e){}};
- window.__dmFriends=function(){try{sync()}catch(e){}return Object.values(D.th).filter(t=>t.status==="friend"&&!t.sysOnly&&!t.group&&String(t.id).indexOf("sys")!==0).map(t=>({id:t.id,name:t.name,avatar:t.avatar}))};
+ window.__dmFriends=function(){try{sync()}catch(e){}return Object.values(D.th).filter(t=>t.status==="friend"&&!t.sysOnly&&!t.group&&String(t.id).indexOf("sys")!==0).map(t=>({id:t.id,name:t.name,avatar:t.emo||t.avatar}))};
  window.dmSend=function(id,text){try{sync()}catch(e){}return send(id,text)};
  window.dmSys=function(id,text){try{sync();const t=D.th[id];if(t)push(t,"sys",text)}catch(e){}};
  window.dmIncoming=function(id,text){try{sync();const t=D.th[id];if(t)push(t,"th",text)}catch(e){}};
@@ -21005,7 +21004,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
             if (cost) {
                 try { var fg = giftList().filter(function (x) { return x.id === fee.id; })[0]; if (fg) showGiftSendAnimation(fg, 1); } catch (e) {}
                 try { if (cur.host && cur.host.host && window.__korAdd) window.__korAdd(cur.host.host, Math.max(50, cost * 10)); } catch (e) {}
-                try { s.charm = Number(s.charm || 0) + Math.max(50, cost * 10); var gr0 = gRoom(); gr0.tot += cost; gr0.log.unshift({ t: Date.now(), n: me().name, e: me().emoji, g: cost }); gr0.log = gr0.log.slice(0, 400); saveG(); } catch (e) {}
+                try { s.charm = Number(s.charm || 0) + Math.max(50, cost * 10); var gr0 = gRoom(); gr0.tot += cost; try { if (window.__sbNet && window.__sbNet.roomExp) window.__sbNet.roomExp(cost); } catch (e) {} gr0.log.unshift({ t: Date.now(), n: me().name, e: me().emoji, g: cost }); gr0.log = gr0.log.slice(0, 400); saveG(); } catch (e) {}
             }
             store.fans.push(cur.id); if (store.follow.indexOf(cur.id) < 0) store.follow.push(cur.id);
             save(); paintFollow(); try { syncUI(); } catch (e) {}
@@ -21342,7 +21341,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         if (window.__famFullProfile) {
             try {
                 var m0 = me(), isMe0 = p.n === m0.name, lv0 = isMe0 ? m0.lv : (p.lv || 6);
-                window.__famFullProfile({ key: p.n, emoji: p.e || p.emoji, photo: isMe0 ? (p.photo || m0.photo) : p.photo, charm: isMe0 ? ((st() || {}).charm || 0) : charmOfP({ n: p.n, lv: lv0 }).v, isSelf: isMe0, mgr: isStaff(), g: p.g });
+                window.__famFullProfile({ key: p.n, emoji: p.e || p.emoji, photo: isMe0 ? (p.photo || m0.photo) : p.photo, charm: isMe0 ? ((st() || {}).charm || 0) : rcP({ n: p.n, lv: lv0 }).v, isSelf: isMe0, mgr: isStaff(), g: p.g });
                 return;
             } catch (e) { console.error(e); }
         }
@@ -21354,7 +21353,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
             if (cfg.helpers.some(function (x) { return x.name === name; })) role = "helper";
             else if (cfg.admins.some(function (x) { return x.name === name; })) role = "admin";
         }
-        var lv = isMe ? m.lv : (p.lv || 6), chv = charmOfP({ n: name, lv: lv }).v;
+        var lv = isMe ? m.lv : (p.lv || 6), chv = rcP({ n: name, lv: lv }).v;
         var vip = window.__vipOfName ? window.__vipOfName(name) : 0;
         if (isMe) vip = Number((st() || {}).vipLevel || 0);
         var fam = isMe ? !!(st() || {}).family : hsh(name) % 2 === 0, uid = isMe ? m.uid : (p.id || "10000000");
@@ -21417,7 +21416,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         var pr = { n: s.me ? m0.name : nm0, e: s.emoji, photo: s.photo, role: role0, g: s.g || "m", lv: s.me ? m0.lv : (s.lv || 6), id: s.me ? m0.uid : String(s.uid || (10000000 + (i * 7919311 + String(nm0).length * 104729) % 89999999)) };
         window.__rmLastP = pr;
         if (window.__famFullProfile) {
-            try { window.__famFullProfile({ key: pr.n, emoji: pr.e, photo: pr.photo, charm: s.me ? ((st() || {}).charm || 0) : charmOfP({ n: pr.n, lv: pr.lv }).v, isSelf: !!s.me, mgr: isStaff(), g: pr.g }); return; } catch (e) { console.error(e); }
+            try { window.__famFullProfile({ key: pr.n, emoji: pr.e, photo: pr.photo, charm: s.me ? ((st() || {}).charm || 0) : rcP({ n: pr.n, lv: pr.lv }).v, isSelf: !!s.me, mgr: isStaff(), g: pr.g }); return; } catch (e) { console.error(e); }
         }
         showProfile(pr);
     }
@@ -21975,7 +21974,9 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         if (roomOwned()) { var m = me(); var mi = null; try { mi = window.__rmInfo({ id: "mine", mine: true }); } catch (e) {} out.push({ id: "mine", n: (cfg && cfg.name) || MINE_NAME, av: cfg && cfg.cover ? '<img alt="" src="' + cfg.cover + '">' : avHtml(m.photo, m.emoji), v: weekly ? real("mine") : Math.max(real("mine"), mi ? mi.exp : 0), lv: mi ? mi.lv : 1, sub: "Senin odan", me: true }); }
         return out;
     };
-    window.__rmScore = function (id) { var r = null; ROOMS.forEach(function (x) { if (x.id === id) r = x; }); if (!r) return null; var L = window.__rkLive; var base = 180000 + hsh(r.id + "k") * 61 + r.online * 9000, g = gstore[id]; return Math.floor(base * (L ? L.grow(r.id) : 1)) + (g ? Math.floor(g.tot / 10) : 0); };
+    window.__rmScore = function (id) { var r = null; ROOMS.forEach(function (x) { if (x.id === id) r = x; }); if (!r) return null; var L = window.__rkLive; var base = 180000 + hsh(r.id + "k") * 61 + r.online * 9000, g = gstore[id];
+        if (r.md === 1) { var rx = Math.floor(((window.__sbExp || {})[id] || 0) / 10); return Math.max(rx, g ? Math.floor(g.tot / 10) : 0); }
+        return Math.floor(base * (L ? L.grow(r.id) : 1)) + (g ? Math.floor(g.tot / 10) : 0); };
     window.__rmOpenRoom = function (id) { openRoom(id); };
     window.__sbRooms = {
         seats: function (map, myUid) {
@@ -21983,7 +21984,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
             for (var i = 0; i < seats.length; i++) {
                 var s = seats[i], r = map[i];
                 if (s && s.me) continue;
-                if (r && r.uid !== myUid) { if (!s || s.name !== r.name) { seats[i] = { name: r.name, emoji: r.emoji || "👤", photo: null, role: "member", net: 1 }; ch = true; } }
+                if (r && r.uid !== myUid) { if (!s || s.name !== r.name || (s.photo || null) !== (r.photo || null) || s.emoji !== (r.emoji || "👤")) { seats[i] = { name: r.name, emoji: r.emoji || "👤", photo: r.photo || null, role: "member", net: 1, g: r.g === "f" ? "f" : "m", uid: r.id || undefined }; ch = true; } }
                 else if (s && s.net) { seats[i] = null; ch = true; }
             }
             if (ch) { paintSeats(); refreshCount(); memRefresh(); }
@@ -21995,10 +21996,18 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         list: function (arr) { var sig = JSON.stringify(arr); if (sig === this._sig) return; this._sig = sig; ROOMS = arr; var l = $("rm-list"); if (l && l.offsetParent && !view.on) render(); },
         people: function (arr) {
             var old = {}; present.forEach(function (x) { old[x.name] = 1; });
-            present = arr.filter(function (p) { return p.name !== me().name; }).map(function (p) { if (!old[p.name]) addJoinMsg(p.name, p.emoji, p.vip); return { name: p.name, emoji: p.emoji || "👤", g: "m", fan: false, crowd: false }; });
+            present = arr.filter(function (p) { return p.name !== me().name; }).map(function (p) { if (!old[p.name]) addJoinMsg(p.name, p.emoji, p.vip); return { name: p.name, emoji: p.emoji || "👤", g: p.g === "f" ? "f" : "m", id: p.id || "", photo: p.photo || null, fan: false, crowd: false }; });
             refreshCount(); memRefresh();
         },
-        msg: function (name, text) { addMsg('<span class="by">' + nmH(name) + ':</span> ' + esc(text)); }
+        msg: function (name, text) { addMsg('<span class="by">' + nmH(name) + ':</span> ' + esc(text)); },
+        join: function (k) {
+            try {
+                if (cur && (view.on || minimized)) { if (cur.id === k) { if (minimized) restoreRoom(); return; } closeRoom(); }
+                var f = ROOMS.filter(function (x) { return x.id === k; })[0];
+                if (!f) { toast("⚠️ Oda şu an açık değil"); return; }
+                openRoom(k);
+            } catch (e) { console.error(e); }
+        }
     };
     /* Oda "açık" sayılır: sahibi içerideyse YA DA admin / yardımcılardan biri odayı açmışsa (sahibi odada olmasa bile) */
     function staffLive() {
@@ -22039,9 +22048,10 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         return out;
     };
     window.__rmGift = function (r) {
-        var g = gstore[r && r.id]; if (!g) return { exp: 0, day: 0 };
+        var g = gstore[r && r.id], rk = r && (r.id === "mine" ? window.__sbMyKey : r.id), rx = rk && window.__sbExp ? Math.floor((window.__sbExp[rk] || 0) / 10) : 0;
+        if (!g) return { exp: rx, day: 0 };
         var d = 0; g.log.forEach(function (l) { if (l.t >= dayStart()) d += l.g; });
-        return { exp: Math.floor(g.tot / 10), day: Math.floor(d / 10) };
+        return { exp: Math.max(Math.floor(g.tot / 10), rx), day: Math.floor(d / 10) };
     };
     function hsh(s) { var h = 7; s = String(s); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1000003; return h; }
     function fmtN(n) { return Number(n).toLocaleString("tr-TR"); }
@@ -22054,17 +22064,17 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
     /* ---- Üye / Çevrimiçi / Katkı paneli ---- */
     var mem = document.createElement("div"); mem.id = "rm-mem"; document.body.appendChild(mem);
     var memTab = "on", memSub = "g", memQ = "";
-    function mk(p, role) { var h = hsh(p.name); return { n: p.name, e: p.emoji, photo: p.photo || null, role: role, g: p.g || "m", lv: 4 + h % 7, id: String(10000000 + h * 71 % 89999999), act: ["Bugün", "1 gün önce", "2 gün önce", "4 gün önce"][h % 4] }; }
-    function selfP(role) { var m = me(); return { n: m.name, e: m.emoji, photo: m.photo, role: role, g: "m", lv: m.lv, id: m.uid, act: "Bugün" }; }
+    function mk(p, role) { var h = hsh(p.name); return { n: p.name, e: p.emoji, photo: p.photo || null, role: role, g: p.g || "m", lv: 4 + h % 7, id: p.id ? String(p.id) : String(10000000 + h * 71 % 89999999), act: ["Bugün", "1 gün önce", "2 gün önce", "4 gün önce"][h % 4] }; }
+    function selfP(role) { var m = me(); return { n: m.name, e: m.emoji, photo: m.photo, role: role, g: (st() || {}).gender === "female" ? "f" : "m", lv: m.lv, id: m.uid, act: "Bugün" }; }
     function onlineList() {
         var out = [], seen = {}, bl = blockedNames();
         seats.forEach(function (s) {
             if (!s) return;
-            var p = s.me ? selfP(roleOf(s)) : mk({ name: s.name || "Kullanıcı", emoji: s.emoji }, roleOf(s));
+            var p = s.me ? selfP(roleOf(s)) : mk({ name: s.name || "Kullanıcı", emoji: s.emoji, photo: s.photo, g: s.g, id: s.uid }, roleOf(s));
             if (s.me) p.act = "Bugün"; if (seen[p.n]) return; seen[p.n] = 1; out.push(p);
         });
         if (!seen[me().name]) { seen[me().name] = 1; out.push(selfP(roleOf({ me: true }))); }
-        present.forEach(function (x) { if (seen[x.name] || bl.indexOf(x.name) > -1) return; seen[x.name] = 1; out.push(mk({ name: x.name, emoji: x.emoji, g: x.g }, "member")); });
+        present.forEach(function (x) { if (seen[x.name] || bl.indexOf(x.name) > -1) return; seen[x.name] = 1; out.push(mk({ name: x.name, emoji: x.emoji, g: x.g, photo: x.photo, id: x.id }, "member")); });
         return out;
     }
     function memberList() {
@@ -22084,6 +22094,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         return '<svg width="30" height="27" viewBox="0 0 24 22"><path d="M2 7l5 4 5-8 5 8 5-4-2 12H4z" fill="' + c + '"/><text x="12" y="17" text-anchor="middle" font-size="9" font-weight="800" fill="#fff" font-family="sans-serif">' + n + "</text></svg>";
     }
     var memP = {};
+    function rcP(o) { var c = window.__sbCharm ? window.__sbCharm(o.n) : null; return c == null ? charmOfP(o) : { v: c }; }
     function charmOfP(p) {
         var v = 0;
         try {
@@ -22238,6 +22249,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         try { if (pExp > 0) addExpAndLevelUp(pExp); } catch (e) {}
         var lvBefore = 0; try { lvBefore = window.__rmInfo ? window.__rmInfo(cur).lv : 0; } catch (e) {}
         var gr = gRoom(), before = Math.floor(gr.tot / 10); gr.tot += cost;
+        try { if (window.__sbNet && window.__sbNet.roomExp) window.__sbNet.roomExp(cost); } catch (e) {}
         var delta = Math.floor(gr.tot / 10) - before, m = me();
         gr.log.unshift({ t: Date.now(), n: m.name, e: m.emoji, g: cost }); gr.log = gr.log.slice(0, 400); saveG();
         var fam = 0; if (delta > 0 && s.family && typeof window.famAddAct === "function") fam = window.famAddAct(delta) || 0;
@@ -24835,9 +24847,11 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         function invStop() { invT.forEach(clearTimeout); invT = []; invNext = 0; }
         function emoOf(a) { a = String(a || ""); return a && Array.from(a).length <= 4 ? a : "👤"; }
         /* Davet edilenler odaya sırayla gelir */
+        function realId(x) { var id = String((x && x.k) || "").replace(/^[a-z]:/, ""); return /^\d{6,12}$/.test(id) ? id : null; }
+        function netInv(items) { items.forEach(function (x) { var id = realId(x); if (id && window.__sbNet && window.__sbNet.roomInv) window.__sbNet.roomInv(id); }); }
         function comeIn(items) {
             var room = cur;
-            items.forEach(function (x) {
+            items.filter(function (x) { return !realId(x); }).forEach(function (x) {
                 var now = Date.now(); invNext = Math.max(invNext, now) + 1100 + Math.random() * 1900;
                 invT.push(setTimeout(function () { if (!cur || cur !== room) return; joinPresent({ name: x.n, emoji: emoOf(x.a), g: x.g || "m", fol: Math.random() < 0.85 }, false); }, invNext - now));
             });
@@ -25068,7 +25082,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
                 sheet._sent = (sheet._sent || []).concat(fresh.map(function (x) { return x.k; }));
                 var posted = false;
                 if (invTab === "fam" && cur) posted = !!(window.__famPostRoomInvite && window.__famPostRoomInvite({ id: cur.id, name: cur.name, rid: cur.rid }));
-                if (fresh.length) comeIn(fresh);
+                if (fresh.length) { netInv(fresh); comeIn(fresh); }
                 if (n || posted) {
                     sys("💌 " + (invTab === "fam" ? "Aile üyelerine" : "Arkadaşlara") + " davet gönderildi (" + (n || ls.length) + " kişi)." + (posted ? " Aile sohbetine oda daveti atıldı." : "") + " Sırayla odaya geliyorlar.");
                     toast(posted ? "🏰 Oda daveti aile sohbetine gönderildi" : "💌 " + n + " kişiye davet gönderildi");
@@ -25079,7 +25093,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
             var k = b.getAttribute("data-k"); if (invited[k]) return;
             invited[k] = 1; sys("💌 " + esc(b.getAttribute("data-n")) + " odaya davet edildi."); toast("💌 Davet gönderildi");
             var one = (sheet._list || []).filter(function (x) { return x.k === k; })[0];
-            sheet._sent = (sheet._sent || []).concat([k]); if (one) comeIn([one]);
+            sheet._sent = (sheet._sent || []).concat([k]); if (one) { netInv([one]); comeIn([one]); }
             paintInv();
         });
         function closeSheet() { sheet.classList.remove("on"); sheet.innerHTML = ""; }
@@ -25695,6 +25709,7 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
   window.__rgRingHTML=function(id,w){try{return ringSVG(ringById(id),w,"")}catch(e){return ""}};
   window.__rgRingIds=function(){return RINGS.map(function(r){return r.id})};
   window.__rgCurRingId=function(){try{return box().cur}catch(e){return "silver"}};
+  window.__rgPub=function(){try{var c=cp();if(!c)return null;var a=String(c.avatar||"");return{r:box().cur||"silver",n:String(c.name||"").replace(/[<>"'&]/g,"").slice(0,40),a:a&&a.length<=8&&a.indexOf("data:")!==0?a:"",w:Number(c.wish)||0}}catch(e){return null}};
   function ringById(id){for(var i=0;i<RINGS.length;i++)if(RINGS[i].id===id)return RINGS[i];return RINGS[0]}
   function curRing(){return ringById(box().cur)}
   /* ---- 30 farklı model: her birinin şekli ayrı ---- */
@@ -26191,6 +26206,8 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
   function rgH(x){var h=7;x=String(x);for(var i=0;i<x.length;i++)h=(h*31+x.charCodeAt(i))%1000003;return h}
   var SIMN=["Elif","Mert","Zeynep","Kaan","Defne","Burak","Selin","Emre","Ceren","Onur","Melis","Arda","Naz","Cem","İpek","Yiğit","Deniz","Ece","Tuna","Aslı"],SIME=["🌹","🌸","😎","🦋","🔥","💫","🌙","🐱","🦊","🍀","👑","💎"];
   function simCouple(n){
+    var real=window.__sbRing?window.__sbRing(n):undefined;
+    if(real!==undefined){if(!real)return null;return{name:real.n||"Eş",av:real.a||"💍",wish:Number(real.w)||0,frame:1+rgH("rg:"+n+"|"+real.n)%4,ring:ringById(real.r)}}
     var h=rgH("rg:"+n);if(h%100>=30)return null;
     var rs=RINGS.length>1?RINGS.slice(1):RINGS;
     return {name:SIMN[h%SIMN.length]+(10+(h>>3)%90),av:SIME[(h>>5)%SIME.length],wish:1000+(h*7919)%60000000,frame:1+(h>>7)%4,ring:rs[(h>>2)%rs.length]};
@@ -26231,7 +26248,7 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
     if(own){if(c)d={ring:curRing(),wish:c.wish||0,pa:ptAv(c),frame:cxFrame(c),name:c.name,home:1}}
     else if(pn){
       if(c&&pn===c.name)d={ring:curRing(),wish:c.wish||0,pa:myAv(),frame:cxFrame(c),name:myName(),home:1};
-      else if(window.__rkCp&&window.__rkCp[pn]){var rk=window.__rkCp[pn],rh=rgH("rg:"+[pn,rk.name].sort().join("|"));d={ring:ringById(rk.rid),wish:1000+(rh*7919)%60000000,frame:1+(rh>>7)%4,pa:rk.pa,name:rk.name}}
+      else if(window.__rkCp&&window.__rkCp[pn]&&!(window.__sbRing&&window.__sbRing(pn)!==undefined)){var rk=window.__rkCp[pn],rh=rgH("rg:"+[pn,rk.name].sort().join("|"));d={ring:ringById(rk.rid),wish:1000+(rh*7919)%60000000,frame:1+(rh>>7)%4,pa:rk.pa,name:rk.name}}
       else{var sc=simCouple(pn);if(sc)d={ring:sc.ring,wish:sc.wish,pa:avHTML(null,sc.av),frame:sc.frame,name:sc.name}}
     }
     if(!d){if(b)b.remove();return}
@@ -31303,7 +31320,7 @@ async function enter(create){try{say("Bağlanıyor…");await connect();me=null;
  if(create)await r.update({host:uid,start:0,seed:0});
  me=fresh(myName());await r.child("players/"+uid).set(me);watch(c);}catch(e){fail(e);}}
 function leave(){cancelAnimationFrame(raf);if(ref){ref.off();ref.child("players/"+uid).remove().catch(()=>{});ref=null;}room=solo=me=null;round=hold=0;$("lobby").hidden=false;$("play").hidden=true;$("").style.background="#10262b";say("Oda kur ya da arkadaşının koduyla katıl.");}
-$("btn").onclick=()=>{leave();try{$("name").value=localStorage.getItem("kiyName")||""}catch(e){}$("").style.display="block";};
+if($("btn"))$("btn").onclick=()=>{leave();try{$("name").value=localStorage.getItem("kiyName")||""}catch(e){}$("").style.display="block";};
 $("x").onclick=()=>{leave();$("").style.display="none";};
 $("create").onclick=()=>enter(true);$("join").onclick=()=>enter(false);
 $("solo").onclick=()=>{me=fresh(myName());solo=[me].concat(["Zeyno","Kaan","Elif","Defne"].map(n=>({name:n,y:0,v:5+Math.random()*2.5})));round=0;$("room").textContent="Rakipler bilgisayar";show();};
@@ -31324,7 +31341,34 @@ document.addEventListener("click",e=>{if(e.target.id==="modal-settings"||e.targe
 "use strict";
 var roomUsers={},seatOff=null,mySeatRef=null,seatIdx=-1,seatMap={},peers={},mic=null,micAsk=false,famRole=null,raidOff=null,byName={},lastGift=null,db,uid,ready,myId,roomKey=null,roomOff=null,famId=null,famOff=null,pres=null;
 var S=function(){return state};
-var me=function(){return{name:String(S().username||"Oyuncu").slice(0,40),avatar:String(S().avatar||"🧑").slice(0,16)}};
+var me=function(){return{name:String(S().username||"Oyuncu").slice(0,40),avatar:String(S().avatar||"🧑").slice(0,16),g:S().gender==="female"?"f":"m"}};
+var photoC={},lastPh=null,UN={},metaSig="";
+function fetchPh(k){R("photos/"+k).get().then(function(s){var v=s.val();v=typeof v==="string"&&/^data:image\/jpeg;base64,[\w+\/=]+$/.test(v)&&v.length<40000?v:"";var c=photoC[k];if(c)c.ok=1;if(c&&c.v!==v){c.v=v;if(roomKey){applySeats();pushPeople()}}}).catch(function(){})}
+function photoOf(k){if(!k)return null;var c=photoC[k];if(!c){c=photoC[k]={v:"",t:Date.now()};fetchPh(k)}else if(Date.now()-c.t>120000){c.t=Date.now();fetchPh(k)}return c.v||null}
+var idUid={};
+function friendPhotos(){
+  var fr=S().friends;if(!Array.isArray(fr)||!uid)return;var ch=false;
+  fr.forEach(function(f){
+    var id=String(f.id);if(!/^\d{6,12}$/.test(id))return;
+    var u=idUid[id];
+    if(u===undefined){idUid[id]=null;R("ids/"+id).get().then(function(s){idUid[id]=s.val()||false}).catch(function(){delete idUid[id]});return}
+    if(!u)return;
+    var p=photoOf(u)||"",c=photoC[u];
+    if(c&&c.ok&&(f.photo||"")!==p){f.photo=p;ch=true}
+  });
+  if(ch){try{saveToLocalStorage();syncUI();renderOnlineModal()}catch(e){}}
+}
+function publishPhoto(){
+  var p=S().customPhoto;
+  if(!p||typeof p!=="string"){if(lastPh){lastPh="";R("photos/"+uid).remove().catch(fail)}return}
+  if(p===lastPh)return;lastPh=p;
+  fetch(p).then(function(r){return r.blob()}).then(function(b){return createImageBitmap(b)}).then(function(bm){
+    var c=document.createElement("canvas");c.width=c.height=96;var k=Math.max(96/bm.width,96/bm.height),w=bm.width*k,h=bm.height*k;
+    c.getContext("2d").drawImage(bm,(96-w)/2,(96-h)/2,w,h);return c.toDataURL("image/jpeg",.7)
+  }).then(function(d){return R("photos/"+uid).set(d)}).catch(function(e){lastPh=null;console.warn("foto:",e)});
+}
+window.__sbRing=function(n){var u=UN[n];return u?(u.rg||null):undefined};
+window.__sbCharm=function(n){var u=UN[n];return u?(Number(u.charm)||0):null};
 var R=function(p){return db.ref("seibo/"+p)};
 var TS=function(){return firebase.database.ServerValue.TIMESTAMP};
 var toast=function(m){try{showToast(m)}catch(e){}};
@@ -31427,6 +31471,11 @@ function onInbox(snap){
     }else if(o.type==="faminv"){
       var fn=String(o.famName||"aile").replace(/[<>"'&]/g,""),ok2=confirm("🏰 "+who.name+" seni "+fn+" ailesine davet ediyor. Katılmak istiyor musun?")&&window.__sbFam.join(String(o.fam));
       send(who.id,{type:"faminvres",ok:!!ok2});
+    }else if(o.type==="roominv"){
+      var rk=String(o.room||"");if(!/^[\w-]+$/.test(rk))return;
+      var rn=String(o.roomName||"Oda").replace(/[<>"'&]/g,"");
+      toast("💌 "+who.name+" seni “"+rn+"” odasına davet etti");
+      if(confirm("🎤 "+who.name+" seni “"+rn+"” odasına davet ediyor. Katılmak istiyor musun?"))window.__sbRooms.join(rk);
     }else if(o.type==="faminvres"){toast(o.ok?"🎉 "+who.name+" aile davetini kabul etti":"❌ "+who.name+" aile davetini kabul etmedi");
     }else if(o.type==="raidres"){
       window.__sbFam.raidResult(String(o.famName||"Aile").replace(/[<>"'&]/g,""),String(o.kind),Math.max(0,Math.min(5000,Math.floor(Number(o.amt)||0))));
@@ -31437,8 +31486,8 @@ function onInbox(snap){
   }).catch(fail);
 }
 function publishMe(){
-  var m=me();
-  R("users/"+uid).set({id:myId,name:m.name,avatar:m.avatar,charm:Number(S().charm)||0,vip:Math.min(10,Number(S().vipLevel)||0),vipTot:Number(S().vipSpendAccumulator)||0}).catch(fail);
+  var m=me();publishPhoto();
+  R("users/"+uid).set({id:myId,name:m.name,avatar:m.avatar,charm:Number(S().charm)||0,vip:Math.min(10,Number(S().vipLevel)||0),vipTot:Number(S().vipSpendAccumulator)||0,rg:(window.__rgPub?window.__rgPub():null)}).catch(fail);
 }
 function leaveRoom(){
   if(roomOff){roomOff();roomOff=null}
@@ -31450,27 +31499,37 @@ function leaveRoom(){
 }
 function roomTick(){
   var st=window.__sbRooms&&window.__sbRooms.state();
-  var key=st&&!st.locked?(st.mine?"u_"+uid:st.id):null;
-  if(key===roomKey)return;
+  var key=st?(st.mine?"u_"+uid:st.id):null;
+  if(key===roomKey){
+    if(key&&st.mine){var sg=st.name+"|"+st.tag+"|"+(st.locked?1:0);if(sg!==metaSig){metaSig=sg;R("rooms/"+key+"/meta").set({name:String(st.name).slice(0,60),tag:st.tag,owner:uid,locked:!!st.locked}).catch(fail)}}
+    return;
+  }
   leaveRoom();if(!key)return;
   roomKey=key;
   pres=R("rooms/"+key+"/users/"+uid);
   pres.onDisconnect().remove();
-  pres.set({id:myId,name:st.me.name,emoji:String(st.me.emoji||"👤").slice(0,16)}).catch(fail);
-  if(st.mine)R("rooms/"+key+"/meta").set({name:String(st.name).slice(0,60),tag:st.tag,owner:uid}).catch(fail);
+  pres.set({id:myId,name:st.me.name,emoji:String(st.me.emoji||"👤").slice(0,16),g:me().g}).catch(fail);
+  if(st.mine){metaSig=st.name+"|"+st.tag+"|"+(st.locked?1:0);R("rooms/"+key+"/meta").set({name:String(st.name).slice(0,60),tag:st.tag,owner:uid,locked:!!st.locked}).catch(fail)}
   var ur=R("rooms/"+key+"/users"),since=Date.now()-1500,cr=R("roomchat/"+key).orderByChild("t").startAt(since);
-  var f1=ur.on("value",function(s){var v=s.val()||{},a=[];roomUsers=v;Object.keys(v).forEach(function(k){if(k!==uid)a.push({name:String(v[k].name),emoji:v[k].emoji})});window.__sbRooms.people(a)},fail);
+  var f1=ur.on("value",function(s){roomUsers=s.val()||{};pushPeople()},fail);
   var f2=cr.on("child_added",function(s){var m=s.val();if(m&&m.uid!==uid)window.__sbRooms.msg(String(m.name),String(m.text))},fail);
   var sr=R("rooms/"+key+"/seats"),f3=sr.on("value",function(s){seatMap=s.val()||{};applySeats()},fail);
   seatOff=function(){sr.off("value",f3)};
   roomOff=function(){ur.off("value",f1);cr.off("child_added",f2)};
+}
+/* Aynı isimli kullanıcılar (ör. ikisi de "Yeni kullanıcı") birbirini gizlemesin: ismin sonuna ID'den kısa bir ek */
+function nameCnt(){var c={};c[me().name]=1;Object.keys(roomUsers).forEach(function(k){if(k===uid)return;var n=String((roomUsers[k]||{}).name);c[n]=(c[n]||0)+1});return c}
+function dn(k,c){var u=roomUsers[k]||{},n=String(u.name);return c[n]>1?n+" #"+String(u.id||k).slice(-3):n}
+function pushPeople(){
+  var a=[],c=nameCnt();Object.keys(roomUsers).forEach(function(k){if(k===uid)return;var u=roomUsers[k]||{};a.push({name:dn(k,c),emoji:u.emoji,g:u.g==="f"?"f":"m",id:u.id?String(u.id):"",photo:photoOf(k)})});
+  window.__sbRooms.people(a);
 }
 function dropSeat(){
   if(mySeatRef){mySeatRef.onDisconnect().cancel();mySeatRef.remove().catch(function(){});mySeatRef=null}
   seatIdx=-1;
 }
 function applySeats(){
-  var map={};Object.keys(seatMap).forEach(function(i){var x=seatMap[i];if(x&&roomUsers[x.uid])map[i]=x});
+  var map={},c=nameCnt();Object.keys(seatMap).forEach(function(i){var x=seatMap[i],u=x&&roomUsers[x.uid];if(u)map[i]={uid:x.uid,name:dn(x.uid,c),emoji:x.emoji,g:(x.g||u.g)==="f"?"f":"m",id:u.id?String(u.id):"",photo:photoOf(x.uid)}});
   window.__sbRooms.seats(map,uid);
 }
 function seatTick(){
@@ -31480,7 +31539,7 @@ function seatTick(){
     dropSeat();
     if(want>-1){
       seatIdx=want;var key=roomKey,ref=R("rooms/"+key+"/seats/"+want),m=me();
-      ref.transaction(function(v){return v===null||v.uid===uid||!roomUsers[v.uid]?{uid:uid,name:m.name,emoji:String(S().avatar||"👤").slice(0,16)}:undefined},undefined,false).then(function(r){
+      ref.transaction(function(v){return v===null||v.uid===uid||!roomUsers[v.uid]?{uid:uid,name:m.name,emoji:String(S().avatar||"👤").slice(0,16),g:m.g}:undefined},undefined,false).then(function(r){
         if(roomKey!==key||seatIdx!==want){if(r.committed)ref.remove();return}
         if(r.committed){mySeatRef=ref;ref.onDisconnect().remove()}
         else{seatIdx=-1;window.__sbRooms.stand();toast("⚠️ Bu koltuk dolu")}
@@ -31580,20 +31639,22 @@ function start(){
   publishMe();setInterval(publishMe,30000);
   R("inbox/"+uid).on("child_added",onInbox,fail);
   R("rtc/"+uid).remove().then(function(){R("rtc/"+uid).on("child_added",onSignal,fail)});
-  setInterval(seatTick,700);
+  setInterval(seatTick,700);setInterval(friendPhotos,5000);
   R("users").limitToLast(200).on("value",function(s){
-    var v=s.val()||{},P=[],V={};byName={};
+    var v=s.val()||{},P=[],V={};byName={};UN={};
     Object.keys(v).forEach(function(k){var u=v[k];if(k!==uid&&u&&u.name&&u.id)(byName[u.name]=byName[u.name]||[]).push(String(u.id))});
-    Object.keys(v).forEach(function(k){var u=v[k],n=String(u.name||"").replace(/[<>"'&]/g,"");V[n]=u.vip||0;if(k!==uid)P.push({name:n,avatar:String(u.avatar||"🧑").replace(/[<>"'&]/g,""),charm:Number(u.charm)||0,vip:Math.min(10,Number(u.vip)||0),vipTot:Number(u.vipTot)||0})});
+    Object.keys(v).forEach(function(k){var u=v[k],n=String(u.name||"").replace(/[<>"'&]/g,"");V[n]=u.vip||0;UN[n]=u;if(u.id)UN[n+" #"+String(u.id).slice(-3)]=u;if(k!==uid)P.push({name:n,avatar:String(u.avatar||"🧑").replace(/[<>"'&]/g,""),charm:Number(u.charm)||0,vip:Math.min(10,Number(u.vip)||0),vipTot:Number(u.vipTot)||0})});
     window.__sbPlayers=P;window.__sbVip=V;
   },fail);
   R("rooms").on("value",function(s){
-    var v=s.val()||{},L=[];
+    var v=s.val()||{},L=[],X={};
     Object.keys(v).forEach(function(k){
-      var r=v[k],n=r.users?Object.keys(r.users).length:0;
-      if(!r.meta||!n||k==="u_"+uid||!/^[\w-]+$/.test(k))return;
+      var r=v[k]||{},n=r.users?Object.keys(r.users).length:0;
+      X[k]=Number(r.exp)||0;
+      if(!r.meta||!n||r.meta.locked||k==="u_"+uid||!/^[\w-]+$/.test(k))return;
       L.push({id:k,name:String(r.meta.name||"Oda"),tag:r.meta.tag==="Müzik"?"Müzik":"Sohbet",online:n,emoji:"💬",g:["#4f46e5","#06b6d4"],host:"",md:1});
     });
+    window.__sbExp=X;window.__sbMyKey="u_"+uid;
     window.__sbRooms.list(L);
   },fail);
   R("fams").limitToLast(300).on("value",function(s){
@@ -31635,6 +31696,16 @@ function shrink(blob){
 }
 window.__sbNet={
   sendOr:sendOr,
+  roomExp:function(c){
+    c=Math.floor(Number(c));if(!roomKey||!(c>0))return;
+    R("rooms/"+roomKey+"/exp").transaction(function(v){return (Number(v)||0)+c},undefined,false).catch(fail);
+  },
+  roomInv:function(toId){
+    var st=window.__sbRooms&&window.__sbRooms.state();
+    if(!roomKey||!st)return;
+    if(st.locked){toast("⚠️ Şifreli odalar online davet alamaz");return}
+    sendOr(String(toId),{type:"roominv",room:roomKey,roomName:String(st.name||"Oda").slice(0,60)},function(){toast("📡 Davet gönderilemedi (kişi çevrimdışı olabilir)")});
+  },
   roomIds:function(){return Object.keys(roomUsers).filter(function(k){return k!==uid&&roomUsers[k].id}).map(function(k){return String(roomUsers[k].id)})},
   gift:function(name,v){var id=idOf(name);if(!id||id===myId)return;var g=lastGift&&Date.now()-lastGift.t<1500?lastGift.g:null;
     setTimeout(function(){if(!g&&lastGift&&Date.now()-lastGift.t<500)g=lastGift.g;send(id,{type:"gift",charm:v,gift:g||null})},60)},
