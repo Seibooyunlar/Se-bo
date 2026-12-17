@@ -3477,7 +3477,7 @@ window.envCoverAdd=function(i){var a=window.envCoverOwned();if(a.indexOf(i)<0)a.
                 <details class="st-acc">
                     <summary><span class="st-ic">🔐</span><b>Özel Hesap Şifresi</b><i>›</i></summary>
                     <div class="st-in">
-                        <p class="st-note">Şifreyi girince tüm özellikler son seviyeye açılır (Lv.100, VIP 10, Aile Lv.11, tüm araba ve hediyeler).</p>
+                        <p class="st-note">Şifreyi girince tüm özellikler son seviyeye açılır (Lv.100, VIP 10, tüm araba ve hediyeler).</p>
                         <div class="st-pw">
                             <input id="secret-pass-input" type="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Şifreyi giriniz...">
                             <button onclick="unlockFullAccount('secret-pass-input')" class="st-btn pri">Giriş</button>
@@ -3521,7 +3521,7 @@ window.envCoverAdd=function(i){var a=window.envCoverOwned();if(a.indexOf(i)<0)a.
             </div>
             <div class="p-4 space-y-3">
                 <p class="text-xs text-slate-600 leading-relaxed">
-                    Hesap şifresini girince her şey son seviye olur: <strong>999.999.999 Altın</strong>, <strong>Lv.100</strong>, <strong>👑 Taç 3 Cazibe</strong> (750.000.000), <strong>VIP 10 Kırmızı Işık</strong>, <strong>Aile Lv.11</strong>, tüm arabalar, çerçeveler, hediyeler ve Katili Bul kıyafetleri.
+                    Hesap şifresini girince her şey son seviye olur: <strong>999.999.999 Altın</strong>, <strong>Lv.100</strong>, <strong>👑 Taç 3 Cazibe</strong> (750.000.000), <strong>VIP 10 Kırmızı Işık</strong>, tüm arabalar, çerçeveler, hediyeler ve Katili Bul kıyafetleri.
                 </p>
                 <input id="direct-pass-input" type="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Şifreyi yazın..." class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-red-500">
                 <div class="grid grid-cols-2 gap-2 pt-1">
@@ -6108,7 +6108,6 @@ window.envCoverAdd=function(i){var a=window.envCoverOwned();if(a.indexOf(i)<0)a.
         activeState.coins = Math.max(Number(activeState.coins || 0), 999999999);
         activeState.charm = Math.max(Number(activeState.charm || 0), CHARM_TIERS[CHARM_TIERS.length - 1].min);
         activeState.level = 100;
-        activeState.familyActivity = Math.max(Number(activeState.familyActivity || 0), 7500000);
         try {
             const prof = JSON.parse(localStorage.getItem("seiboAmongProfile") || "null") || {};
             prof.owned = ["cap", "party", "phones", "top", "cowboy", "crown", "shades", "hearts", "bag", "cape", "wings"];
@@ -6127,13 +6126,6 @@ window.envCoverAdd=function(i){var a=window.envCoverOwned();if(a.indexOf(i)<0)a.
                 activeState.giftWall[g.id] = { name: g.name, icon: g.icon, count: 1 };
             }
         });
-
-        if (!activeState.family) {
-            activeState.family = JSON.parse(JSON.stringify(DEFAULT_FAMILY_DATA));
-        }
-        activeState.family.level = 11;
-        activeState.family.activity = Math.max(Number(activeState.family.activity || 0), 63750000);
-        activeState.family.vault = Math.max(Number(activeState.family.vault || 0), 16000000);
 
         state = activeState;
         window.state = state;
@@ -15451,28 +15443,69 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     const RK = { t: "charm", p: "week", cg: "all" }, RK_FIG = {};
     const RK_NAMES = ["Aras", "Mira", "Deniz", "Kaan", "Elif", "Yiğit", "Melis", "Toprak", "Naz", "Bora", "Ceren", "Emir", "Işıl", "Tuna", "Derya", "Ece", "Arda", "Zeynep", "Mert", "Selin", "Efe", "Duru", "Kerem", "Lara", "Barış", "Ada", "Onur", "İpek", "Can", "Sude", "Ozan", "Asya", "Berk", "Nehir", "Umut", "Defne", "Alp", "Ela", "Cem", "Yaren", "Hakan", "Burcu", "Murat", "Gizem", "Serkan", "Pelin", "Tolga", "Sevgi", "Kemal", "Aylin"];
     const RK_AV = ["🦊", "🐼", "🦁", "🐯", "🐸", "🐵", "🦄", "🐙", "🐧", "🦉", "😎", "👑", "🌟", "🧑", "👩", "🐺", "🦅", "🐉"];
-    const rkPlayers = () => (window.__sbPlayers || []).map(p => ({ n: p.name, av: p.avatar || "🧑", charm: p.charm || 0, wCharm: p.charm || 0, vipLv: p.vip || 0, vipTot: p.vipTot || 0, wVip: p.vipTot || 0 }));
+    const rkPlayers = () => (window.__sbPlayers || []).map(p => ({ key: p.key, n: p.name, av: p.avatar || "🧑", ph: p.ph || "", charm: p.charm || 0, vipLv: p.vip || 0, vipTot: p.vipTot || 0, rk: p.rk || {}, ch: p.ch || null }));
     /* Haftalık değerler: hafta başındaki değer ile şimdiki değer farkı */
     const rkDk = back => { const d = new Date(); d.setDate(d.getDate() - back); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+    /* ===== Online sıralama: herkes kendi puanını yayınlar, listede yalnızca gerçek oyuncular ===== */
+    const rkNum = v => { v = Number(v); return isFinite(v) && v > 0 ? Math.floor(v) : 0; };
+    const rkStr = v => String(v == null ? "" : v).replace(/[<>"'&]/g, "").slice(0, 60);
+    const rkList = v => Object.values(v || {}).filter(Boolean);
+    const rkImg = (ph, emo) => ph ? `<img src="${esc(ph)}" alt="">` : esc(emo || "🧑");
+    const rkSort = rows => rows.sort((a, b) => b.v - a.v || (a.me ? -1 : b.me ? 1 : 0));
+    const rkMyName = () => state.username || "Sen";
     /* geçmiş bir günün sıralaması (charm / vip) */
     const rkPast = back => {
-        const k = rkDk(back), c = RK.t === "charm", mine = (state.rkHist || {})[k] || { c: 0, v: 0 };
-        const all = rkPlayers(), top = Math.max(...all.map(p => c ? p.wCharm : p.wVip));
-        const rnd = t => { let h = 2166136261; for (const ch of t) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); h = Math.imul(h ^ (h >>> 15), 2246822507); return ((h ^ (h >>> 13)) >>> 0) / 4294967296; };
-        const ps = all.map(p => ({ n: p.n, av: esc(p.av), emo: p.av, lv: p.vipLv, charm: p.charm, sub: c ? "" : "VIP " + p.vipLv, v: Math.floor((c ? p.wCharm : p.wVip) * 0.05 + top * 0.3 * rnd(k + p.n)) }));
-        const mv = c ? mine.c : mine.v;
-        if (mv > 0) ps.push({ n: state.username || "Sen", av: meAv(), img: 1, me: 1, lv: Math.min(10, Number(state.vipLevel || 0)), sub: "Sen", v: mv });
-        return ps.sort((a, b) => b.v - a.v);
+        const k = rkDk(back), f = RK.t === "charm" ? "c" : "v", mine = (state.rkHist || {})[k] || {};
+        const ps = rkPlayers().map(p => ({ n: p.n, av: rkImg(p.ph, p.av), img: p.ph ? 1 : 0, emo: p.av, lv: p.vipLv, charm: p.charm, sub: f === "c" ? "" : "VIP " + p.vipLv, v: rkNum(((p.rk.h || {})[k] || {})[f]) })).filter(r => r.v > 0);
+        if (rkNum(mine[f])) ps.push({ n: rkMyName(), av: meAv(), img: 1, me: 1, lv: Math.min(10, Number(state.vipLevel || 0)), sub: "Sen", v: rkNum(mine[f]) });
+        return rkSort(ps);
+    };
+    /* bu cihazın sıralamaya yayınladığı değerler */
+    window.__rkMine = () => {
+        rkTrack(); rkTrack2();
+        const wk = weekStr(), dk = dayStr(), W = state.rkWeek || {}, D = state.rkDay || {}, W2 = state.rkWeek2 || { g: {} };
+        const c = Number(state.charm || 0), v = Number(state.vipSpendAccumulator || 0), H = state.rkHist || {};
+        const o = { wk, dk, wc: rkNum(c - W.c0), wv: rkNum(v - W.v0), dc: rkNum(c - D.c0), dv: rkNum(v - D.v0), h: {} };
+        Object.keys(H).sort().slice(-31).forEach(k => { o.h[k] = { c: rkNum(H[k].c), v: rkNum(H[k].v) }; });
+        const cp = state.couple;
+        if (cp && cp.id) o.cp = { n: rkStr(cp.name), r: rkStr(window.__rgCurRingId ? window.__rgCurRingId() : "silver"), love: rkNum(cp.love), w: rkNum(Number(cp.love || 0) - (W2.l0 == null ? Number(cp.love || 0) : W2.l0)) };
+        const base = W2.b || (W2.b = {});
+        o.bf = ((state.bf && state.bf.list) || []).slice(0, 10).map(b => { const a = Number(b.aff || 0); if (base[b.name] == null || a < base[b.name]) base[b.name] = a; return { n: rkStr(b.name), r: rkStr(b.rel), a: rkNum(a), w: rkNum(a - base[b.name]) }; });
+        const ci = window.__charInfo ? window.__charInfo() : null;
+        if (ci) o.ch = { v: rkNum(ci.v), n: rkNum(ci.n), w: rkNum(ci.v - (W2.cv0 == null ? ci.v : W2.cv0)) };
+        o.g = (window.__dmGroupRows ? window.__dmGroupRows() : []).filter(g => g.netId).slice(0, 20).map(g => ({ id: rkStr(g.netId), n: rkStr(g.name), x: rkNum(g.exp), w: rkNum(g.exp - (W2.g[g.id] == null ? g.exp : W2.g[g.id])), m: rkNum(g.n), l: rkNum(g.lv) }));
+        /* odam: toplam hediye puanı + bu hafta / bugün artışı */
+        const ex = window.__sbExp && window.__sbMyKey ? window.__sbExp[window.__sbMyKey] : undefined;
+        if (ex !== undefined) {
+            const R = state.rkRoom || (state.rkRoom = {});
+            if (R.wk !== wk) { R.wk = wk; R.w0 = ex; } if (R.dk !== dk) { R.dk = dk; R.d0 = ex; }
+            let info = null; try { info = window.__rmInfo({ id: "mine", mine: true }); } catch (e) {}
+            let room = null; try { room = (window.__rmRankRows ? window.__rmRankRows(false) : []).find(x => x.me); } catch (e) {}
+            if (ex > 0 && room) o.rm = { n: rkStr(room.n), t: rkNum(ex / 10), w: rkNum((ex - R.w0) / 10), d: rkNum((ex - R.d0) / 10), l: rkNum(info && info.lv) };
+        }
+        /* aile sıralamasını liderin cihazı yayınlar */
+        const fm = state.family;
+        if (fm && window.__sbFam && (window.__sbFam.mine() || {}).role === "leader") {
+            const a = Number(fm.activity || 0), F = state.rkFam && state.rkFam.id === fm.id ? state.rkFam : (state.rkFam = { id: fm.id });
+            if (F.wk !== wk) { F.wk = wk; F.w0 = a; } if (F.dk !== dk) { F.dk = dk; F.d0 = a; }
+            o.fam = { id: rkStr(fm.id), n: rkStr(fm.name), e: rkStr(fm.emblem || "👑"), l: rkNum(fm.level) || 1, a: rkNum(a), w: rkNum(a - F.w0), d: rkNum(a - F.d0) };
+        }
+        return o;
     };
     /* yakın arkadaş çiftleri */
     const rkBff = () => {
-        const wkp = RK.p !== "all", w = state.rkWeek2 || (state.rkWeek2 = { k: weekStr(), l0: null, g: {} }), base = w.b || (w.b = {}), EM = ["🎀", "🍀", "🧩", "🥊"];
-        const rows = rkPairs().map((p, i) => ({ n: p.a + " & " + p.b, pr: 1, na: p.a, nb: p.b, pa: "<span>" + RK_AV[hash(p.a + "y") % RK_AV.length] + "</span>", pb: "<span>" + RK_AV[hash(p.b + "z") % RK_AV.length] + "</span>", em: EM[hash(p.n) % 4], nop: 1, v: wkp ? Math.floor(p.w * rkPace(rkWf(), p.n + "bf") / 3) : Math.floor(p.base * rkGrow(p.n) / 3) }));
-        ((state.bf && state.bf.list) || []).forEach(b => {
-            const a = Number(b.aff || 0); if (base[b.name] == null || a < base[b.name]) base[b.name] = a;
-            rows.push({ n: (state.username || "Sen") + " & " + b.name, pr: 1, na: state.username || "Sen", nb: b.name, pa: meAv(), pb: b.photo ? `<img src="${esc(b.photo)}" alt="">` : "<span>" + esc(b.avatar || "🧑") + "</span>", em: { abi: "🥊", abla: "🎀", kanka: "🎀", dost: "🍀", sirdas: "🧩", cirak: "🧩" }[b.rel] || "💞", nop: 1, me: 1, v: wkp ? a - base[b.name] : a });
+        const wkp = RK.p !== "all", EM = { abi: "🥊", abla: "🎀", kanka: "🎀", dost: "🍀", sirdas: "🧩", cirak: "🧩" }, seen = {}, mineNames = {};
+        const rows = [], mine = window.__rkMine().bf;
+        ((state.bf && state.bf.list) || []).forEach((b, i) => {
+            const m = mine[i] || {}; mineNames[b.name] = 1;
+            rows.push({ n: rkMyName() + " & " + b.name, pr: 1, na: rkMyName(), nb: b.name, pa: meAv(), pb: b.photo ? `<img src="${esc(b.photo)}" alt="">` : "<span>" + esc(b.avatar || "🧑") + "</span>", em: EM[b.rel] || "💞", nop: 1, me: 1, v: rkNum(wkp ? m.w : m.a) });
         });
-        return { rows: rows.sort((a, b) => b.v - a.v || (a.me ? -1 : b.me ? 1 : 0)), unit: "💞", fmtv: x => rkf(x), noMe: !rows.some(r => r.me) };
+        rkPlayers().forEach(p => rkList(p.rk.bf).forEach(b => {
+            const nb = rkStr(b.n), key = [p.n, nb].sort().join("|"); if (!nb || (nb === rkMyName() && mineNames[p.n])) return;
+            const v = rkNum(wkp ? (p.rk.wk === weekStr() ? b.w : 0) : b.a); if (!v || (seen[key] && seen[key].v >= v)) return;
+            seen[key] = { n: p.n + " & " + nb, pr: 1, na: p.n, nb, pa: rkImg(p.ph, p.av), pb: "<span>🧑</span>", em: EM[b.r] || "💞", nop: 1, v };
+        }));
+        return { rows: rkSort(rows.concat(Object.values(seen))), unit: "💞", fmtv: x => rkf(x), noMe: !rows.length };
     };
     const rkTrack = () => {
         try {
@@ -15518,47 +15551,63 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         if (RK.t === "fam" && RK.p === "day") RK.p = "week";
         if (RK.t === "bff") return rkBff();
         if (RK.p === "yday" || RK.p === "stars") return { rows: rkPast(1), unit: RK.t === "charm" ? "💖" : "👑", fmtv: x => rkf(x), noMe: true };
-        const per = RK.p, wk = per !== "all", dy = per === "day", me = { n: state.username || "Sen", av: meAv(), me: 1, img: 1, lv: Math.min(10, Number(state.vipLevel || 0)) };
-        const dF = n => 0.05 + (hash(n + dayStr()) % 26) / 100;
+        const per = RK.p, wk = per !== "all", dy = per === "day", my = window.__rkMine(), P = rkPlayers();
+        const cur = p => dy ? p.rk.dk === dayStr() : p.rk.wk === weekStr();
+        const meRow = x => Object.assign({ n: rkMyName(), av: meAv(), me: 1, img: 1, lv: Math.min(10, Number(state.vipLevel || 0)) }, x);
         if (RK.t === "chr") {
-            rkTrack2(); const w3 = state.rkWeek2 || {}, wkc = per !== "all", ci = window.__charInfo ? window.__charInfo() : null, fig = (k, look, girl) => (RK_FIG[k] = RK_FIG[k] || (window.__charSvg ? window.__charSvg(look, girl) : ""));
-            let rows = rkPlayers().map(p => { const o = window.__charFor ? window.__charFor(p.n) : { look: {}, girl: false, v: 0, n: 0 };
-                return { n: p.n, av: esc(p.av), emo: p.av, charm: p.charm, lv: p.vipLv, gen: o.girl ? "f" : "m", fig: fig(p.n, o.look, o.girl), sub: "👕 " + o.n + " parça", v: wkc ? Math.floor(o.v * (((hash(p.n + weekStr()) % 28) + 2) / 100) * rkPace(rkWf(), p.n)) : o.v }; });
+            const draw = (look, girl) => window.__charSvg ? window.__charSvg(look, girl) : "";
+            let rows = P.filter(p => p.ch && p.rk.ch).map(p => ({ n: p.n, av: rkImg(p.ph, p.av), emo: p.av, charm: p.charm, lv: p.vipLv, gen: p.ch.girl ? "f" : "m", fig: draw(p.ch.look, p.ch.girl), sub: "👕 " + rkNum(p.rk.ch.n) + " parça", v: wk ? (cur(p) ? rkNum(p.rk.ch.w) : 0) : rkNum(p.rk.ch.v) }));
+            if (wk) rows = rows.filter(r => r.v > 0);
             const mc = window.__charMine ? window.__charMine() : null;
-            if (ci && mc) rows.push({ n: state.username || "Sen", av: meAv(), img: 1, me: 1, lv: Math.min(10, Number(state.vipLevel || 0)), gen: mc.girl ? "f" : "m", fig: window.__charSvg(mc.look, mc.girl), sub: "👕 " + ci.n + " parça", v: wkc ? Math.max(0, ci.v - (w3.cv0 == null ? ci.v : w3.cv0)) : ci.v });
+            if (my.ch && mc) rows.push(meRow({ gen: mc.girl ? "f" : "m", fig: draw(mc.look, mc.girl), sub: "👕 " + my.ch.n + " parça", v: wk ? my.ch.w : my.ch.v }));
             if (RK.cg === "m" || RK.cg === "f") rows = rows.filter(r => r.gen === RK.cg);
-            return { rows: rows.sort((a, b) => b.v - a.v || (a.me ? -1 : b.me ? 1 : 0)), unit: "👗", fmtv: x => rkf(x), noMe: !ci };
+            return { rows: rkSort(rows), unit: "👗", fmtv: x => rkf(x), noMe: !(my.ch && mc) };
         }
-        if (RK.t === "pair" || RK.t === "grp") {
-            rkTrack2(); const w2 = state.rkWeek2 || { l0: null, g: {} }, wkp = per !== "all";
-            if (RK.t === "pair") {
-                const rids = (window.__rgRingIds ? window.__rgRingIds() : ["silver"]), rids2 = rids.length > 1 ? rids.slice(1) : rids;
-                const rows = rkPairs().map(p => ({ n: p.n, pr: 1, na: p.a, nb: p.b, pa: "<span>" + RK_AV[hash(p.a) % RK_AV.length] + "</span>", pb: "<span>" + RK_AV[hash(p.b + "x") % RK_AV.length] + "</span>", rid: rids2[hash(p.n) % rids2.length], av: "💞", nop: 1, sub: "Lv." + Math.floor(Math.floor(p.base * rkGrow(p.n)) / 10000), v: wkp ? Math.floor(p.w * rkPace(rkWf(), p.n)) : Math.floor(p.base * rkGrow(p.n)) }));
-                const c = state.couple, has = !!(c && c.id);
-                if (has) { const lv = Number(c.love || 0); rows.push({ n: (state.username || "Sen") + " ❤ " + c.name, pr: 1, na: state.username || "Sen", nb: c.name, pa: meAv(), pb: (c.photo || /^(data:image|https?:|blob:)/.test(String(c.avatar || ""))) ? `<img src="${esc(c.photo || c.avatar)}" alt="">` : "<span>" + esc(c.avatar || "🧑") + "</span>", rid: window.__rgCurRingId ? window.__rgCurRingId() : "silver", av: "💞", nop: 1, me: 1, sub: "Lv." + Math.floor(lv / 10000) + " • Senin çiftin", v: wkp ? Math.max(0, lv - (w2.l0 == null ? lv : w2.l0)) : lv }); }
-                return { rows: rows.sort((a, b) => b.v - a.v || (a.me ? -1 : b.me ? 1 : 0)), unit: "💞", fmtv: x => rkf(x), noMe: !has };
-            }
-            const rows = rkGroups().map(g => ({ n: g.n, av: g.av, nop: 1, grp: 1, mem: g.mem, ge: g.av, ex: Math.floor(g.base * rkGrow(g.n)), glv: window.__gLvOf ? window.__gLvOf(Math.floor(g.base * rkGrow(g.n))) : 1, sub: g.mem + " üye", v: wkp ? Math.floor(g.w * rkPace(rkWf(), g.n)) : Math.floor(g.base * rkGrow(g.n)) }));
-            const mine = window.__dmGroupRows ? window.__dmGroupRows() : [];
-            mine.forEach(g => rows.push({ grp: 1, gid: g.id, glv: g.lv, n: g.name, av: String(g.avatar || "").indexOf("data:image") === 0 ? `<img src="${esc(g.avatar)}" alt="">` : esc(g.avatar || "👥"), nop: 1, me: 1, sub: g.n + " üye • Lv." + g.lv + " • Senin grubun", v: wkp ? Math.max(0, g.exp - (w2.g[g.id] == null ? g.exp : w2.g[g.id])) : g.exp }));
-            return { rows: rows.sort((a, b) => b.v - a.v || (a.me ? -1 : b.me ? 1 : 0)), unit: "⭐", fmtv: x => rkf(x), noMe: !mine.length };
+        if (RK.t === "pair") {
+            const c = state.couple, has = !!(c && c.id), seen = {}, rows = [];
+            P.forEach(p => {
+                const q = p.rk.cp; if (!q) return;
+                const nb = rkStr(q.n), key = [p.n, nb].sort().join("|"); if (!nb || (has && p.n === c.name && nb === rkMyName())) return;
+                const love = rkNum(q.love), v = wk ? (cur(p) ? rkNum(q.w) : 0) : love; if (!v || (seen[key] && seen[key].v >= v)) return;
+                seen[key] = { n: p.n + " ❤ " + nb, pr: 1, na: p.n, nb, pa: rkImg(p.ph, p.av), pb: "<span>🧑</span>", rid: rkStr(q.r), av: "💞", nop: 1, sub: "Lv." + Math.floor(love / 10000), v };
+            });
+            if (has) rows.push({ n: rkMyName() + " ❤ " + c.name, pr: 1, na: rkMyName(), nb: c.name, pa: meAv(), pb: (c.photo || /^(data:image|https?:|blob:)/.test(String(c.avatar || ""))) ? `<img src="${esc(c.photo || c.avatar)}" alt="">` : "<span>" + esc(c.avatar || "🧑") + "</span>", rid: my.cp.r, av: "💞", nop: 1, me: 1, sub: "Lv." + Math.floor(my.cp.love / 10000) + " • Senin çiftin", v: wk ? my.cp.w : my.cp.love });
+            return { rows: rkSort(rows.concat(Object.values(seen))), unit: "💞", fmtv: x => rkf(x), noMe: !has };
+        }
+        if (RK.t === "grp") {
+            const W2 = state.rkWeek2 || { g: {} }, mine = window.__dmGroupRows ? window.__dmGroupRows() : [], own = {}, seen = {};
+            mine.forEach(g => { if (g.netId) own[rkStr(g.netId)] = 1; });
+            P.forEach(p => rkList(p.rk.g).forEach(g => {
+                const id = rkStr(g.id), v = wk ? (cur(p) ? rkNum(g.w) : 0) : rkNum(g.x); if (!id || own[id] || !v || (seen[id] && seen[id].v >= v)) return;
+                seen[id] = { n: rkStr(g.n), av: "👥", ge: "👥", nop: 1, grp: 1, mem: rkNum(g.m), ex: rkNum(g.x), glv: rkNum(g.l) || 1, sub: rkNum(g.m) + " üye", v };
+            }));
+            const rows = mine.map(g => ({ grp: 1, gid: g.id, glv: g.lv, n: g.name, av: String(g.avatar || "").indexOf("data:image") === 0 ? `<img src="${esc(g.avatar)}" alt="">` : esc(g.avatar || "👥"), nop: 1, me: 1, sub: g.n + " üye • Lv." + g.lv + " • Senin grubun", v: wk ? rkNum(g.exp - (W2.g[g.id] == null ? g.exp : W2.g[g.id])) : rkNum(g.exp) }));
+            return { rows: rkSort(rows.concat(Object.values(seen))), unit: "⭐", fmtv: x => rkf(x), noMe: !mine.length };
         }
         if (RK.t === "room") {
-            const rr = (window.__rmRankRows ? window.__rmRankRows(per !== "all", dy) : []).map(x => ({ n: x.n, av: x.av, img: 1, room: 1, rid: x.id, sub: x.sub, v: x.v, lv: x.lv, me: x.me ? 1 : 0 }));
-            return { rows: rr.sort((a, b) => b.v - a.v), unit: "🎁", fmtv: x => rkf(x), noMe: !rr.some(x => x.me) };
+            const f = dy ? "d" : wk ? "w" : "t", rows = [];
+            P.forEach(p => { const q = p.rk.rm; if (!q) return; const v = wk && !cur(p) ? 0 : rkNum(q[f]); if (v) rows.push({ n: rkStr(q.n) || "Oda", av: rkImg(p.ph, p.av), img: 1, room: 1, rid: "u_" + p.key, sub: p.n, v, lv: rkNum(q.l) || 1 }); });
+            const own = (window.__rmRankRows ? window.__rmRankRows(wk, dy) : []).find(x => x.me);
+            if (own) rows.push({ n: own.n, av: own.av, img: 1, room: 1, rid: own.id, sub: own.sub, v: my.rm ? my.rm[f] : 0, lv: own.lv, me: 1 });
+            return { rows: rkSort(rows), unit: "🎁", fmtv: x => rkf(x), noMe: !own };
         }
         if (RK.t === "fam") {
-            const wr = {}; famWeekRows().forEach(x => { wr[x.id] = x.v; });
-            const rv = rivals().map(r => ({ n: r.name, av: `<img src="${esc(rivPic(r))}" alt="">`, img: 1, fid: r.id, flv: Number(r.level || 1), sub: `Lv.${r.level}`, v: dy ? rivDayV(r) : wk ? wr[r.id] : Math.floor(Number(r.activity || 0) * rkGrow(r.id)) }));
-            if (state.family) rv.push({ n: state.family.name, av: state.family.emblemPhoto ? `<img src="${esc(state.family.emblemPhoto)}" alt="">` : esc(state.family.emblem || "👑"), img: 1, flv: Number(state.family.level || 1), sub: `Lv.${state.family.level || 1} • Senin ailen`, v: dy ? (() => { let ok = false; try { ok = !!ensure(); } catch (e) {} return ok && F2 && F2.dayKey === dayStr() ? Number(F2.dayAct || 0) : 0; })() : wk ? (wr[state.family.id] || 0) : Number(state.family.activity || 0), me: 1 });
-            return { rows: rv.sort((a, b) => b.v - a.v || (a.me ? -1 : b.me ? 1 : 0)), unit: "💗", fmtv: x => rkf(x), noMe: !state.family };
+            const fm = state.family, by = {};
+            P.forEach(p => { const q = p.rk.fam; if (!q || (fm && q.id === fm.id)) return; const id = rkStr(q.id), v = wk ? (cur(p) ? rkNum(q.w) : 0) : rkNum(q.a); if (!id || (by[id] && by[id].v >= v)) return;
+                by[id] = { n: rkStr(q.n), av: `<img src="${esc(rivPic({ id, name: rkStr(q.n), emblem: rkStr(q.e) }))}" alt="">`, img: 1, fid: id, flv: rkNum(q.l) || 1, sub: "Lv." + (rkNum(q.l) || 1), v }; });
+            const rows = Object.values(by);
+            if (fm) { const F = state.rkFam && state.rkFam.id === fm.id ? state.rkFam : null, a = Number(fm.activity || 0);
+                /* üyeysem: liderin yayınladığı değer geçerli */
+                const lead = P.map(p => p.rk.wk === weekStr() && p.rk.fam && p.rk.fam.id === fm.id ? p.rk.fam : null).find(Boolean);
+                rows.push({ n: fm.name, av: fm.emblemPhoto ? `<img src="${esc(fm.emblemPhoto)}" alt="">` : esc(fm.emblem || "👑"), img: 1, flv: Number(fm.level || 1), sub: `Lv.${fm.level || 1} • Senin ailen`, me: 1, v: !wk ? rkNum(a) : my.fam ? my.fam.w : lead ? rkNum(lead.w) : F ? rkNum(a - F.w0) : 0 }); }
+            return { rows: rkSort(rows), unit: "💗", fmtv: x => rkf(x), noMe: !fm };
         }
-        const ps = rkPlayers().map(p => { const gr = rkGrow(p.n), lvE = Math.min(10, p.vipLv + Math.floor(rkDays() / (25 + hash(p.n) % 56))), cg = Math.floor(p.charm * gr), vg = Math.floor(p.vipTot * gr), pw = rkPace(rkWf(), p.n), pd = rkPace(rkDf(), p.n); return { n: p.n, av: esc(p.av), emo: p.av, charm: cg, lv: lvE, ...(RK.t === "charm" ? { v: dy ? Math.floor(p.wCharm * dF(p.n) * pd) : wk ? Math.floor(p.wCharm * pw) : cg, sub: tierOfCharm(cg).icon + " " + (tierOfCharm(cg).name || "") } : { v: dy ? Math.floor(p.wVip * dF(p.n) * pd) : wk ? Math.floor(p.wVip * pw) : vg, sub: `VIP ${lvE}` }) }; });
-        const w = dy ? (state.rkDay || { c0: 0, v0: 0 }) : (state.rkWeek || { c0: 0, v0: 0 });
-        if (RK.t === "charm") ps.push(Object.assign(me, { v: wk ? Math.max(0, Number(state.charm || 0) - w.c0) : Number(state.charm || 0), sub: tierOfCharm(Number(state.charm || 0)).icon + " Sen" }));
-        else ps.push(Object.assign(me, { v: wk ? Math.max(0, Number(state.vipSpendAccumulator || 0) - w.v0) : Math.min(10, Number(state.vipLevel || 0)) * 1e9 + Number(state.vipSpendAccumulator || 0), lv: Math.min(10, Number(state.vipLevel || 0)), sub: `VIP ${Math.min(10, Number(state.vipLevel || 0))} • Sen` }));
-        if (RK.t === "vip" && !wk) ps.forEach(x => { if (!x.me) x.v = x.lv * 1e9 + x.v; });
-        return { rows: ps.sort((a, b) => b.v - a.v), unit: RK.t === "charm" ? "💖" : "👑", fmtv: x => RK.t === "vip" && !wk ? "VIP " + Math.min(10, Math.floor(x / 1e9)) : rkf(x) };
+        const charm = RK.t === "charm", vipAll = !charm && !wk;
+        const ps = P.map(p => ({ n: p.n, av: rkImg(p.ph, p.av), img: p.ph ? 1 : 0, emo: p.av, charm: p.charm, lv: p.vipLv, sub: charm ? tierOfCharm(p.charm).icon + " " + (tierOfCharm(p.charm).name || "") : "VIP " + p.vipLv,
+            v: wk ? (cur(p) ? rkNum(p.rk[(dy ? "d" : "w") + (charm ? "c" : "v")]) : 0) : charm ? p.charm : p.vipLv * 1e9 + p.vipTot })).filter(r => r.v > 0);
+        const lv = Math.min(10, Number(state.vipLevel || 0));
+        ps.push(meRow({ sub: charm ? tierOfCharm(Number(state.charm || 0)).icon + " Sen" : `VIP ${lv} • Sen`, v: wk ? my[(dy ? "d" : "w") + (charm ? "c" : "v")] : charm ? rkNum(state.charm) : lv * 1e9 + rkNum(state.vipSpendAccumulator) }));
+        return { rows: rkSort(ps), unit: charm ? "💖" : "👑", fmtv: x => vipAll ? "VIP " + Math.min(10, Math.floor(x / 1e9)) : rkf(x) };
     };
     const rkInner = inline => {
         const { rows, unit, fmtv, noMe } = rkRows(), mi = rows.findIndex(r => r.me), wk = RK.p !== "all"; rows.forEach(r => { if (!r.me && !r.fid && !r.nop && !r.room) RK_PL[r.n] = r; });
@@ -15737,7 +15786,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     const gList = () => (typeof GIFTS !== "undefined" ? GIFTS : []);
     const gById = (k, x) => gList().find(g => g.id === k || (x && x.name && g.name === x.name));
     const memCharm = m => (Number(m.self ? state.charm : m.charm) || 0) + (m.guest && window.__korOf ? Number(window.__korOf(m.name)) || 0 : 0);
-    const memLevel = m => { if (m.self) { try { return getPlayerLevel(); } catch (e) { return Number(state.level || 1); } } return 1 + (hash(String(m.id)) % 60); };
+    const memLevel = m => { if (m.self) { try { return getPlayerLevel(); } catch (e) { return Number(state.level || 1); } } return m.lv || 1 + (hash(String(m.id)) % 60); };
     const memId = m => m.self ? String(state.userId || "-") : String(10000000 + (hash(String(m.id)) % 89999999));
     const memVip = m => m.self ? Number(state.vipLevel || 0) : (m.vip != null ? Number(m.vip) : Math.min(10, Math.floor(memCharm(m) / 12000)));
     const tierOfCharm = v => { try { return getCharmTierInfo(v); } catch (e) { return { icon: "✨", name: "", lv: 0 }; } };
@@ -16276,7 +16325,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     const krOpenPg = (id, fn) => { openPage(id, fn); const p = $(id); if (p) { p.style.zIndex = 215; p.scrollTop = 0; } };
     window.__famFullProfile = o => {
         if (o.isSelf) { if (state.family && ensure()) openProfile("u_self"); else openSelfNoFam(); }
-        else { const id = "g|rm|" + o.key; GUESTS[id] = Object.assign(guestMember(id) || {}, { avatar: o.emoji || "🧑", photo: o.photo || "", charm: Number(o.charm) || 0, rmMgr: !!o.mgr, g: o.g }); openProfile(id); }
+        else { const id = "g|rm|" + o.key; GUESTS[id] = Object.assign(guestMember(id) || {}, { avatar: o.emoji || "🧑", photo: o.photo || "", charm: Number(o.charm) || 0, rmMgr: !!o.mgr, g: o.g }); if (o.vip !== undefined) GUESTS[id].vip = o.vip; if (o.lv) GUESTS[id].lv = o.lv; openProfile(id); }
         const pp = $("fam2-prof"); if (pp) pp.style.zIndex = 212;
     };
     /* Yakın arkadaş ekranından: uygulamanın kendi hediye paneli (isimle alıcı) */
@@ -18085,7 +18134,8 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
   in(o,text){let t=D.th[o.id];if(!t)t=D.th[o.id]={id:o.id,name:o.name,avatar:o.avatar||"🧑",status:"friend",sent:0,unread:0,msgs:[],last:Date.now()};t.name=o.name;push(t,"th",text)},
   env(o,amt,note,g){let t=D.th[o.id];if(!t)t=D.th[o.id]={id:o.id,name:o.name,avatar:o.avatar||"🧑",status:"friend",sent:0,unread:0,msgs:[],last:Date.now()};
    push(t,"th","🧧 Kırmızı zarf");t.msgs[t.msgs.length-1].env={id:window.SeiboEnv.uid(),amt,note,from:o.name,st:0,net:1};save();if(root)draw()},
-  accepted(o){let t=D.th[o.id];if(t){t.status="friend";delete t.acceptAt;push(t,"sys","🎉 "+o.name+" seni arkadaş olarak ekledi!")}},
+  photos(get){let ch=false;Object.values(D.th).forEach(t=>{if(t.group||!/^\d{6,12}$/.test(String(t.id)))return;const p=get(String(t.id));if(p===null)return;if(t.emj===undefined)t.emj=String(t.avatar||"").indexOf("data:")===0?"🧑":(t.avatar||"🧑");const a=p||t.emj;if(t.avatar!==a){t.avatar=a;ch=true}});if(ch){save();const f=document.activeElement;if(root&&!SEL&&!(f&&/INPUT|TEXTAREA/.test(f.tagName)))draw()}},
+ accepted(o){let t=D.th[o.id];if(t){t.status="friend";delete t.acceptAt;push(t,"sys","🎉 "+o.name+" seni arkadaş olarak ekledi!")}},
   group(o,m){let t=Object.values(D.th).find(x=>x.group&&x.netId===o.netId);
    if(!t){const id="grp_"+Date.now();t=D.th[id]={id,netId:o.netId,name:o.gname,avatar:"👥",status:"friend",sent:0,unread:0,msgs:[],last:Date.now(),group:{num:String(Math.floor(1e7+Math.random()*9e7)),exp:0,members:o.members.map(x=>String(x.id)===String(window.state.userId)?{id:"me",name:myName(),avatar:null,role:"member"}:x),join:2,cls:"Diğer",intro:"",bg:0}}}
    gPush(t,{k:"th",who:m.name,avatar:m.avatar,text:m.text});t.unread=(t.unread||0)+1;save();badge()}
@@ -18111,7 +18161,7 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
  /* ---------- ekran ---------- */
  /* Mesaj seçme / silme durumu */
  let SEL=null,KEEPSC=false,LPF=false,LSEL=null;
- function dmProf(th){if(!th||th.sysOnly||String(th.id).indexOf("sys")===0||!window.__openUserProfile)return;const A=String(th.avatar||""),ph=A.indexOf("data:image")===0;window.__openUserProfile({name:String(th.name||"").replace(/\s*·\s*Yetkili$/,""),emoji:ph?"🧑":(A||"🧑"),photo:ph?A:""})}
+ function dmProf(th){if(!th||th.sysOnly||String(th.id).indexOf("sys")===0||!window.__openUserProfile)return;const A=String(th.avatar||""),ph=A.indexOf("data:image")===0;window.__openUserProfile({id:th.group?"":th.id,name:String(th.name||"").replace(/\s*·\s*Yetkili$/,""),emoji:ph?"🧑":(A||"🧑"),photo:ph?A:""})}
  function dmSelToggle(mi){if(!SEL)return;if(SEL.m[mi])delete SEL.m[mi];else SEL.m[mi]=1;draw()}
  function dmMenu(th){const canFam=!th.group&&!th.sysOnly&&String(th.id).indexOf("sys")!==0&&th.status==="friend";gSheet(`<h3>Seçenekler</h3>${canFam?`<button data-s="fam" style="display:block;width:100%;padding:14px;margin:6px 0;border:0;border-radius:14px;background:#fef3c7;color:#92400e;font-weight:800;font-size:15px;font-family:inherit">🏰 Aileye davet et</button>`:""}<button data-s="sel" style="display:block;width:100%;padding:14px;margin:6px 0;border:0;border-radius:14px;background:#eef2ff;color:#3730a3;font-weight:800;font-size:15px;font-family:inherit">☑️ Mesaj seç ve sil</button><button data-s="delc" style="display:block;width:100%;padding:14px;margin:6px 0;border:0;border-radius:14px;background:#fee2e2;color:#b91c1c;font-weight:800;font-size:15px;font-family:inherit">🗑 Sohbeti sil</button>${canFam?`<button data-s="unf" style="display:block;width:100%;padding:14px;margin:6px 0;border:0;border-radius:14px;background:#ffe4e6;color:#be123c;font-weight:800;font-size:15px;font-family:inherit">💔 Arkadaşlıktan çıkar</button>`:""}<button data-s="x" style="display:block;width:100%;padding:12px;margin:6px 0 0;border:0;border-radius:14px;background:#f1f5f9;color:#475569;font-weight:700;font-size:14px;font-family:inherit">Vazgeç</button><p class="g-note" style="margin:8px 0 0">İpucu: bir mesaja basılı tutarak sabitleme, silme ve diğer seçenekleri açabilirsin.</p>`,(b,el)=>{const a=b.dataset.s;el.remove();
    if(a==="unf"){dmUnfriend(th);return}
@@ -18555,7 +18605,7 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
   document.querySelectorAll(".dm-ov,.rg-ov,.bg-ov").forEach(e=>{e.style.visibility=""});
   setTimeout(()=>{gGiftSheet(t);GGS.to="me";gGiftPaint()},120);return true}catch(e){console.error(e);return false}};
  window.__dmSys=function(o){try{sync();const t=Object.values(D.th).find(x=>!x.group&&x.name===o.name);if(!t)return false;push(t,"sys",o.text);save();return true}catch(e){return false}};
- window.__dmGroupRows=function(){try{sync()}catch(e){}return Object.values(D.th).filter(t=>t.group).map(t=>({id:t.id,name:String(t.name||"Grup"),avatar:t.avatar||"👥",exp:Number(t.group.exp||0),n:(t.group.members||[]).length,lv:gLv(t.group).lv,mgr:!!gMgr(t.group)}))};
+ window.__dmGroupRows=function(){try{sync()}catch(e){}return Object.values(D.th).filter(t=>t.group).map(t=>({id:t.id,netId:t.netId||"",name:String(t.name||"Grup"),avatar:t.avatar||"👥",exp:Number(t.group.exp||0),n:(t.group.members||[]).length,lv:gLv(t.group).lv,mgr:!!gMgr(t.group)}))};
  window.__dmGiftFor=function(o){try{sync();const nm0=String(o&&o.name||"").trim();if(!nm0)return false;
   const t=Object.values(D.th).find(x=>!x.group&&!x.sysOnly&&String(x.id).indexOf("sys")!==0&&String(x.name||"").replace(/\s*·\s*Yetkili$/,"")===nm0);
   if(!t){toast("➕ Hediye göndermek için önce arkadaş ekle; hediye Mesaj bölümünden gönderilir.");return true}
@@ -19285,7 +19335,7 @@ setTimeout(function(){try{const ob=document.getElementById('modal-onboarding');i
 /* Profil sayfası: fotoğrafa dokun -> karakter (tamamı) */
 (function(){let heroOn=false;
 const st=document.createElement('style');st.textContent='.f3-hero .f3-hero-av[data-ch]{font-size:0!important;overflow:hidden!important;box-sizing:border-box!important;padding:0!important;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.22),rgba(255,255,255,0) 62%),#2a0a10!important;border-radius:50%!important;align-items:center!important;justify-content:center!important}.f3-hero .f3-hero-av[data-ch] svg{width:100%!important;height:100%!important;max-width:none!important;display:block}.f3-hero-av{cursor:pointer}';document.head.appendChild(st);
-const mine=av=>!!(av.parentElement&&av.parentElement.querySelector('.f3-set'));
+const mine=av=>{const h=av.closest('.f3-hero');return !!(h&&!h.getAttribute('data-pn')&&h.querySelector('.f3-set'))};
 const pnOf=av=>{const h=av.closest&&av.closest('.f3-hero');return h?h.getAttribute('data-pn'):null};const othOn=new Set();
   function hit(x,y){const l=document.querySelectorAll('.f3-hero-av');for(const a of l){const r=a.getBoundingClientRect();if(r.width>0&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom&&(mine(a)||pnOf(a))){const pg=a.closest('.f2-pg');if(!pg||getComputedStyle(pg).display!=='none')return a;}}return null;}
 function charHtml(av){let L,gr;const pn=av&&!mine(av)?pnOf(av):null;if(pn){const o=window.__charFor(pn);L=o.look;gr=o.girl}else{L=CH().look;gr=isGirl()}return svg(L,gr).replace('viewBox="0 0 200 340"','viewBox="16 0 168 168" preserveAspectRatio="xMidYMid slice"').replace('style="height:100%;max-width:100%"','style="width:100%;height:100%;display:block"');}
@@ -21977,7 +22027,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
     window.__rmScore = function (id) { var r = null; ROOMS.forEach(function (x) { if (x.id === id) r = x; }); if (!r) return null; var L = window.__rkLive; var base = 180000 + hsh(r.id + "k") * 61 + r.online * 9000, g = gstore[id];
         if (r.md === 1) { var rx = Math.floor(((window.__sbExp || {})[id] || 0) / 10); return Math.max(rx, g ? Math.floor(g.tot / 10) : 0); }
         return Math.floor(base * (L ? L.grow(r.id) : 1)) + (g ? Math.floor(g.tot / 10) : 0); };
-    window.__rmOpenRoom = function (id) { openRoom(id); };
+    window.__rmOpenRoom = function (id) { if (String(id).indexOf("u_") === 0 && window.__sbRooms) window.__sbRooms.join(id); else openRoom(id); };
     window.__sbRooms = {
         seats: function (map, myUid) {
             var ch = false;
@@ -26129,7 +26179,7 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
     if(a==="otab"){if(OTH){OTH.tab=t.getAttribute("data-t")||"box";drawOth()}return}
     if(a==="oprof"){if(!OTH||!window.__openUserProfile)return;var w=t.getAttribute("data-w"),nm=w==="o"?OTH.owner:OTH.d.name,hh=w==="o"?OTH.ownerAv:OTH.d.pa,tmp=document.createElement("div");tmp.innerHTML=hh;var im=tmp.querySelector("img");window.__openUserProfile({name:nm,emoji:(tmp.textContent||"").trim()||"🧑",photo:im?im.getAttribute("src"):""});return}
     if(a==="home"){e.stopPropagation();var m=document.getElementById("modal-my-profile-preview");openHome();return}
-    if(a==="uprof"){if(!window.__openUserProfile)return;if(t.getAttribute("data-w")==="me"){window.__openUserProfile({isSelf:true})}else if(c){window.__openUserProfile({name:c.name,emoji:c.avatar||"🧑",photo:c.photo||""})}return}
+    if(a==="uprof"){if(!window.__openUserProfile)return;if(t.getAttribute("data-w")==="me"){window.__openUserProfile({isSelf:true})}else if(c){window.__openUserProfile({id:c.id,name:c.name,emoji:c.avatar||"🧑",photo:c.photo||""})}return}
     if(a==="pick"){openPick();return}
     if(a==="pickfor"){var p=null;try{p=inspectedPlayer}catch(x){}if(p){try{closeModal("modal-other-profile")}catch(x){}openPick(p)}return}
     if(a==="close"){kill("rg-more");kill("rg-home");return}
@@ -26244,7 +26294,7 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
     drawOth();
   }
   window.__rgHero=function(h){
-    var c=cp(),b=h.querySelector(".rg-hero-badge"),own=!!h.querySelector(".f3-set"),pn=h.getAttribute("data-pn"),d=null;
+    var c=cp(),b=h.querySelector(".rg-hero-badge"),pn=h.getAttribute("data-pn"),own=!pn&&!!h.querySelector(".f3-set"),d=null;
     if(own){if(c)d={ring:curRing(),wish:c.wish||0,pa:ptAv(c),frame:cxFrame(c),name:c.name,home:1}}
     else if(pn){
       if(c&&pn===c.name)d={ring:curRing(),wish:c.wish||0,pa:myAv(),frame:cxFrame(c),name:myName(),home:1};
@@ -26484,7 +26534,12 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
     try{
       window.__viaUP=true;
       if(o.isSelf){window.__famFullProfile({isSelf:true});window.__profDM=null}
-      else{window.__famFullProfile({key:o.name,emoji:o.emoji||"🧑",photo:o.photo||"",charm:3000+hsh(o.name)%60000});window.__profDM={name:o.name}}
+      else{
+        var show=function(u){window.__famFullProfile({key:o.name,emoji:(u&&u.avatar)||o.emoji||"🧑",photo:(u&&u.photo)||o.photo||"",charm:u?u.charm:3000+hsh(o.name)%60000,vip:u?u.vip:undefined,lv:u&&u.lv?u.lv:undefined})};
+        show(window.__sbUser&&window.__sbUser(o.name,o.id));
+        var mark=window.__profDM={name:o.name};
+        if(window.__sbProfile)window.__sbProfile(o.name,o.id).then(function(u){if(!u||window.__profDM!==mark||!anyPage())return;window.__viaUP=true;try{show(u)}finally{window.__viaUP=false}});
+      }
     }catch(e){console.error(e);window.__viaUP=false;restore();return}
     window.__viaUP=false;
     var pp=document.getElementById("fam2-prof");if(pp)pp.scrollTop=0;
@@ -31342,11 +31397,12 @@ document.addEventListener("click",e=>{if(e.target.id==="modal-settings"||e.targe
 var roomUsers={},seatOff=null,mySeatRef=null,seatIdx=-1,seatMap={},peers={},mic=null,micAsk=false,famRole=null,raidOff=null,byName={},lastGift=null,db,uid,ready,myId,roomKey=null,roomOff=null,famId=null,famOff=null,pres=null;
 var S=function(){return state};
 var me=function(){return{name:String(S().username||"Oyuncu").slice(0,40),avatar:String(S().avatar||"🧑").slice(0,16),g:S().gender==="female"?"f":"m"}};
-var photoC={},lastPh=null,UN={},metaSig="";
+var photoC={},lastPh=null,UN={},UO={},presData=null,wasOff=false,metaSig="";
 function fetchPh(k){R("photos/"+k).get().then(function(s){var v=s.val();v=typeof v==="string"&&/^data:image\/jpeg;base64,[\w+\/=]+$/.test(v)&&v.length<40000?v:"";var c=photoC[k];if(c)c.ok=1;if(c&&c.v!==v){c.v=v;if(roomKey){applySeats();pushPeople()}}}).catch(function(){})}
 function photoOf(k){if(!k)return null;var c=photoC[k];if(!c){c=photoC[k]={v:"",t:Date.now()};fetchPh(k)}else if(Date.now()-c.t>120000){c.t=Date.now();fetchPh(k)}return c.v||null}
 var idUid={};
 function friendPhotos(){
+  if(uid&&window.__dmNet&&window.__dmNet.photos)window.__dmNet.photos(photoForId);
   var fr=S().friends;if(!Array.isArray(fr)||!uid)return;var ch=false;
   fr.forEach(function(f){
     var id=String(f.id);if(!/^\d{6,12}$/.test(id))return;
@@ -31358,6 +31414,12 @@ function friendPhotos(){
   });
   if(ch){try{saveToLocalStorage();syncUI();renderOnlineModal()}catch(e){}}
 }
+function photoForId(id){
+  var u=idUid[id];
+  if(u===undefined){idUid[id]=null;R("ids/"+id).get().then(function(s){idUid[id]=s.val()||false}).catch(function(){delete idUid[id]});return null}
+  if(!u)return null;
+  var p=photoOf(u)||"";return photoC[u]&&photoC[u].ok?p:null;
+}
 function publishPhoto(){
   var p=S().customPhoto;
   if(!p||typeof p!=="string"){if(lastPh){lastPh="";R("photos/"+uid).remove().catch(fail)}return}
@@ -31367,9 +31429,30 @@ function publishPhoto(){
     c.getContext("2d").drawImage(bm,(96-w)/2,(96-h)/2,w,h);return c.toDataURL("image/jpeg",.7)
   }).then(function(d){return R("photos/"+uid).set(d)}).catch(function(e){lastPh=null;console.warn("foto:",e)});
 }
-window.__sbRing=function(n){var u=UN[n];return u?(u.rg||null):undefined};
+window.__sbRing=function(n){var u=UO[n];return u?(u.rg||null):undefined};
 window.__sbCharm=function(n){var u=UN[n];return u?(Number(u.charm)||0):null};
 var R=function(p){return db.ref("seibo/"+p)};
+/* Başka oyuncunun yayınladığı gerçek profil (kendi kaydım hariç) */
+function cleanLook(o){var r={};Object.keys(o||{}).forEach(function(k){var v=String(o[k]);if(/^\w{1,20}$/.test(k)&&/^[\w#-]{0,40}$/.test(v))r[k]=v});return r}
+function findUser(name,id){
+  if(id){for(var k in UO){if(String(UO[k].id)===String(id))return UO[k]}return null}
+  return UO[name]||null;
+}
+function pub(u,photo){return{id:String(u.id||""),avatar:String(u.avatar||"🧑").replace(/[<>"'&]/g,""),charm:Number(u.charm)||0,vip:Math.min(10,Number(u.vip)||0),lv:Number(u.lv)||0,photo:photo||""}}
+window.__sbUser=function(name,id){var u=findUser(name,id);if(!u)return null;var c=photoC[u._k];return pub(u,c&&c.v)};
+window.__sbProfile=function(name,id){
+  if(!db)return Promise.resolve(null);
+  var u=findUser(name,id),key=u?Promise.resolve(u._k):(/^\d{6,12}$/.test(String(id||""))?R("ids/"+id).get().then(function(s){return s.val()}):Promise.resolve(null));
+  return key.then(function(k){
+    if(!k||k===uid)return null;
+    return Promise.all([R("users/"+k).get(),R("photos/"+k).get()]).then(function(a){
+      var v=a[0].val(),p=a[1].val();if(!v)return null;
+      p=typeof p==="string"&&/^data:image\/jpeg;base64,[\w+\/=]+$/.test(p)&&p.length<40000?p:"";
+      return pub(v,p);
+    });
+  }).catch(function(){return null});
+};
+(function(){var old=window.__charFor;if(!old)return;window.__charFor=function(n){var u=findUser(n);if(!u||!u.ch)return old(n);var c=(u.rk&&u.rk.ch)||{};return{look:cleanLook(u.ch.look),girl:!!u.ch.girl,v:Number(c.v)||0,n:Number(c.n)||0}}})();
 var TS=function(){return firebase.database.ServerValue.TIMESTAMP};
 var toast=function(m){try{showToast(m)}catch(e){}};
 var warned=0,tries=0,retry=null;
@@ -31395,6 +31478,9 @@ function claimId(){
     return R("ids/"+id).transaction(function(v){return v===null||v===uid?uid:undefined},undefined,false).then(function(r){
       if(r.committed&&r.snapshot.val()===uid)return id;
       if(n>8)throw new Error("ID alınamadı");
+      return tryId(String(100000000+Math.floor(Math.random()*900000000)),n+1);
+    },function(e){
+      if(n>3||!/permission.denied/i.test(String(e&&(e.code||e.message))))throw e;
       return tryId(String(100000000+Math.floor(Math.random()*900000000)),n+1);
     });
   }
@@ -31487,7 +31573,13 @@ function onInbox(snap){
 }
 function publishMe(){
   var m=me();publishPhoto();
-  R("users/"+uid).set({id:myId,name:m.name,avatar:m.avatar,charm:Number(S().charm)||0,vip:Math.min(10,Number(S().vipLevel)||0),vipTot:Number(S().vipSpendAccumulator)||0,rg:(window.__rgPub?window.__rgPub():null)}).catch(fail);
+  var d={id:myId,name:m.name,avatar:m.avatar,charm:Number(S().charm)||0,vip:Math.min(10,Number(S().vipLevel)||0),vipTot:Number(S().vipSpendAccumulator)||0,rg:(window.__rgPub?window.__rgPub():null)};
+  var x=Object.assign({},d),ch=window.__charMine&&window.__charMine();
+  try{x.lv=Number(getPlayerLevel())||1}catch(e){x.lv=Number(S().level)||1}
+  if(ch)x.ch={look:cleanLook(ch.look),girl:!!ch.girl};
+  try{if(window.__rkMine)x.rk=window.__rkMine()}catch(e){console.warn("sıralama:",e)}
+  /* eski veritabanı kuralları yeni alanları reddederse temel bilgiler yine yayınlansın */
+  R("users/"+uid).set(x).catch(function(){return R("users/"+uid).set(d)}).catch(fail);
 }
 function leaveRoom(){
   if(roomOff){roomOff();roomOff=null}
@@ -31508,7 +31600,8 @@ function roomTick(){
   roomKey=key;
   pres=R("rooms/"+key+"/users/"+uid);
   pres.onDisconnect().remove();
-  pres.set({id:myId,name:st.me.name,emoji:String(st.me.emoji||"👤").slice(0,16),g:me().g}).catch(fail);
+  presData={id:myId,name:st.me.name,emoji:String(st.me.emoji||"👤").slice(0,16),g:me().g};
+  pres.set(presData).catch(fail);
   if(st.mine){metaSig=st.name+"|"+st.tag+"|"+(st.locked?1:0);R("rooms/"+key+"/meta").set({name:String(st.name).slice(0,60),tag:st.tag,owner:uid,locked:!!st.locked}).catch(fail)}
   var ur=R("rooms/"+key+"/users"),since=Date.now()-1500,cr=R("roomchat/"+key).orderByChild("t").startAt(since);
   var f1=ur.on("value",function(s){roomUsers=s.val()||{};pushPeople()},fail);
@@ -31637,13 +31730,18 @@ function famTick(){
 }
 function start(){
   publishMe();setInterval(publishMe,30000);
+  db.ref(".info/connected").on("value",function(s){
+    if(s.val()!==true){wasOff=true;return}
+    if(!wasOff)return;wasOff=false;publishMe();
+    if(pres&&presData){pres.onDisconnect().remove();pres.set(presData).catch(fail);mySeatRef=null;seatIdx=-1}
+  });
   R("inbox/"+uid).on("child_added",onInbox,fail);
   R("rtc/"+uid).remove().then(function(){R("rtc/"+uid).on("child_added",onSignal,fail)});
   setInterval(seatTick,700);setInterval(friendPhotos,5000);
   R("users").limitToLast(200).on("value",function(s){
-    var v=s.val()||{},P=[],V={};byName={};UN={};
+    var v=s.val()||{},P=[],V={};byName={};UN={};UO={};
     Object.keys(v).forEach(function(k){var u=v[k];if(k!==uid&&u&&u.name&&u.id)(byName[u.name]=byName[u.name]||[]).push(String(u.id))});
-    Object.keys(v).forEach(function(k){var u=v[k],n=String(u.name||"").replace(/[<>"'&]/g,"");V[n]=u.vip||0;UN[n]=u;if(u.id)UN[n+" #"+String(u.id).slice(-3)]=u;if(k!==uid)P.push({name:n,avatar:String(u.avatar||"🧑").replace(/[<>"'&]/g,""),charm:Number(u.charm)||0,vip:Math.min(10,Number(u.vip)||0),vipTot:Number(u.vipTot)||0})});
+    Object.keys(v).forEach(function(k){var u=v[k],n=String(u.name||"").replace(/[<>"'&]/g,"");V[n]=u.vip||0;UN[n]=u;if(u.id)UN[n+" #"+String(u.id).slice(-3)]=u;if(k!==uid){u._k=k;UO[n]=u;if(u.id)UO[n+" #"+String(u.id).slice(-3)]=u}if(k!==uid)P.push({key:k,rk:u.rk||{},ch:u.ch?{look:cleanLook(u.ch.look),girl:!!u.ch.girl}:null,get ph(){return photoOf(k)||""},name:n,avatar:String(u.avatar||"🧑").replace(/[<>"'&]/g,""),charm:Number(u.charm)||0,vip:Math.min(10,Number(u.vip)||0),vipTot:Number(u.vipTot)||0})});
     window.__sbPlayers=P;window.__sbVip=V;
   },fail);
   R("rooms").on("value",function(s){
