@@ -15779,10 +15779,12 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     const guestFamOf = m => {
         const rv = state.rivalFamilies || [];
         /* gerçek oyuncu: sunucudaki ailesi (isimden uydurma aile atanmaz) */
-        const u = window.__sbUser && window.__sbUser(m.name), sf = u ? u.fam : m.sbFam;
+        const u = window.__sbUser && window.__sbUser(m.name), sf = u ? (u.fam || null) : m.sbFam;
         if (sf !== undefined) {
             if (!sf) return null;
             if (state.family && String(state.family.id) === sf.id) return { mine: true, role: sf.role };
+            /* Sunucudaki aile listede yoksa ekle; başvuru sayfası (famView) onu oradan bulur */
+            if (!rv.some(x => String(x.id) === sf.id)) rv.push(sf);
             return { r: rv.find(x => String(x.id) === sf.id) || sf, role: sf.role };
         }
         let r = rv.find(x => x.id === m.famId);
@@ -16287,7 +16289,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
             <div class="f3-wall f3-tap" data-a="wallAll" data-id="${esc(m.id)}"><div class="f3-wall-ic f3-wsl">${wl.length ? wl.slice(0, 10).map((x, i) => `<div class="f3-ws ${i ? "nx" : "on"}"><span>${x.icon}</span><em><b>${esc(x.name)}</b><small>×${fmt(x.count)}${x.price ? " • 🪙" + fmt(x.price) : ""}</small></em></div>`).join("") : `<div class="f3-ws on"><span>🎁</span><em><b>Henüz hediye yok</b></em></div>`}</div><div><b>${fmt(tot)}</b><small>Hediye</small></div><div><b>${wl.length}</b><small>Çeşit</small></div></div>
             ${krRows(m)}
             <div class="f3-h"><b>Aile</b></div>
-            ${m.guest ? guestFamRow(m) : `<div class="f3-tap" data-a="goFam">${famCardHtml(m.role, false)}</div>`}
+            ${guestFamRow(m)}
             ${mine ? `<button class="f3-stat" style="margin-top:14px" data-a="gameStats"><span>🎮 Oyun İstatistikleri</span><i>›</i></button>${visBlock()}` : ""}
         </div>
         <div class="f3-pa">${mine ? `<button class="f3-pa-b" style="background:linear-gradient(90deg,#6366f1,#8b5cf6);flex:.6" data-a="openSettings">⚙️ Ayarlar</button>` : `<button class="f3-pa-b" style="background:linear-gradient(90deg,#38bdf8,#22d3ee)" data-a="sendMsg" data-id="${esc(m.id)}">💬 Mesaj Gönder</button>`}<button class="f3-pa-b" style="background:linear-gradient(90deg,#fb7185,#f43f5e)" data-a="gpOpen" data-id="${esc(m.id)}">🎁 ${mine ? "Kendime Hediye" : "Hediye Et"}</button>${m.rmMgr ? `<button class="f3-pa-b" style="background:linear-gradient(90deg,#f59e0b,#ea580c);flex:.8" data-a="rmManage">🛠️ Oda İşlemleri</button>` : ""}</div>`;
@@ -21295,7 +21297,12 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
     /* VIP 10 kullanıcılar korumalıdır: hiç kimse onları odadan atamaz, engelleyemez veya mikrofondan indiremez */
     function vip10Prot(name) { try { if (me && me().name === name) return false; return Number(window.__vipOfName ? window.__vipOfName(name) : 0) >= 10; } catch (e) { return false; } }
     var asRole = null;   /* rol önizleme: null = gerçek rol (oda sahibi) */
-    function myRole() { return cur && cur.mine ? (asRole || "owner") : "member"; }
+    function myRole() {
+        if (cur && cur.mine) return asRole || "owner";
+        /* Başkasının odası: oda sahibinin atadığı admin/yardımcı listesinden (çevrimiçi) gelen rol */
+        var rr = window.__rmRemoteRole;
+        return (cur && rr && rr.key === cur.id && rr.role) || "member";
+    }
     function isStaff() { var r = myRole(); return r === "owner" || r === "admin" || r === "helper"; }
     function roleOf(s) {
         if (s.role) return s.role; if (s.host) return "owner"; if (s.me) return myRole();
@@ -21625,7 +21632,10 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         }
         paint();
     }
-    function saveCfg() { try { localStorage.setItem(CKEY, JSON.stringify(cfg)); } catch (e) {} }
+    function saveCfg() {
+        try { localStorage.setItem(CKEY, JSON.stringify(cfg)); } catch (e) {}
+        try { window.__rmPublishStaff && window.__rmPublishStaff(cfg); } catch (e) {}
+    }
     function logA(x) { if (!cur || !cur.mine) return; cfg.log.unshift({ t: Date.now(), x: (myRole() !== "owner" ? RNAME[myRole()] + ": " : "") + x }); cfg.log = cfg.log.slice(0, 60); saveCfg(); }
     function modeLabel() { var g = window.__rmGetMode ? window.__rmGetMode() : "normal"; return g === "video" ? "Video Odası" : (cfg.mode === "Video Odası" ? "Normal" : cfg.mode); }
     function lvOf() { try { if (window.__rmInfo) return Math.min(10, Math.max(1, window.__rmInfo({ id: "mine", mine: true }).lv)); } catch (e) {} return Math.min(10, Math.max(1, Number((st() || {}).level) || 1)); }
@@ -31623,12 +31633,34 @@ function publishMe(){
   try{var f=window.__sbFam&&window.__sbFam.mine();y.fam=f?{id:String(f.id),name:String(f.name),emblem:String(f.emblem||"🏰"),level:Number(f.level)||1,activity:Number(f.activity)||0,role:String(f.role||"member")}:false}catch(e){console.warn("aile:",e)}
   R("users/"+uid).set(y).catch(function(){return R("users/"+uid).set(x)}).catch(function(){return R("users/"+uid).set(d)}).catch(fail);
 }
+/* Oda sahibinin yetkili listesini çevrimiçi yayınla ve başkasının odasında kendi rolünü belirle */
+var staffRef=null;
+function watchRemoteStaff(key){
+  if(staffRef){staffRef.off();staffRef=null}
+  window.__rmRemoteRole=null;
+  if(!key||!uid)return;
+  staffRef=R("rooms/"+key+"/staff");
+  staffRef.on("value",function(s){
+    var v=s.val()||{},role=null;
+    if(Object.values(v.admins||{}).some(function(x){return x&&x.u===uid}))role="admin";
+    else if(Object.values(v.helpers||{}).some(function(x){return x&&x.u===uid}))role="helper";
+    window.__rmRemoteRole={key:key,role:role};
+  },function(e){console.warn("staff:",e)});
+}
+window.__rmPublishStaff=function(c){
+  if(!c)return;
+  connect().then(function(){
+    var pick=function(x){var o=UO[x.name];return {n:String(x.name||"").slice(0,30),u:o&&o._k?String(o._k):null}};
+    return R("rooms/u_"+uid+"/staff").set({admins:(c.admins||[]).map(pick),helpers:(c.helpers||[]).map(pick)});
+  }).catch(function(e){console.warn("staff publish:",e)});
+};
 function leaveRoom(){
   if(roomOff){roomOff();roomOff=null}
   if(seatOff){seatOff();seatOff=null}
   dropSeat();seatMap={};roomUsers={};
   Object.keys(peers).forEach(dropPeer);stopMic();
   if(pres){pres.onDisconnect().cancel();pres.remove();pres=null}
+  watchRemoteStaff(null);
   roomKey=null;
 }
 function roomTick(){
@@ -31642,6 +31674,7 @@ function roomTick(){
   }
   leaveRoom();if(!key)return;
   roomKey=key;
+  watchRemoteStaff(st.mine?null:key);
   pres=R("rooms/"+key+"/users/"+uid);
   pres.onDisconnect().remove();
   presData={id:myId,name:st.me.name,emoji:String(st.me.emoji||"👤").slice(0,16),g:me().g};
