@@ -3023,7 +3023,7 @@ window.envCoverAdd=function(i){var a=window.envCoverOwned();if(a.indexOf(i)<0)a.
                 <input id="friend-id-input" type="text" placeholder="Oyuncu ID gir..." class="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500">
                 <button onclick="sbAddById()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black active:scale-95 transition">Ekle</button>
             </div>
-            
+            <button id="kiy-btn" class="mx-3 mt-3 py-3 rounded-xl bg-emerald-600 text-white text-sm font-black">🚦 Kırmızı Işık, Yeşil Işık oyna</button>
             <div id="online-players-list" class="p-4 space-y-2.5 overflow-y-auto no-scrollbar flex-1"></div>
         </div>
     </div>
@@ -3477,7 +3477,7 @@ window.envCoverAdd=function(i){var a=window.envCoverOwned();if(a.indexOf(i)<0)a.
                 <details class="st-acc">
                     <summary><span class="st-ic">🔐</span><b>Özel Hesap Şifresi</b><i>›</i></summary>
                     <div class="st-in">
-                        <p class="st-note">Şifreyi girince tüm özellikler son seviyeye açılır (Lv.100, VIP 10, tüm araba ve hediyeler).</p>
+                        <p class="st-note">Şifreyi girince tüm özellikler son seviyeye açılır (Lv.100, VIP 10, Aile Lv.11, tüm araba ve hediyeler).</p>
                         <div class="st-pw">
                             <input id="secret-pass-input" type="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Şifreyi giriniz...">
                             <button onclick="unlockFullAccount('secret-pass-input')" class="st-btn pri">Giriş</button>
@@ -3521,7 +3521,7 @@ window.envCoverAdd=function(i){var a=window.envCoverOwned();if(a.indexOf(i)<0)a.
             </div>
             <div class="p-4 space-y-3">
                 <p class="text-xs text-slate-600 leading-relaxed">
-                    Hesap şifresini girince her şey son seviye olur: <strong>999.999.999 Altın</strong>, <strong>Lv.100</strong>, <strong>👑 Taç 3 Cazibe</strong> (750.000.000), <strong>VIP 10 Kırmızı Işık</strong>, tüm arabalar, çerçeveler, hediyeler ve Katili Bul kıyafetleri.
+                    Hesap şifresini girince her şey son seviye olur: <strong>999.999.999 Altın</strong>, <strong>Lv.100</strong>, <strong>👑 Taç 3 Cazibe</strong> (750.000.000), <strong>VIP 10 Kırmızı Işık</strong>, <strong>Aile Lv.11</strong>, tüm arabalar, çerçeveler, hediyeler ve Katili Bul kıyafetleri.
                 </p>
                 <input id="direct-pass-input" type="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Şifreyi yazın..." class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-red-500">
                 <div class="grid grid-cols-2 gap-2 pt-1">
@@ -3863,7 +3863,6 @@ window.envCoverAdd=function(i){var a=window.envCoverOwned();if(a.indexOf(i)<0)a.
         } catch (e) { }
     }
 
-    DEFAULT_RIVAL_FAMILIES.length = 0;
     const DEFAULT_STATE = {
         username: "Yeni kullanıcı",
         avatar: "👤",
@@ -6108,6 +6107,7 @@ window.envCoverAdd=function(i){var a=window.envCoverOwned();if(a.indexOf(i)<0)a.
         activeState.coins = Math.max(Number(activeState.coins || 0), 999999999);
         activeState.charm = Math.max(Number(activeState.charm || 0), CHARM_TIERS[CHARM_TIERS.length - 1].min);
         activeState.level = 100;
+        activeState.familyActivity = Math.max(Number(activeState.familyActivity || 0), 7500000);
         try {
             const prof = JSON.parse(localStorage.getItem("seiboAmongProfile") || "null") || {};
             prof.owned = ["cap", "party", "phones", "top", "cowboy", "crown", "shades", "hearts", "bag", "cape", "wings"];
@@ -6126,6 +6126,13 @@ window.envCoverAdd=function(i){var a=window.envCoverOwned();if(a.indexOf(i)<0)a.
                 activeState.giftWall[g.id] = { name: g.name, icon: g.icon, count: 1 };
             }
         });
+
+        if (!activeState.family) {
+            activeState.family = JSON.parse(JSON.stringify(DEFAULT_FAMILY_DATA));
+        }
+        activeState.family.level = 11;
+        activeState.family.activity = Math.max(Number(activeState.family.activity || 0), 63750000);
+        activeState.family.vault = Math.max(Number(activeState.family.vault || 0), 16000000);
 
         state = activeState;
         window.state = state;
@@ -6527,7 +6534,7 @@ window.envCoverAdd=function(i){var a=window.envCoverOwned();if(a.indexOf(i)<0)a.
             bio: `${f.name} profili`
         }));
         if (friendList.length === 0) {
-            listEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Henüz arkadaşın yok. ID ile oyuncu ekleyebilirsin.</div>`;
+            listEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Bot oyuncu listesi kaldırıldı. ID ile oyuncu ekleyebilirsin.</div>`;
             return;
         }
         listEl.innerHTML = friendList.map(p => `
@@ -14079,7 +14086,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         maint();
         if (!F2.tasks.login) bump("login", 1);
     };
-    const addApplicant = () => { return;
+    const addApplicant = () => {
         if (F2.joinMode === "closed") return;
         const b = mkBot();
         const used = new Set(F2.roster.concat(F2.applicants, F2.shopMembers || []).map(x => x.name));
@@ -14091,7 +14098,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         } else if (F2.applicants.length < 20) F2.applicants.push({ id: b.id, name: b.name, avatar: b.avatar, charm: b.charm, bot: b, at: Date.now() });
     };
     /* 7/24: oyun kapalıyken geçen süre, açılınca telafi edilir (her 10 dakika = 1 tur, en fazla son 24 saat) */
-    const sim = () => { return;
+    const sim = () => {
         const now = Date.now(); if (!F2.lastSim) { F2.lastSim = now; return; }
         const gap = now - F2.lastSim, n = Math.min(144, Math.floor(gap / 600000)); if (n <= 0) return;
         const span = Math.min(gap, 864e5); F2.lastSim = now;
@@ -14151,7 +14158,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         }
     };
     /* Gelen baskın: kim saldırdı, ne alındı kaydedilir (Çal Geçmişi) */
-    const raidIn = (rv, retal, quiet) => { return;
+    const raidIn = (rv, retal, quiet) => {
         const by = pick(BOT_NAMES) + (Math.random() < 0.5 ? "" : rnd(1, 99)); let kind = "empty", amt = 0; const fd = txt => feed(rv.name, txt, undefined, { by, fid: rv.id });
         if (F2.shieldVal > 0) { amt = Math.min(F2.shieldVal, rnd(1, 4)); F2.shieldVal -= amt; kind = "shield"; fd(`ailesinden ${by} bize saldırdı! Koruma kalkanı ${amt} azaldı (kalan: ${fmt(F2.shieldVal)})`); }
         else { const lost = Math.min(Math.floor(Number(state.family.vault || 0) * 0.03), 3000); if (lost > 0) { state.family.vault -= lost; amt = lost; kind = "fund"; fd(`ailesinden ${by} kalkansız hazinemizden ${fmt(lost)} Aile Fonu çaldı!`); } else fd(`ailesinden ${by} saldırdı ama hazinede alınacak fon yoktu`); }
@@ -14243,29 +14250,6 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         if (F2.applicants.length > before) { toast(`📥 Yeni aile başvurusu: ${F2.applicants[F2.applicants.length - 1].name}`); }
         try { render(); rePage("fam2-apps"); } catch (e) {}
     }, 2000);
-    window.__sbFam = {
-        mine: () => { const f = state.family; if (!f || !f.id || !ensureQuiet()) return null; return { id: String(f.id), name: f.name, slogan: f.slogan || "", emblem: f.emblem || "🏰", level: Number(f.level) || 1, activity: Number(f.activity) || 0, vault: Math.floor(Number(f.vault) || 0), shields: Math.floor(Number(F2.shieldVal) || 0), role: myRole() }; },
-        raided: (fromName, by) => {
-            if (!state.family || !ensureQuiet()) return null;
-            let kind = "empty", amt = 0;
-            if (F2.shieldVal > 0) { F2.shieldVal -= 1; kind = "shield"; amt = 1; feed(fromName, `ailesinden ${by} bize saldırdı! Koruma kalkanı 1 azaldı`); }
-            else { amt = Math.min(Math.floor(Number(state.family.vault || 0) * 0.1), 5000); if (amt > 0) { state.family.vault -= amt; kind = "fund"; feed(fromName, `ailesinden ${by} hazinemizden ${fmt(amt)} Aile Fonu çaldı!`); } }
-            save(); try { saveToLocalStorage(); syncUI(); render(); } catch (e) {}
-            return { kind, amt };
-        },
-        raidResult: (famName, kind, amt) => {
-            if (!state.family || !ensureQuiet()) return;
-            if (kind === "fund") { state.family.vault = Number(state.family.vault || 0) + amt; toast(`🏴‍☠️ ${famName} ailesinden ${fmt(amt)} 👛 çalındı!`); }
-            else if (kind === "shield") toast(`🛡️ ${famName} ailesinin kalkanını kırdın`);
-            else toast(`ℹ️ ${famName} ailesinin hazinesi boştu`);
-            pushLog("raidLog", { id: "r" + Date.now().toString(36), t: Date.now(), dir: "out", fam: famName, famId: "", by: myName(), kind: kind === "shield" ? "shield" : "fund", amt, retal: "no" });
-            save(); try { saveToLocalStorage(); syncUI(); render(); } catch (e) {}
-        },
-        join: id => { if (state.family && String(state.family.id) === String(id)) return true; joinOk(id); return !!state.family && String(state.family.id) === String(id); },
-        list: arr => { const mine = state.family && String(state.family.id); state.rivalFamilies = arr.filter(f => f.id !== mine).map(f => ({ id: f.id, name: f.name, slogan: f.slogan || "", emblem: f.emblem || "🏰", level: f.level || 1, activity: f.activity || 0, vault: f.vault || 0, shields: f.shields || 0, real: 1 })); },
-        members: arr => { if (!F2) return; const old = {}; F2.roster.forEach(m => { old[m.id] = m; }); F2.roster = arr.map(x => Object.assign({ wk: 0, tot: 0, awk: 0, atot: 0, charm: 0, joined: Date.now() }, old[x.id], { id: x.id, name: x.name, avatar: x.avatar || "🧑", role: x.role || "member" })); save(); },
-        msg: (name, text, t) => { if (!F2) return; if (F2.chat.some(m => m.t === t && m.name === name)) return; F2.chat.push({ name, text, t }); if (F2.chat.length > 80) F2.chat.shift(); save(); try { render(); } catch (e) {} }
-    };
     const ensureQuiet = () => { if (F2 && F2.famId === state.family.id) return true; return ensure(); };
     /* Yetkili üyeler (Lider / Lider Yrd. / Admin) başvuruları birkaç saniye içinde onaylar ya da reddeder */
     setInterval(() => {
@@ -14408,7 +14392,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     };
 
     /* Dünya Anları: son 7 günün olayları (her gün için sabit tohumlu, yenilemede değişmez) */
-    const worldEvents = () => { return [];
+    const worldEvents = () => {
         const rv = state.rivalFamilies || [], out = [];
         const nm = BOT_NAMES.concat(["Mert", "Selin", "Baran", "Zeynep", "Ege", "Asya"]);
         const now = Date.now(), t0 = new Date(new Date().toDateString()).getTime();
@@ -14731,12 +14715,6 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     const doSteal = id => {
         const r = (state.rivalFamilies || []).find(x => x.id === id); if (!r) return;
         if (Number(state.family.raiders || 0) <= 0) return toast("⚠️ Çalma Aletin yok! Aile Mağazası'ndan alabilirsin.");
-        if (r.real) {
-            state.family.raiders -= 1; save(); syncUI();
-            window.__sbNet.raid(r.id, { fam: String(state.family.id), famName: state.family.name });
-            toast(`🏴‍☠️ ${r.name} ailesine baskın gönderildi. Lideri online olunca sonuç gelecek.`);
-            try { stealSheet(); } catch (e) {} return;
-        }
         if (Number(r.vault || 0) <= 0 && !chestN(r)) return toast(`⚠️ ${r.name} ailesinin fonu bitti, çalınacak bir şey yok!`);
         state.family.raiders -= 1;
         const ent = { id: "r" + Date.now().toString(36) + rnd(10, 99), t: Date.now(), dir: "out", fam: r.name, famId: r.id, by: myName(), kind: "fund", amt: 0, retal: "wait" };
@@ -14793,7 +14771,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         { id: "act", t: "💗 Aile Aktifliği +500", c: 100 }
     ];
     const MEM_F = 120, MEM_G = 6000;
-    const shopMembers = () => { return [];
+    const shopMembers = () => {
         if (F2.shopDay !== dayStr() || !Array.isArray(F2.shopMembers) || F2.shopMembers.length < 3) { F2.shopDay = dayStr(); F2.shopMembers = [mkBot(), mkBot(), mkBot()]; save(); }
         return F2.shopMembers;
     };
@@ -15241,7 +15219,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     const chatSendOld = () => {
         const i = $("f2-in"), v = i ? i.value.trim() : ""; if (!v) return;
         F2.chat.push({ name: myName(), text: v, me: 1, t: Date.now() });
-        const bot = null;
+        const bot = pick(F2.roster);
         if (bot) setTimeout(() => { if (!F2) return; F2.chat.push({ name: bot.name, text: pick(["Harika! 🔥", "Kapsülleri çevirelim 🎰", "Görevleri yaptın mı?", "Hazineye bağış yapalım 💪", "Aile en iyisi ❤️", "Bugün aktiflik yüksek!"]), t: Date.now() }); save(); if ($("f2-chatbox")) chatSheet(); }, 1100);
         if (F2.chat.length > 60) F2.chat.splice(0, F2.chat.length - 60);
         save(); chatSheet();
@@ -15379,7 +15357,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
             const a = APPS[id]; if (!a || a.st !== "wait" || Date.now() < a.at) return;
             const r = (state.rivalFamilies || []).find(x => x.id === id); ch = true;
             if (!r) { delete APPS[id]; return; }
-            if (true) { a.st = "ok"; toast(`🎉 ${r.name} başvurunu kabul etti! Aileye katılabilirsin.`); } else { a.st = "no"; a.t = Date.now(); toast(`❌ ${r.name} başvurunu reddetti.`); }
+            if (a.win) { a.st = "ok"; toast(`🎉 ${r.name} başvurunu kabul etti! Aileye katılabilirsin.`); } else { a.st = "no"; a.t = Date.now(); toast(`❌ ${r.name} başvurunu reddetti.`); }
         });
         if (ch) { saveApps(); try { rePage("fam2-join"); rePage("fam2-fv"); } catch (e) {} }
     }, 2000);
@@ -15424,7 +15402,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         };
         ensure();
         const n = rivMembers(r); /* Ailenin vitrinde gösterilen üye sayısı (sen dahil) aynen korunur: n-1 üye + sen = n */
-        for (let k = 0; k < 0; k++) {
+        for (let k = 0; k < n - 1; k++) {
             const m = mkBot(k === 0 ? "leader" : k === 1 && n > 4 ? "coleader" : k <= 3 && n > 6 ? "admin" : "member");
             m.tot = rnd(2000, 90000); m.wk = rnd(0, Math.floor(m.tot / 5)); m.atot = rnd(1000, 60000); m.awk = rnd(0, Math.floor(m.atot / 4));
             F2.roster.push(m);
@@ -15443,69 +15421,40 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     const RK = { t: "charm", p: "week", cg: "all" }, RK_FIG = {};
     const RK_NAMES = ["Aras", "Mira", "Deniz", "Kaan", "Elif", "Yiğit", "Melis", "Toprak", "Naz", "Bora", "Ceren", "Emir", "Işıl", "Tuna", "Derya", "Ece", "Arda", "Zeynep", "Mert", "Selin", "Efe", "Duru", "Kerem", "Lara", "Barış", "Ada", "Onur", "İpek", "Can", "Sude", "Ozan", "Asya", "Berk", "Nehir", "Umut", "Defne", "Alp", "Ela", "Cem", "Yaren", "Hakan", "Burcu", "Murat", "Gizem", "Serkan", "Pelin", "Tolga", "Sevgi", "Kemal", "Aylin"];
     const RK_AV = ["🦊", "🐼", "🦁", "🐯", "🐸", "🐵", "🦄", "🐙", "🐧", "🦉", "😎", "👑", "🌟", "🧑", "👩", "🐺", "🦅", "🐉"];
-    const rkPlayers = () => (window.__sbPlayers || []).map(p => ({ key: p.key, n: p.name, av: p.avatar || "🧑", ph: p.ph || "", charm: p.charm || 0, vipLv: p.vip || 0, vipTot: p.vipTot || 0, rk: p.rk || {}, ch: p.ch || null }));
+    const rkPlayers = () => {
+        let sd = 777331; const r = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
+        const wk = weekStr();
+        return RK_NAMES.map((n, i) => {
+            const nm = n + (i % 3 === 0 ? "" : String(10 + Math.floor(r() * 89)));
+            const top = Math.pow(r(), 2.2);
+            const charm = Math.floor(top * 900000000) + Math.floor(r() * 50000);
+            const vipLv = Math.min(10, Math.floor(Math.pow(r(), 1.6) * 11));
+            const vipTot = vipLv * 900000 + Math.floor(r() * 800000);
+            const h = hash(nm + wk);
+            return { n: nm, av: RK_AV[Math.floor(r() * RK_AV.length)], charm, wCharm: Math.floor(charm * ((h % 40) / 400) + (h % 90000)), vipLv, vipTot, wVip: Math.floor(vipTot * (((h >> 5) % 35) / 300) + ((h >> 3) % 40000)) };
+        });
+    };
     /* Haftalık değerler: hafta başındaki değer ile şimdiki değer farkı */
     const rkDk = back => { const d = new Date(); d.setDate(d.getDate() - back); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
-    /* ===== Online sıralama: herkes kendi puanını yayınlar, listede yalnızca gerçek oyuncular ===== */
-    const rkNum = v => { v = Number(v); return isFinite(v) && v > 0 ? Math.floor(v) : 0; };
-    const rkStr = v => String(v == null ? "" : v).replace(/[<>"'&]/g, "").slice(0, 60);
-    const rkList = v => Object.values(v || {}).filter(Boolean);
-    const rkImg = (ph, emo) => ph ? `<img src="${esc(ph)}" alt="">` : esc(emo || "🧑");
-    const rkSort = rows => rows.sort((a, b) => b.v - a.v || (a.me ? -1 : b.me ? 1 : 0));
-    const rkMyName = () => state.username || "Sen";
     /* geçmiş bir günün sıralaması (charm / vip) */
     const rkPast = back => {
-        const k = rkDk(back), f = RK.t === "charm" ? "c" : "v", mine = (state.rkHist || {})[k] || {};
-        const ps = rkPlayers().map(p => ({ n: p.n, av: rkImg(p.ph, p.av), img: p.ph ? 1 : 0, emo: p.av, lv: p.vipLv, charm: p.charm, sub: f === "c" ? "" : "VIP " + p.vipLv, v: rkNum(((p.rk.h || {})[k] || {})[f]) })).filter(r => r.v > 0);
-        if (rkNum(mine[f])) ps.push({ n: rkMyName(), av: meAv(), img: 1, me: 1, lv: Math.min(10, Number(state.vipLevel || 0)), sub: "Sen", v: rkNum(mine[f]) });
-        return rkSort(ps);
-    };
-    /* bu cihazın sıralamaya yayınladığı değerler */
-    window.__rkMine = () => {
-        rkTrack(); rkTrack2();
-        const wk = weekStr(), dk = dayStr(), W = state.rkWeek || {}, D = state.rkDay || {}, W2 = state.rkWeek2 || { g: {} };
-        const c = Number(state.charm || 0), v = Number(state.vipSpendAccumulator || 0), H = state.rkHist || {};
-        const o = { wk, dk, wc: rkNum(c - W.c0), wv: rkNum(v - W.v0), dc: rkNum(c - D.c0), dv: rkNum(v - D.v0), h: {} };
-        Object.keys(H).sort().slice(-31).forEach(k => { o.h[k] = { c: rkNum(H[k].c), v: rkNum(H[k].v) }; });
-        const cp = state.couple;
-        if (cp && cp.id) o.cp = { n: rkStr(cp.name), r: rkStr(window.__rgCurRingId ? window.__rgCurRingId() : "silver"), love: rkNum(cp.love), w: rkNum(Number(cp.love || 0) - (W2.l0 == null ? Number(cp.love || 0) : W2.l0)) };
-        const base = W2.b || (W2.b = {});
-        o.bf = ((state.bf && state.bf.list) || []).slice(0, 10).map(b => { const a = Number(b.aff || 0); if (base[b.name] == null || a < base[b.name]) base[b.name] = a; return { n: rkStr(b.name), r: rkStr(b.rel), a: rkNum(a), w: rkNum(a - base[b.name]) }; });
-        const ci = window.__charInfo ? window.__charInfo() : null;
-        if (ci) o.ch = { v: rkNum(ci.v), n: rkNum(ci.n), w: rkNum(ci.v - (W2.cv0 == null ? ci.v : W2.cv0)) };
-        o.g = (window.__dmGroupRows ? window.__dmGroupRows() : []).filter(g => g.netId).slice(0, 20).map(g => ({ id: rkStr(g.netId), n: rkStr(g.name), x: rkNum(g.exp), w: rkNum(g.exp - (W2.g[g.id] == null ? g.exp : W2.g[g.id])), m: rkNum(g.n), l: rkNum(g.lv) }));
-        /* odam: toplam hediye puanı + bu hafta / bugün artışı */
-        const ex = window.__sbExp && window.__sbMyKey ? window.__sbExp[window.__sbMyKey] : undefined;
-        if (ex !== undefined) {
-            const R = state.rkRoom || (state.rkRoom = {});
-            if (R.wk !== wk) { R.wk = wk; R.w0 = ex; } if (R.dk !== dk) { R.dk = dk; R.d0 = ex; }
-            let info = null; try { info = window.__rmInfo({ id: "mine", mine: true }); } catch (e) {}
-            let room = null; try { room = (window.__rmRankRows ? window.__rmRankRows(false) : []).find(x => x.me); } catch (e) {}
-            if (ex > 0 && room) o.rm = { n: rkStr(room.n), t: rkNum(ex / 10), w: rkNum((ex - R.w0) / 10), d: rkNum((ex - R.d0) / 10), l: rkNum(info && info.lv) };
-        }
-        /* aile sıralamasını liderin cihazı yayınlar */
-        const fm = state.family;
-        if (fm && window.__sbFam && (window.__sbFam.mine() || {}).role === "leader") {
-            const a = Number(fm.activity || 0), F = state.rkFam && state.rkFam.id === fm.id ? state.rkFam : (state.rkFam = { id: fm.id });
-            if (F.wk !== wk) { F.wk = wk; F.w0 = a; } if (F.dk !== dk) { F.dk = dk; F.d0 = a; }
-            o.fam = { id: rkStr(fm.id), n: rkStr(fm.name), e: rkStr(fm.emblem || "👑"), l: rkNum(fm.level) || 1, a: rkNum(a), w: rkNum(a - F.w0), d: rkNum(a - F.d0) };
-        }
-        return o;
+        const k = rkDk(back), c = RK.t === "charm", mine = (state.rkHist || {})[k] || { c: 0, v: 0 };
+        const all = rkPlayers(), top = Math.max(...all.map(p => c ? p.wCharm : p.wVip));
+        const rnd = t => { let h = 2166136261; for (const ch of t) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); h = Math.imul(h ^ (h >>> 15), 2246822507); return ((h ^ (h >>> 13)) >>> 0) / 4294967296; };
+        const ps = all.map(p => ({ n: p.n, av: esc(p.av), emo: p.av, lv: p.vipLv, charm: p.charm, sub: c ? "" : "VIP " + p.vipLv, v: Math.floor((c ? p.wCharm : p.wVip) * 0.05 + top * 0.3 * rnd(k + p.n)) }));
+        const mv = c ? mine.c : mine.v;
+        if (mv > 0) ps.push({ n: state.username || "Sen", av: meAv(), img: 1, me: 1, lv: Math.min(10, Number(state.vipLevel || 0)), sub: "Sen", v: mv });
+        return ps.sort((a, b) => b.v - a.v);
     };
     /* yakın arkadaş çiftleri */
     const rkBff = () => {
-        const wkp = RK.p !== "all", EM = { abi: "🥊", abla: "🎀", kanka: "🎀", dost: "🍀", sirdas: "🧩", cirak: "🧩" }, seen = {}, mineNames = {};
-        const rows = [], mine = window.__rkMine().bf;
-        ((state.bf && state.bf.list) || []).forEach((b, i) => {
-            const m = mine[i] || {}; mineNames[b.name] = 1;
-            rows.push({ n: rkMyName() + " & " + b.name, pr: 1, na: rkMyName(), nb: b.name, pa: meAv(), pb: b.photo ? `<img src="${esc(b.photo)}" alt="">` : "<span>" + esc(b.avatar || "🧑") + "</span>", em: EM[b.rel] || "💞", nop: 1, me: 1, v: rkNum(wkp ? m.w : m.a) });
+        const wkp = RK.p !== "all", w = state.rkWeek2 || (state.rkWeek2 = { k: weekStr(), l0: null, g: {} }), base = w.b || (w.b = {}), EM = ["🎀", "🍀", "🧩", "🥊"];
+        const rows = rkPairs().map((p, i) => ({ n: p.a + " & " + p.b, pr: 1, na: p.a, nb: p.b, pa: "<span>" + RK_AV[hash(p.a + "y") % RK_AV.length] + "</span>", pb: "<span>" + RK_AV[hash(p.b + "z") % RK_AV.length] + "</span>", em: EM[hash(p.n) % 4], nop: 1, v: wkp ? Math.floor(p.w * rkPace(rkWf(), p.n + "bf") / 3) : Math.floor(p.base * rkGrow(p.n) / 3) }));
+        ((state.bf && state.bf.list) || []).forEach(b => {
+            const a = Number(b.aff || 0); if (base[b.name] == null || a < base[b.name]) base[b.name] = a;
+            rows.push({ n: (state.username || "Sen") + " & " + b.name, pr: 1, na: state.username || "Sen", nb: b.name, pa: meAv(), pb: b.photo ? `<img src="${esc(b.photo)}" alt="">` : "<span>" + esc(b.avatar || "🧑") + "</span>", em: { abi: "🥊", abla: "🎀", kanka: "🎀", dost: "🍀", sirdas: "🧩", cirak: "🧩" }[b.rel] || "💞", nop: 1, me: 1, v: wkp ? a - base[b.name] : a });
         });
-        rkPlayers().forEach(p => rkList(p.rk.bf).forEach(b => {
-            const nb = rkStr(b.n), key = [p.n, nb].sort().join("|"); if (!nb || (nb === rkMyName() && mineNames[p.n])) return;
-            const v = rkNum(wkp ? (p.rk.wk === weekStr() ? b.w : 0) : b.a); if (!v || (seen[key] && seen[key].v >= v)) return;
-            seen[key] = { n: p.n + " & " + nb, pr: 1, na: p.n, nb, pa: rkImg(p.ph, p.av), pb: "<span>🧑</span>", em: EM[b.r] || "💞", nop: 1, v };
-        }));
-        return { rows: rkSort(rows.concat(Object.values(seen))), unit: "💞", fmtv: x => rkf(x), noMe: !rows.length };
+        return { rows: rows.sort((a, b) => b.v - a.v || (a.me ? -1 : b.me ? 1 : 0)), unit: "💞", fmtv: x => rkf(x), noMe: !rows.some(r => r.me) };
     };
     const rkTrack = () => {
         try {
@@ -15530,7 +15479,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     };
     setInterval(rkTrack2, 5000); setTimeout(rkTrack2, 1800);
     const RK_GNAMES = ["Gece Kuşları", "Oyun Kardeşliği", "Sohbet Meclisi", "Kahve Molası", "Yıldız Takımı", "Neşeli Dostlar", "Tank Ustaları", "UNO Severler", "Müzik Kulübü", "Gezginler", "Siro Fanları", "Çılgın Ekip", "Mahalle Çocukları", "Kitap Kurtları", "Altın Avcıları", "Bilgi Yarışı", "Uzay Mürettebatı", "Futbol Sevenler", "Akşam Çayı", "Pembe Rüya", "Kral Ailesi", "Fırtına", "Arkadaşlık Köprüsü", "Tatlı Rüyalar", "Gökkuşağı", "Dağ Çocukları", "Deniz Yıldızı", "Mavi Rüzgar", "Kara Şimşek", "Altın Kalpler", "Sevda Bahçesi", "Gül Kokusu", "Efsane Takım", "Sessiz Gece", "Kuzey Yıldızı", "Şen Kahkaha", "Işık Hırsızları", "Rüya Avcıları", "Mor Bulutlar", "Tatlı Kaçamak", "Gün Batımı", "Kanka Grubu", "Kıvılcım", "Lale Devri", "Bozkurtlar", "Neşe Kaynağı", "Bahar Esintisi", "Gizemli Ekip", "Dostluk Ateşi", "Cumartesi Gecesi"];
-    const rkPairs = () => { return [];
+    const rkPairs = () => {
         let sd = 551133; const r = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; }; const wk = weekStr(), seen = {}, out = [];
         for (let i = 0; i < 600 && out.length < 50; i++) {
             const a = RK_NAMES[(i * 7) % RK_NAMES.length], b = RK_NAMES[(i * 7 + 13 + i) % RK_NAMES.length]; if (a === b) continue;
@@ -15540,7 +15489,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         }
         return out;
     };
-    const rkGroups = () => { return [];
+    const rkGroups = () => {
         let sd = 998877; const r = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; }; const wk = weekStr(), AVS = ["👥", "🎮", "🎵", "⭐", "🔥", "🌙", "🎉"];
         return RK_GNAMES.map(n => { const base = Math.floor(Math.pow(r(), 2) * 3000000) + 5000, h = hash(n + wk); return { n, av: AVS[Math.floor(r() * AVS.length)], mem: 8 + Math.floor(r() * 90), base, w: Math.floor(base * ((h % 40) / 400) + (h % 7000)) }; });
     };
@@ -15551,63 +15500,47 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         if (RK.t === "fam" && RK.p === "day") RK.p = "week";
         if (RK.t === "bff") return rkBff();
         if (RK.p === "yday" || RK.p === "stars") return { rows: rkPast(1), unit: RK.t === "charm" ? "💖" : "👑", fmtv: x => rkf(x), noMe: true };
-        const per = RK.p, wk = per !== "all", dy = per === "day", my = window.__rkMine(), P = rkPlayers();
-        const cur = p => dy ? p.rk.dk === dayStr() : p.rk.wk === weekStr();
-        const meRow = x => Object.assign({ n: rkMyName(), av: meAv(), me: 1, img: 1, lv: Math.min(10, Number(state.vipLevel || 0)) }, x);
+        const per = RK.p, wk = per !== "all", dy = per === "day", me = { n: state.username || "Sen", av: meAv(), me: 1, img: 1, lv: Math.min(10, Number(state.vipLevel || 0)) };
+        const dF = n => 0.05 + (hash(n + dayStr()) % 26) / 100;
         if (RK.t === "chr") {
-            const draw = (look, girl) => window.__charSvg ? window.__charSvg(look, girl) : "";
-            let rows = P.filter(p => p.ch && p.rk.ch).map(p => ({ n: p.n, av: rkImg(p.ph, p.av), emo: p.av, charm: p.charm, lv: p.vipLv, gen: p.ch.girl ? "f" : "m", fig: draw(p.ch.look, p.ch.girl), sub: "👕 " + rkNum(p.rk.ch.n) + " parça", v: wk ? (cur(p) ? rkNum(p.rk.ch.w) : 0) : rkNum(p.rk.ch.v) }));
-            if (wk) rows = rows.filter(r => r.v > 0);
+            rkTrack2(); const w3 = state.rkWeek2 || {}, wkc = per !== "all", ci = window.__charInfo ? window.__charInfo() : null, fig = (k, look, girl) => (RK_FIG[k] = RK_FIG[k] || (window.__charSvg ? window.__charSvg(look, girl) : ""));
+            let rows = rkPlayers().map(p => { const o = window.__charFor ? window.__charFor(p.n) : { look: {}, girl: false, v: 0, n: 0 };
+                return { n: p.n, av: esc(p.av), emo: p.av, charm: p.charm, lv: p.vipLv, gen: o.girl ? "f" : "m", fig: fig(p.n, o.look, o.girl), sub: "👕 " + o.n + " parça", v: wkc ? Math.floor(o.v * (((hash(p.n + weekStr()) % 28) + 2) / 100) * rkPace(rkWf(), p.n)) : o.v }; });
             const mc = window.__charMine ? window.__charMine() : null;
-            if (my.ch && mc) rows.push(meRow({ gen: mc.girl ? "f" : "m", fig: draw(mc.look, mc.girl), sub: "👕 " + my.ch.n + " parça", v: wk ? my.ch.w : my.ch.v }));
+            if (ci && mc) rows.push({ n: state.username || "Sen", av: meAv(), img: 1, me: 1, lv: Math.min(10, Number(state.vipLevel || 0)), gen: mc.girl ? "f" : "m", fig: window.__charSvg(mc.look, mc.girl), sub: "👕 " + ci.n + " parça", v: wkc ? Math.max(0, ci.v - (w3.cv0 == null ? ci.v : w3.cv0)) : ci.v });
             if (RK.cg === "m" || RK.cg === "f") rows = rows.filter(r => r.gen === RK.cg);
-            return { rows: rkSort(rows), unit: "👗", fmtv: x => rkf(x), noMe: !(my.ch && mc) };
+            return { rows: rows.sort((a, b) => b.v - a.v || (a.me ? -1 : b.me ? 1 : 0)), unit: "👗", fmtv: x => rkf(x), noMe: !ci };
         }
-        if (RK.t === "pair") {
-            const c = state.couple, has = !!(c && c.id), seen = {}, rows = [];
-            P.forEach(p => {
-                const q = p.rk.cp; if (!q) return;
-                const nb = rkStr(q.n), key = [p.n, nb].sort().join("|"); if (!nb || (has && p.n === c.name && nb === rkMyName())) return;
-                const love = rkNum(q.love), v = wk ? (cur(p) ? rkNum(q.w) : 0) : love; if (!v || (seen[key] && seen[key].v >= v)) return;
-                seen[key] = { n: p.n + " ❤ " + nb, pr: 1, na: p.n, nb, pa: rkImg(p.ph, p.av), pb: "<span>🧑</span>", rid: rkStr(q.r), av: "💞", nop: 1, sub: "Lv." + Math.floor(love / 10000), v };
-            });
-            if (has) rows.push({ n: rkMyName() + " ❤ " + c.name, pr: 1, na: rkMyName(), nb: c.name, pa: meAv(), pb: (c.photo || /^(data:image|https?:|blob:)/.test(String(c.avatar || ""))) ? `<img src="${esc(c.photo || c.avatar)}" alt="">` : "<span>" + esc(c.avatar || "🧑") + "</span>", rid: my.cp.r, av: "💞", nop: 1, me: 1, sub: "Lv." + Math.floor(my.cp.love / 10000) + " • Senin çiftin", v: wk ? my.cp.w : my.cp.love });
-            return { rows: rkSort(rows.concat(Object.values(seen))), unit: "💞", fmtv: x => rkf(x), noMe: !has };
-        }
-        if (RK.t === "grp") {
-            const W2 = state.rkWeek2 || { g: {} }, mine = window.__dmGroupRows ? window.__dmGroupRows() : [], own = {}, seen = {};
-            mine.forEach(g => { if (g.netId) own[rkStr(g.netId)] = 1; });
-            P.forEach(p => rkList(p.rk.g).forEach(g => {
-                const id = rkStr(g.id), v = wk ? (cur(p) ? rkNum(g.w) : 0) : rkNum(g.x); if (!id || own[id] || !v || (seen[id] && seen[id].v >= v)) return;
-                seen[id] = { n: rkStr(g.n), av: "👥", ge: "👥", nop: 1, grp: 1, mem: rkNum(g.m), ex: rkNum(g.x), glv: rkNum(g.l) || 1, sub: rkNum(g.m) + " üye", v };
-            }));
-            const rows = mine.map(g => ({ grp: 1, gid: g.id, glv: g.lv, n: g.name, av: String(g.avatar || "").indexOf("data:image") === 0 ? `<img src="${esc(g.avatar)}" alt="">` : esc(g.avatar || "👥"), nop: 1, me: 1, sub: g.n + " üye • Lv." + g.lv + " • Senin grubun", v: wk ? rkNum(g.exp - (W2.g[g.id] == null ? g.exp : W2.g[g.id])) : rkNum(g.exp) }));
-            return { rows: rkSort(rows.concat(Object.values(seen))), unit: "⭐", fmtv: x => rkf(x), noMe: !mine.length };
+        if (RK.t === "pair" || RK.t === "grp") {
+            rkTrack2(); const w2 = state.rkWeek2 || { l0: null, g: {} }, wkp = per !== "all";
+            if (RK.t === "pair") {
+                const rids = (window.__rgRingIds ? window.__rgRingIds() : ["silver"]), rids2 = rids.length > 1 ? rids.slice(1) : rids;
+                const rows = rkPairs().map(p => ({ n: p.n, pr: 1, na: p.a, nb: p.b, pa: "<span>" + RK_AV[hash(p.a) % RK_AV.length] + "</span>", pb: "<span>" + RK_AV[hash(p.b + "x") % RK_AV.length] + "</span>", rid: rids2[hash(p.n) % rids2.length], av: "💞", nop: 1, sub: "Lv." + Math.floor(Math.floor(p.base * rkGrow(p.n)) / 10000), v: wkp ? Math.floor(p.w * rkPace(rkWf(), p.n)) : Math.floor(p.base * rkGrow(p.n)) }));
+                const c = state.couple, has = !!(c && c.id);
+                if (has) { const lv = Number(c.love || 0); rows.push({ n: (state.username || "Sen") + " ❤ " + c.name, pr: 1, na: state.username || "Sen", nb: c.name, pa: meAv(), pb: (c.photo || /^(data:image|https?:|blob:)/.test(String(c.avatar || ""))) ? `<img src="${esc(c.photo || c.avatar)}" alt="">` : "<span>" + esc(c.avatar || "🧑") + "</span>", rid: window.__rgCurRingId ? window.__rgCurRingId() : "silver", av: "💞", nop: 1, me: 1, sub: "Lv." + Math.floor(lv / 10000) + " • Senin çiftin", v: wkp ? Math.max(0, lv - (w2.l0 == null ? lv : w2.l0)) : lv }); }
+                return { rows: rows.sort((a, b) => b.v - a.v || (a.me ? -1 : b.me ? 1 : 0)), unit: "💞", fmtv: x => rkf(x), noMe: !has };
+            }
+            const rows = rkGroups().map(g => ({ n: g.n, av: g.av, nop: 1, grp: 1, mem: g.mem, ge: g.av, ex: Math.floor(g.base * rkGrow(g.n)), glv: window.__gLvOf ? window.__gLvOf(Math.floor(g.base * rkGrow(g.n))) : 1, sub: g.mem + " üye", v: wkp ? Math.floor(g.w * rkPace(rkWf(), g.n)) : Math.floor(g.base * rkGrow(g.n)) }));
+            const mine = window.__dmGroupRows ? window.__dmGroupRows() : [];
+            mine.forEach(g => rows.push({ grp: 1, gid: g.id, glv: g.lv, n: g.name, av: String(g.avatar || "").indexOf("data:image") === 0 ? `<img src="${esc(g.avatar)}" alt="">` : esc(g.avatar || "👥"), nop: 1, me: 1, sub: g.n + " üye • Lv." + g.lv + " • Senin grubun", v: wkp ? Math.max(0, g.exp - (w2.g[g.id] == null ? g.exp : w2.g[g.id])) : g.exp }));
+            return { rows: rows.sort((a, b) => b.v - a.v || (a.me ? -1 : b.me ? 1 : 0)), unit: "⭐", fmtv: x => rkf(x), noMe: !mine.length };
         }
         if (RK.t === "room") {
-            const f = dy ? "d" : wk ? "w" : "t", rows = [];
-            P.forEach(p => { const q = p.rk.rm; if (!q) return; const v = wk && !cur(p) ? 0 : rkNum(q[f]); if (v) rows.push({ n: rkStr(q.n) || "Oda", av: rkImg(p.ph, p.av), img: 1, room: 1, rid: "u_" + p.key, sub: p.n, v, lv: rkNum(q.l) || 1 }); });
-            const own = (window.__rmRankRows ? window.__rmRankRows(wk, dy) : []).find(x => x.me);
-            if (own) rows.push({ n: own.n, av: own.av, img: 1, room: 1, rid: own.id, sub: own.sub, v: my.rm ? my.rm[f] : 0, lv: own.lv, me: 1 });
-            return { rows: rkSort(rows), unit: "🎁", fmtv: x => rkf(x), noMe: !own };
+            const rr = (window.__rmRankRows ? window.__rmRankRows(per !== "all", dy) : []).map(x => ({ n: x.n, av: x.av, img: 1, room: 1, rid: x.id, sub: x.sub, v: x.v, lv: x.lv, me: x.me ? 1 : 0 }));
+            return { rows: rr.sort((a, b) => b.v - a.v), unit: "🎁", fmtv: x => rkf(x), noMe: !rr.some(x => x.me) };
         }
         if (RK.t === "fam") {
-            const fm = state.family, by = {};
-            P.forEach(p => { const q = p.rk.fam; if (!q || (fm && q.id === fm.id)) return; const id = rkStr(q.id), v = wk ? (cur(p) ? rkNum(q.w) : 0) : rkNum(q.a); if (!id || (by[id] && by[id].v >= v)) return;
-                by[id] = { n: rkStr(q.n), av: `<img src="${esc(rivPic({ id, name: rkStr(q.n), emblem: rkStr(q.e) }))}" alt="">`, img: 1, fid: id, flv: rkNum(q.l) || 1, sub: "Lv." + (rkNum(q.l) || 1), v }; });
-            const rows = Object.values(by);
-            if (fm) { const F = state.rkFam && state.rkFam.id === fm.id ? state.rkFam : null, a = Number(fm.activity || 0);
-                /* üyeysem: liderin yayınladığı değer geçerli */
-                const lead = P.map(p => p.rk.wk === weekStr() && p.rk.fam && p.rk.fam.id === fm.id ? p.rk.fam : null).find(Boolean);
-                rows.push({ n: fm.name, av: fm.emblemPhoto ? `<img src="${esc(fm.emblemPhoto)}" alt="">` : esc(fm.emblem || "👑"), img: 1, flv: Number(fm.level || 1), sub: `Lv.${fm.level || 1} • Senin ailen`, me: 1, v: !wk ? rkNum(a) : my.fam ? my.fam.w : lead ? rkNum(lead.w) : F ? rkNum(a - F.w0) : 0 }); }
-            return { rows: rkSort(rows), unit: "💗", fmtv: x => rkf(x), noMe: !fm };
+            const wr = {}; famWeekRows().forEach(x => { wr[x.id] = x.v; });
+            const rv = rivals().map(r => ({ n: r.name, av: `<img src="${esc(rivPic(r))}" alt="">`, img: 1, fid: r.id, flv: Number(r.level || 1), sub: `Lv.${r.level}`, v: dy ? rivDayV(r) : wk ? wr[r.id] : Math.floor(Number(r.activity || 0) * rkGrow(r.id)) }));
+            if (state.family) rv.push({ n: state.family.name, av: state.family.emblemPhoto ? `<img src="${esc(state.family.emblemPhoto)}" alt="">` : esc(state.family.emblem || "👑"), img: 1, flv: Number(state.family.level || 1), sub: `Lv.${state.family.level || 1} • Senin ailen`, v: dy ? (() => { let ok = false; try { ok = !!ensure(); } catch (e) {} return ok && F2 && F2.dayKey === dayStr() ? Number(F2.dayAct || 0) : 0; })() : wk ? (wr[state.family.id] || 0) : Number(state.family.activity || 0), me: 1 });
+            return { rows: rv.sort((a, b) => b.v - a.v || (a.me ? -1 : b.me ? 1 : 0)), unit: "💗", fmtv: x => rkf(x), noMe: !state.family };
         }
-        const charm = RK.t === "charm", vipAll = !charm && !wk;
-        const ps = P.map(p => ({ n: p.n, av: rkImg(p.ph, p.av), img: p.ph ? 1 : 0, emo: p.av, charm: p.charm, lv: p.vipLv, sub: charm ? tierOfCharm(p.charm).icon + " " + (tierOfCharm(p.charm).name || "") : "VIP " + p.vipLv,
-            v: wk ? (cur(p) ? rkNum(p.rk[(dy ? "d" : "w") + (charm ? "c" : "v")]) : 0) : charm ? p.charm : p.vipLv * 1e9 + p.vipTot })).filter(r => r.v > 0);
-        const lv = Math.min(10, Number(state.vipLevel || 0));
-        ps.push(meRow({ sub: charm ? tierOfCharm(Number(state.charm || 0)).icon + " Sen" : `VIP ${lv} • Sen`, v: wk ? my[(dy ? "d" : "w") + (charm ? "c" : "v")] : charm ? rkNum(state.charm) : lv * 1e9 + rkNum(state.vipSpendAccumulator) }));
-        return { rows: rkSort(ps), unit: charm ? "💖" : "👑", fmtv: x => vipAll ? "VIP " + Math.min(10, Math.floor(x / 1e9)) : rkf(x) };
+        const ps = rkPlayers().map(p => { const gr = rkGrow(p.n), lvE = Math.min(10, p.vipLv + Math.floor(rkDays() / (25 + hash(p.n) % 56))), cg = Math.floor(p.charm * gr), vg = Math.floor(p.vipTot * gr), pw = rkPace(rkWf(), p.n), pd = rkPace(rkDf(), p.n); return { n: p.n, av: esc(p.av), emo: p.av, charm: cg, lv: lvE, ...(RK.t === "charm" ? { v: dy ? Math.floor(p.wCharm * dF(p.n) * pd) : wk ? Math.floor(p.wCharm * pw) : cg, sub: tierOfCharm(cg).icon + " " + (tierOfCharm(cg).name || "") } : { v: dy ? Math.floor(p.wVip * dF(p.n) * pd) : wk ? Math.floor(p.wVip * pw) : vg, sub: `VIP ${lvE}` }) }; });
+        const w = dy ? (state.rkDay || { c0: 0, v0: 0 }) : (state.rkWeek || { c0: 0, v0: 0 });
+        if (RK.t === "charm") ps.push(Object.assign(me, { v: wk ? Math.max(0, Number(state.charm || 0) - w.c0) : Number(state.charm || 0), sub: tierOfCharm(Number(state.charm || 0)).icon + " Sen" }));
+        else ps.push(Object.assign(me, { v: wk ? Math.max(0, Number(state.vipSpendAccumulator || 0) - w.v0) : Math.min(10, Number(state.vipLevel || 0)) * 1e9 + Number(state.vipSpendAccumulator || 0), lv: Math.min(10, Number(state.vipLevel || 0)), sub: `VIP ${Math.min(10, Number(state.vipLevel || 0))} • Sen` }));
+        if (RK.t === "vip" && !wk) ps.forEach(x => { if (!x.me) x.v = x.lv * 1e9 + x.v; });
+        return { rows: ps.sort((a, b) => b.v - a.v), unit: RK.t === "charm" ? "💖" : "👑", fmtv: x => RK.t === "vip" && !wk ? "VIP " + Math.min(10, Math.floor(x / 1e9)) : rkf(x) };
     };
     const rkInner = inline => {
         const { rows, unit, fmtv, noMe } = rkRows(), mi = rows.findIndex(r => r.me), wk = RK.p !== "all"; rows.forEach(r => { if (!r.me && !r.fid && !r.nop && !r.room) RK_PL[r.n] = r; });
@@ -15708,17 +15641,16 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
             if (gf && !gf.mine && gf.r) return { ok: false, msg: "ℹ️ " + nm + " zaten " + gf.r.name + " ailesinde; ailesi olmayanlar davet edilebilir" };
             F2.inv = F2.inv || {};
             const iv = F2.inv[id];
-            if (iv && iv.st === "wait" && Date.now() - iv.t < 600000) return { ok: false, msg: "⏳ " + nm + " davetini inceliyor, biraz bekle" };
+            if (iv && iv.st === "wait") return { ok: false, msg: "⏳ " + nm + " davetini inceliyor, biraz bekle" };
             if (F2.roster.length + 1 >= cfg(lvOf()).maxMembers) return { ok: false, msg: "⚠️ Aile üye sınırına ulaştı" };
             F2.inv[id] = { st: "wait", t: Date.now(), at: Date.now() + rnd(6, 20) * 1000, win: Math.random() < 0.8, name: nm, avatar: f.avatar || "🧑" };
             save();
-            window.__sbNet.sendOr(id, { type: "faminv", fam: String(state.family.id), famName: String(state.family.name || "aile") }, () => { delete F2.inv[id]; save(); toast("📡 Davet gönderilemedi"); });
             return { ok: true, msg: "📩 " + nm + " kişisine " + (state.family.name || "aile") + " ailesi daveti gönderildi", name: nm, fam: state.family.name || "aile" };
         } catch (e) { console.error(e); return { ok: false, msg: "⚠️ Davet gönderilemedi" }; }
     };
     setInterval(() => {
         try {
-            return;
+            if (!state.family || !ensure() || !F2.inv) return;
             let ch = false;
             Object.keys(F2.inv).forEach(id => {
                 const v = F2.inv[id]; if (!v || v.st !== "wait" || Date.now() < v.at) return;
@@ -15786,7 +15718,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     const gList = () => (typeof GIFTS !== "undefined" ? GIFTS : []);
     const gById = (k, x) => gList().find(g => g.id === k || (x && x.name && g.name === x.name));
     const memCharm = m => (Number(m.self ? state.charm : m.charm) || 0) + (m.guest && window.__korOf ? Number(window.__korOf(m.name)) || 0 : 0);
-    const memLevel = m => { if (m.self) { try { return getPlayerLevel(); } catch (e) { return Number(state.level || 1); } } return m.lv || 1 + (hash(String(m.id)) % 60); };
+    const memLevel = m => { if (m.self) { try { return getPlayerLevel(); } catch (e) { return Number(state.level || 1); } } return 1 + (hash(String(m.id)) % 60); };
     const memId = m => m.self ? String(state.userId || "-") : String(10000000 + (hash(String(m.id)) % 89999999));
     const memVip = m => m.self ? Number(state.vipLevel || 0) : (m.vip != null ? Number(m.vip) : Math.min(10, Math.floor(memCharm(m) / 12000)));
     const tierOfCharm = v => { try { return getCharmTierInfo(v); } catch (e) { return { icon: "✨", name: "", lv: 0 }; } };
@@ -15956,8 +15888,8 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         if (/\d/.test(ch)) suf = { 0: "a", 1: "e", 2: "ye", 3: "e", 4: "e", 5: "e", 6: "ya", 7: "ye", 8: "e", 9: "a" }[ch];
         else { const v = low.match(/[aeıioöuü]/g), last = v ? v[v.length - 1] : "e"; suf = /[aıou]/.test(last) ? "a" : "e"; if (/[aeıioöuü]/.test(ch)) suf = "y" + suf; }
         return `${s1}'${suf}`; };
-    const staffBots = () => [].filter(x => x.role === "coleader" || x.role === "admin" || x.role === "leader");
-    const botSay = (m, text, delay) => 0 && setTimeout(() => {
+    const staffBots = () => F2.roster.filter(x => x.role === "coleader" || x.role === "admin" || x.role === "leader");
+    const botSay = (m, text, delay) => setTimeout(() => {
         if (!state.family || !F2) return;
         F2.chat.push({ name: m.name, fromId: m.id, text, t: Date.now() }); if (F2.chat.length > 80) F2.chat.splice(0, F2.chat.length - 80);
         save(); try { refreshChat(); scrollChat(); } catch (e) {}
@@ -16030,7 +15962,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         if (keep.length !== F2.favors.length) { F2.favors = keep; save(); }
     }, 2500);
     /* "Son gönderimi beğenir misin?" / "Bütün fotoğraflarımı beğenir misin?" */
-    const favorAsk = text => { return false;
+    const favorAsk = text => {
         const t = trFold(text); if (!/begen/.test(t)) return false;
         if (/(begenmeyin|begenme\b|begenmesin|begenmiyorum|begenmedim|begendim|begendi\b)/.test(t)) return false;
         if (!/(misin|misiniz|musun|musunuz|\bmi\b|\bmu\b|sene|begen\b|begenin|begenir|rica|lutfen|isterim|istiyorum|istiyom|foto|resim|gonderi|paylasim|post|\bson\b|butun|\btum\b|hepsi)/.test(t)) return false;
@@ -16049,7 +15981,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         });
         return true;
     };
-    const leaderBack = text => { return false;
+    const leaderBack = text => {
         const t = trFold(text);
         if (/(verme\b|vermesin|istemiyorum|istemem|olmasin|almak istemiyorum|vazgec)/.test(t)) return false;
         const co = /(lider ?y(ar|rd)|liderin y(ar|rd)|yardimcilik|yardimcisi|yardimci)/.test(t), adm = /\badmin/.test(t), ld = /\blider\w*/.test(t) && !co, yet = /\byetki/.test(t);
@@ -16097,7 +16029,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         }
         save(); syncUI(); render(); try { refreshChat(); scrollChat(); } catch (e) {}
     };
-    const staffCommand = text => { return false;
+    const staffCommand = text => {
         const t = trFold(text), kind = /(uye al|uye bul|aileye al|birini al|birisini al|basvuru.*(kabul|al))/.test(t) ? "recruit" : /gorev.*(yap|tamamla)/.test(t) ? "task" : null;
         if (!kind) return false; const list = staffBots(); if (!list.length) return false;
         const m = list[Math.floor(Math.random() * list.length)];
@@ -16155,14 +16087,14 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         return true;
     };
     setInterval(() => {
-        return;
+        if (document.hidden || !state.family || !ensureQuiet() || !F2.roster.length) return;
         F2.lastSim = Date.now();
         const m = pick(F2.roster), r = Math.random();
         const did = r < 0.32 ? botTask(m) : r < 0.55 ? (botCapsule(m) || botTask(m)) : r < 0.78 ? (botGift(m) || botTask(m)) : (botSteal(m) || botTask(m));
         if (did) { save(); try { syncUI(); render(); } catch (e) {} }
     }, 15000);
     /* Sohbette "hediye atın / aktiflik yapın / görev yapın" denince ailedeki üyelerin birkaçı gerçekten yapar */
-    const crewCommand = text => { return false;
+    const crewCommand = text => {
         const t = trFold(text), kind = /hediye.*(at|gonder|yolla|ver)|(at|gonder|yolla).*hediye/.test(t) ? "gift" : /aktiflik.*(yap|arttir|yukselt|bas|kas|doldur)|(yap|arttir).*aktiflik/.test(t) ? "act" : /gorev.*(yap|tamamla|bitir)/.test(t) ? "task" : null;
         if (!kind || !F2) return false;
         const pool = F2.roster.filter(x => x.id !== "u_self" && !x.self); if (!pool.length) return false;
@@ -16183,7 +16115,6 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     const chatSend = () => {
         const i = $("f3-ci"), v = i ? i.value.trim() : ""; if (!v) return;
         F2.chat.push({ name: myName(), fromId: "u_self", text: v, me: 1, t: Date.now(), rt: window.__rp ? __rp.take("fam") : null });
-        if (window.__sbNet) __sbNet.famSay(v);
         try { if (!favorAsk(v) && !leaderBack(v) && !crewCommand(v) && !staffCommand(v)) botConverse(v); } catch (e) { console.error(e); }
         if (F2.chat.length > 80) F2.chat.splice(0, F2.chat.length - 80);
         save(); rePage("fam2-chat"); scrollChat(); const ni = $("f3-ci"); if (ni) ni.focus();
@@ -16270,7 +16201,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     /* Koruma = o kişiye gönderdiğin hediyelerden gelen cazibe. Sahte/rastgele liste yok, herkes sıfırdan başlar. */
     const korKey = n => String(n || "").trim().toLocaleLowerCase("tr");
     window.__korOf = name => { try { return Number((state.koruma || {})[korKey(name)] || 0); } catch (e) { return 0; } };
-    window.__korAdd = (name, v) => { try { v = Math.floor(Number(v) || 0); if (!name || v <= 0) return; if (!state.koruma || typeof state.koruma !== "object") state.koruma = {}; const k = korKey(name); state.koruma[k] = Number(state.koruma[k] || 0) + v; if (window.__sbNet) window.__sbNet.gift(name, v); } catch (e) { } };
+    window.__korAdd = (name, v) => { try { v = Math.floor(Number(v) || 0); if (!name || v <= 0) return; if (!state.koruma || typeof state.koruma !== "object") state.koruma = {}; const k = korKey(name); state.koruma[k] = Number(state.koruma[k] || 0) + v; } catch (e) { } };
     /* Karşılıklı hediye kaydı: kim kime hediye attıysa, alıcının profilindeki Koruma listesine işlenir.
        - Ben -> başkası : state.koruma[alıcı]      (__korAdd)
        - Başkası -> ben : state.korIn[gönderen]    (__korIn)
@@ -16325,7 +16256,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     const krOpenPg = (id, fn) => { openPage(id, fn); const p = $(id); if (p) { p.style.zIndex = 215; p.scrollTop = 0; } };
     window.__famFullProfile = o => {
         if (o.isSelf) { if (state.family && ensure()) openProfile("u_self"); else openSelfNoFam(); }
-        else { const id = "g|rm|" + o.key; GUESTS[id] = Object.assign(guestMember(id) || {}, { avatar: o.emoji || "🧑", photo: o.photo || "", charm: Number(o.charm) || 0, rmMgr: !!o.mgr, g: o.g }); if (o.vip !== undefined) GUESTS[id].vip = o.vip; if (o.lv) GUESTS[id].lv = o.lv; openProfile(id); }
+        else { const id = "g|rm|" + o.key; GUESTS[id] = Object.assign(guestMember(id) || {}, { avatar: o.emoji || "🧑", photo: o.photo || "", charm: Number(o.charm) || 0, rmMgr: !!o.mgr, g: o.g }); openProfile(id); }
         const pp = $("fam2-prof"); if (pp) pp.style.zIndex = 212;
     };
     /* Yakın arkadaş ekranından: uygulamanın kendi hediye paneli (isimle alıcı) */
@@ -16847,7 +16778,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         });
     };
     /* Yapay zekâ varsa üyeler yazdığını anlayıp ona göre cevap verir; yoksa yerel motor çalışır */
-    const botConverse = text => { return;
+    const botConverse = text => {
         if (!F2 || !F2.roster.length) return;
         const AI = window.SeiboAI;
         if (!AI || AI.mode() === "local") return botConverseLocal(text);
@@ -17048,7 +16979,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     const MOM_KEY = "seiboMoments_v1";
     let MOM = { posts: [], notifs: [] };
     try { const o = JSON.parse(localStorage.getItem(MOM_KEY) || "null"); if (o && Array.isArray(o.posts)) MOM = { posts: o.posts, notifs: Array.isArray(o.notifs) ? o.notifs : [] }; } catch (e) {}
-    const momSave = () => { try { localStorage.setItem(MOM_KEY, JSON.stringify({ posts: MOM.posts.filter(p => !p.remote), notifs: MOM.notifs })); } catch (e) { toast("⚠️ Kayıt alanı dolu, eski paylaşımları sil."); } };
+    const momSave = () => { try { localStorage.setItem(MOM_KEY, JSON.stringify(MOM)); } catch (e) { toast("⚠️ Kayıt alanı dolu, eski paylaşımları sil."); } };
     const momGet = id => MOM.posts.find(p => p.id === id);
     const mUrlC = {};
     /* Medya (fotoğraf/video) IndexedDB'de tutulur */
@@ -17070,7 +17001,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     const momOthers = close => { const have = {}; close.forEach(x => { have[x.n] = 1; }); return MOM_NAMES.concat(BOT_NAMES).filter(n => n !== myName() && !have[n]).filter((n, i, ar) => ar.indexOf(n) === i).map(n => ({ n, a: BOT_AV[hash(n) % BOT_AV.length] })); };
     const shuf = a => a.slice().sort(() => Math.random() - 0.5);
     /* Yeni paylaşım için beğenileri önceden planla (zamanla gelirler; sayfa kapalıyken de geçerli) */
-    const momPlan = p => { p.plan = []; return;
+    const momPlan = p => {
         const close = shuf(momClose()), rest = shuf(momOthers(close));
         let picks = close.filter(() => Math.random() < 0.75).slice(0, 12);
         if (close.length && !picks.length) picks = [close[0]];
@@ -17092,7 +17023,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         let k = 0; while (out.length < 160 + (hash(dayStr()) % 140) && k < 4000) { const b = base[k % base.length], suf = VB_SUF[(k * 7) % VB_SUF.length] + (k > base.length * 3 ? (k % 97) : ""); const n = b + suf; if (!seen[n]) { seen[n] = 1; out.push({ n, a: AV2[hash(n) % AV2.length], close: 0 }); } k++; }
         return out;
     };
-    const momPlanVB = p => { p.plan = []; p.vb = 0; return;
+    const momPlanVB = p => {
         const ppl = vbPeople(), close = shuf(ppl.filter(x => x.close)), rest = shuf(ppl.filter(x => !x.close));
         const all = close.concat(rest); let t = p.t + 1500; p.plan = []; p.aud = all.length; p.shares = [];
         all.forEach((x, i) => { t += (i < 25 ? rnd(1, 3) : rnd(1, 6)) * 1000; p.plan.push({ n: x.n, a: x.a, t, c: Math.random() < 0.42 ? pick(VB_CMT) : "", s: Math.random() < 0.3 ? 1 : 0 }); });
@@ -17114,7 +17045,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     /* VIP yayını sürerken beğeniler daha sık işlenir */
     setInterval(() => { try { const now = Date.now(); if (MOM.posts.some(p => p.vb && p.plan && p.plan.length && p.plan[0].t <= now)) momTick(); } catch (e) {} }, 2000);
     /* Oylar hazır gelmez: katılımcılar zamanla (dakikalar içinde) tek tek oy verir */
-    const momVPlan = p => { p.vplan = []; return;
+    const momVPlan = p => {
         const close = shuf(momClose()), pool = close.concat(shuf(momOthers(close))); p.vplan = [];
         ["poll", "quiz"].forEach(k => {
             const q = p[k]; if (!q) return; let t = Date.now();
@@ -17166,7 +17097,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         return (FP_CACHE[key] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg)); };
     const OP_LK_KEY = "seiboOthLikes_v1";
     let OPL = {}; try { OPL = JSON.parse(localStorage.getItem(OP_LK_KEY) || "{}") || {}; } catch (e) { OPL = {}; }
-    const opPosts = m => { return [];
+    const opPosts = m => {
         let sd = hash("op|" + m.id) || 1; const r = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
         const n = 2 + Math.floor(r() * 7), base = Math.floor(Date.now() / 36e5), out = [];
         let ago = 1 + Math.floor(r() * 6);
@@ -17180,7 +17111,6 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     };
     function opBlock(m) {
         const ps = opPosts(m), last = ps[0];
-        if (!last) return "";
         const ic = last.img ? `<img src="${last.img}" alt="">` : "💬";
         const txt = last.tx ? esc(last.tx.slice(0, 44)) : "📷 Fotoğraf";
         return `<div class="f3-h f3-tap" data-a="opOpen" data-id="${esc(m.id)}"><b>Paylaşımlar <span>${ps.length}</span></b><i>›</i></div>
@@ -17221,7 +17151,6 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     const momExtUpd = p => { const el = document.querySelector(`#fam2-mom [data-pid="${p.id}"] .mm-ext`); if (el) el.innerHTML = momExt(p); };
     const momVipB = () => { const v = Number(state.vipLevel || 0); return v > 0 ? `<span class="mm-vip">VIP ${v}</span>` : ""; };
     const momPostHtml = p => {
-        if (p.remote) return `<div class="mm-post" data-pid="${esc(p.id)}"><div class="mm-hd"><div class="mm-av">${esc(p.av || "🧑")}</div><div class="mm-nm"><b>${esc(p.by)}</b><small>${momAgo(p.t)}${p.co ? " • 🔒 Yorumlar kapalı" : ""}</small></div></div>${p.tx ? `<div class="mm-tx">${esc(p.tx)}</div>` : ""}${/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p.img || "") ? `<img class="mm-media" src="${p.img}" alt="">` : ""}${p.vid ? `<button class="mm-btn" style="margin:8px 0" data-sbvid="${esc(p.id)}" data-n="${p.vid}">▶ Videoyu izle</button>` : ""}<div class="mm-fx">${momFx(p)}</div></div>`;
         const media = p.m ? (p.m.k === "v" ? `<video class="mm-media" data-mk="${esc(p.m.key)}" controls playsinline preload="metadata"></video>` : `<img class="mm-media" data-mk="${esc(p.m.key)}" alt="">`) : "";
         const dc = window.__dcFor ? window.__dcFor(p.dc) : null;
         return `<div class="mm-post ${p.vb ? "mm-vb" : ""} ${dc ? "mm-dcp" : ""}" ${dc ? `style="--d1:${dc.c1};--d2:${dc.c2};--dt:${dc.tx}"` : ""} data-pid="${p.id}">${p.vb ? `<div class="mm-vbh"><span>📣 VIP YAYINI</span><em>Herkese açık • tüm uygulama</em></div>` : ""}<div class="mm-hd">${dc ? `<span class="mm-dcn">Keşfet Kartı</span><div class="mm-dcart">${dc.art}</div>` : ""}<div class="mm-av">${avIn({ self: true, avatar: myAvatar() })}</div><div class="mm-nm"><b class="${Number(state.vipLevel || 0) > 0 ? "v" : ""}">${esc(myName())}</b>${momVipB()}${p.pin ? `<span class="mm-pin">📌 Sabit</span>` : ""}<small>${momAgo(p.t)}${p.co ? " • 🔒 Yorumlar kapalı" : ""}</small></div><button class="mm-dots" data-a="momMenu" data-id="${p.id}">•••</button></div>
@@ -17345,7 +17274,6 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
             if (MC.blob) { await mPut(id, MC.blob); p.m = { k: MC.kind, key: id, d: MC.dur || 0 }; }
             p.vb = Number(state.vipLevel || 0) > 0 && $("mm-vb") && $("mm-vb").checked ? 1 : 0;
             if ($("mm-aud") && $("mm-aud").value !== "all") p.vb = 0; if (p.vb) momPlanVB(p); else momPlan(p); momVPlan(p); momAud(p, $("mm-aud") ? $("mm-aud").value : "all"); MOM.posts.unshift(p); momSave();
-            if (window.__sbNet) __sbNet.momPub(p, MC.blob, MC.kind);
             momClear(); closeOv("fam2-momc"); momShowFeed(); momBadges();
             if (p.vb) vbAnnounce(p); else toast("✅ Paylaşıldı! Beğenileri 🔔 bildirimlerden takip et");
         } catch (e) { console.error(e); toast("⚠️ Paylaşılamadı (cihaz depolaması dolu veya kapalı olabilir)."); if (btn) { btn.disabled = false; btn.textContent = "🚀 Paylaş"; } }
@@ -17355,7 +17283,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     /* ---- Yorumlar • Beğenenler • Menü ---- */
     const momShareText = p => `📣 ${p.tx ? p.tx.slice(0, 300) : "Yeni bir paylaşım yaptım!"}${p.m ? (p.m.k === "v" ? " 🎬 (video)" : " 📷 (fotoğraf)") : ""} — Paylaşılanlarımdan`;
     /* Paylaşımı aile sohbetine / arkadaşa atınca: kimi beğenir, kimi yorum yapar, kimi ankete katılır, kimi mesaj atar, kimi hiçbir şey yapmaz */
-    const momReact = (p, targets, where, fid) => { return;
+    const momReact = (p, targets, where, fid) => {
         shuf(targets).slice(0, where === "fam" ? 10 : 1).forEach(x => {
             if (!x || !x.n || Math.random() < (where === "fam" ? 0.3 : 0.1)) return;
             const acts = [];
@@ -17402,12 +17330,12 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         momNew: () => momShowCompose(),
         momDisc: () => { try { window.__dcPick(); } catch (e) { toast("Keşfet Kartı açılamadı"); } },
         momNotif: () => momShowNotif(),
-        momLike: d => { const p = momGet(d.id); if (!p) return; p.me = p.me ? 0 : 1; momSave(); momPostUpd(p); if (window.__sbNet) __sbNet.momLike(p.id, p.me); },
+        momLike: d => { const p = momGet(d.id); if (!p) return; p.me = p.me ? 0 : 1; momSave(); momPostUpd(p); },
         momCmt: d => { const p = momGet(d.id); if (p && p.co) return toast("🔒 Bu paylaşımda yorumlar kapalı"); momCmtSheet(d.id); },
         momLikers: d => momLikersSheet(d.id),
         momCSend: d => {
             const i = $("mm-ci"), v = i ? i.value.trim() : "", p = momGet((i && i.dataset.id) || d.id); if (!p || !v || p.co) return;
-            p.cmts = p.cmts || []; p.cmts.push({ n: myName(), a: myAvatar(), tx: v, t: Date.now(), me: 1 }); if (window.__sbNet) __sbNet.momCmt(p.id, v); momSave(); momPostUpd(p); momCmtSheet(p.id);
+            p.cmts = p.cmts || []; p.cmts.push({ n: myName(), a: myAvatar(), tx: v, t: Date.now(), me: 1 }); momSave(); momPostUpd(p); momCmtSheet(p.id);
         },
         momShare: d => {
             const p = momGet(d.id); if (!p) return;
@@ -17464,8 +17392,6 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         },
         momDel: d => {
             const p = momGet(d.id); if (!p) return;
-            if (p.remote) return toast("⚠️ Bu paylaşım başkasının");
-            if (window.__sbNet) __sbNet.momDel(p.id);
             if (p.m) { mDel(p.m.key); delete mUrlC[p.m.key]; }
             MOM.posts = MOM.posts.filter(x => x.id !== d.id); MOM.notifs = MOM.notifs.filter(x => x.pid !== d.id); momSave();
             closeSheet(); rePage("fam2-mom"); momHydrate($("fam2-mom")); momBadges(); toast("🗑️ Paylaşım silindi");
@@ -17486,28 +17412,6 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
         return r;
     };
     try { const tc = document.getElementById("toast-container"); if (tc) tc.style.zIndex = 5000; } catch (e) {}
-    window.__sbMom = (all, uid) => {
-        let ch = false; const seen = {};
-        Object.keys(all).forEach(id => {
-            const r = all[id]; if (!/^p[a-z0-9]+$/.test(id) || !r) return; seen[id] = 1;
-            const L = r.likes || {}, C = r.cmts || {}; let p = momGet(id);
-            const own = r.uid === uid;
-            if (!p) { if (own) return; p = { id, remote: 1, t: Number(r.t) || 0, by: String(r.by || "Oyuncu"), av: String(r.av || "🧑"), tx: String(r.tx || ""), img: r.img || "", vid: Math.min(40, Math.floor(Number(r.vid) || 0)), co: r.co ? 1 : 0, me: 0 }; MOM.posts.push(p); ch = true; }
-            const likes = Object.keys(L).filter(k => k !== uid).map(k => ({ n: String(L[k].n), a: String(L[k].a || "🧑"), t: Number(L[k].t) || 0 }));
-            const cm = Object.keys(C).map(k => ({ n: String(C[k].n), a: String(C[k].a || "🧑"), tx: String(C[k].tx), t: Number(C[k].t) || 0, me: C[k].uid === uid ? 1 : 0 }));
-            if (p.remote) p.me = L[uid] ? 1 : 0;
-            const sig = JSON.stringify([likes, cm]);
-            if (p._sig !== sig) {
-                if (!p.remote) {
-                    likes.forEach(x => { const nid = "l" + id + x.n + x.t; if (!MOM.notifs.some(q => q.id === nid)) MOM.notifs.unshift({ id: nid, t: x.t, k: "like", pid: id, n: x.n, a: x.a, r: 0 }); });
-                    cm.filter(x => !x.me).forEach(x => { const nid = "c" + id + x.n + x.t; if (!MOM.notifs.some(q => q.id === nid)) MOM.notifs.unshift({ id: nid, t: x.t, k: "cmt", pid: id, n: x.n, a: x.a, tx: x.tx, r: 0 }); });
-                }
-                p.likes = likes; p.cmts = cm; p._sig = sig; ch = true;
-            }
-        });
-        const n = MOM.posts.length; MOM.posts = MOM.posts.filter(p => !p.remote || seen[p.id]);
-        if (ch || n !== MOM.posts.length) { momSave(); momBadges(); const pg = $("fam2-mom"); if (pg && pg.style.display === "block") { rePage("fam2-mom"); momHydrate(pg); } }
-    };
     momTick(); setInterval(() => { try { momTick(); } catch (e) { console.error(e); } }, 10000);
 
     /* ===== v11: Oyuncu Profili penceresi → Paylaşımlar (son gönderi) + Hediye Duvarı ===== */
@@ -17837,7 +17741,7 @@ window.__sgTest={gen,wall,get S(){return S},load:i=>load(i),path,tile};
  }
  function share(env,names){
   if(!env||env.st)return false;
-  const L=["me"].concat(env.net?[]:(names||[])),n=L.length,amt=Math.floor(env.amt);
+  const L=["me"].concat(names||[]),n=L.length,amt=Math.floor(env.amt);
   const w=L.map(()=>0.3+Math.random()),sum=w.reduce((a,b)=>a+b,0),base=amt>=n?1:0;
   const v=w.map(x=>base+Math.floor((amt-base*n)*x/sum));
   let kalan=amt-v.reduce((a,b)=>a+b,0);
@@ -18114,9 +18018,9 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
  function av(a,n){return String(a).indexOf("data:image")===0?`<img src="${a}" alt="" style="width:${n}px;height:${n}px;border-radius:50%;object-fit:cover;display:block">`:esc(a)}
  function ensure(f,pending){
   if(!f||!f.id)return null;let t=D.th[f.id];
-  if(!t){t=D.th[f.id]={id:f.id,name:f.name,avatar:f.photo||f.avatar||"🧑",emo:f.avatar||"🧑",status:pending?"pending":"friend",sent:0,unread:0,msgs:[],last:Date.now()};
-   if(pending){t.acceptAt=Date.now()+rnd(45,240)*1000;t.willAccept=false;t.msgs.push({k:"sys",text:"Arkadaşlık isteği gönderildi. Karşı taraf seni ekleyene kadar en fazla "+LIM+" mesaj atabilirsin.",t:Date.now()})}}
-  t.name=f.name||t.name;t.avatar=f.photo||f.avatar||t.avatar;if(f.avatar)t.emo=f.avatar;return t}
+  if(!t){t=D.th[f.id]={id:f.id,name:f.name,avatar:f.avatar||"🧑",status:pending?"pending":"friend",sent:0,unread:0,msgs:[],last:Date.now()};
+   if(pending){t.acceptAt=Date.now()+rnd(45,240)*1000;t.willAccept=Math.random()<.8;t.msgs.push({k:"sys",text:"Arkadaşlık isteği gönderildi. Karşı taraf seni ekleyene kadar en fazla "+LIM+" mesaj atabilirsin.",t:Date.now()})}}
+  t.name=f.name||t.name;t.avatar=f.avatar||t.avatar;return t}
  function sync(){friends().forEach(f=>ensure(f,false))}
  const unreadN=()=>Object.values(D.th).reduce((a,t)=>a+(t.unread||0),0);
  function badge(){const b=document.getElementById("dm-badge");if(!b)return;const n=unreadN();b.textContent=n>99?"99+":String(n);b.style.display=n?"flex":"none"}
@@ -18125,30 +18029,26 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
  function accept(t){t.status="friend";delete t.acceptAt;push(t,"sys","🎉 "+t.name+" seni arkadaş olarak ekledi!");if(cur!==t.id)toast("🎉 "+t.name+" seni arkadaş olarak ekledi! 💬");setTimeout(()=>push(t,"th",pick(GREET)),rnd(1200,3000))}
  function tick(){let ch=false;Object.values(D.th).forEach(t=>{if(t.status==="pending"&&t.willAccept&&t.acceptAt&&Date.now()>=t.acceptAt){accept(t);ch=true}});if(ch)save()}
  function send(id,text){
-  const t=D.th[id];text=String(text||"").trim();if(!t||!text)return;if(t.group)return gSend(t,text);const RT=()=>window.__rp?__rp.take("dm:"+t.id):null;if(t.selfChat||t.sysOnly||String(t.id).indexOf("sys")===0){push(t,"me",text,null,RT());return}
-  if(t.status==="pending"){if(t.sent>=LIM){toast("⏳ "+t.name+" seni ekleyene kadar en fazla "+LIM+" mesaj atabilirsin.");return}t.sent++}
-  push(t,"me",text,null,RT());
-  if(window.__sbNet)__sbNet.dm(t.id,text);
- }
- window.__dmNet={
-  in(o,text){let t=D.th[o.id];if(!t)t=D.th[o.id]={id:o.id,name:o.name,avatar:o.avatar||"🧑",status:"friend",sent:0,unread:0,msgs:[],last:Date.now()};t.name=o.name;push(t,"th",text)},
-  env(o,amt,note,g){let t=D.th[o.id];if(!t)t=D.th[o.id]={id:o.id,name:o.name,avatar:o.avatar||"🧑",status:"friend",sent:0,unread:0,msgs:[],last:Date.now()};
-   push(t,"th","🧧 Kırmızı zarf");t.msgs[t.msgs.length-1].env={id:window.SeiboEnv.uid(),amt,note,from:o.name,st:0,net:1};save();if(root)draw()},
-  photos(get){let ch=false;Object.values(D.th).forEach(t=>{if(t.group||!/^\d{6,12}$/.test(String(t.id)))return;const p=get(String(t.id));if(p===null)return;if(t.emj===undefined)t.emj=String(t.avatar||"").indexOf("data:")===0?"🧑":(t.avatar||"🧑");const a=p||t.emj;if(t.avatar!==a){t.avatar=a;ch=true}});if(ch){save();const f=document.activeElement;if(root&&!SEL&&!(f&&/INPUT|TEXTAREA/.test(f.tagName)))draw()}},
- accepted(o){let t=D.th[o.id];if(t){t.status="friend";delete t.acceptAt;push(t,"sys","🎉 "+o.name+" seni arkadaş olarak ekledi!")}},
-  group(o,m){let t=Object.values(D.th).find(x=>x.group&&x.netId===o.netId);
-   if(!t){const id="grp_"+Date.now();t=D.th[id]={id,netId:o.netId,name:o.gname,avatar:"👥",status:"friend",sent:0,unread:0,msgs:[],last:Date.now(),group:{num:String(Math.floor(1e7+Math.random()*9e7)),exp:0,members:o.members.map(x=>String(x.id)===String(window.state.userId)?{id:"me",name:myName(),avatar:null,role:"member"}:x),join:2,cls:"Diğer",intro:"",bg:0}}}
-   gPush(t,{k:"th",who:m.name,avatar:m.avatar,text:m.text});t.unread=(t.unread||0)+1;save();badge()}
- };
+  const t=D.th[id];text=String(text||"").trim();if(!t||!text)return;if(t.group)return gSend(t,text);const RT=()=>window.__rp?__rp.take("dm:"+t.id):null;if(t.selfChat){push(t,"me",text,null,RT());return}
+  if(t.status==="pending"){if(t.sent>=LIM){toast("⏳ "+t.name+" seni ekleyene kadar en fazla "+LIM+" mesaj atabilirsin.");return}t.sent++;push(t,"me",text,null,RT());if(t.sent>=LIM)push(t,"sys","Mesaj hakkın doldu ("+LIM+"/"+LIM+"). "+t.name+" seni arkadaş olarak ekleyince yazmaya devam edebilirsin.");return}
+  push(t,"me",text,null,RT());t.typing=true;if(root)draw();
+  const t0=Date.now(),hist=t.msgs.slice(-9,-1).filter(m=>m.k!=="sys").map(m=>({who:m.k==="me"?myName():t.name,text:m.text}));
+  const fin=r=>{const wait=Math.max(0,Math.min(2600,700+r.length*22)-(Date.now()-t0));setTimeout(()=>{t.typing=false;push(t,"th",r);setTimeout(()=>maybeEnv(t),1800)},wait)};
+  const pw=window.__rmPassReply&&window.__rmPassReply(t,text);if(pw)return fin(pw);
+  const AIo=window.SeiboAI;
+   const lv=isLover(t),LL=()=>lv?loveLocal(text,t.name,myName()):local(text,t.name,myName());
+   if(AIo&&AIo.mode()!=="local"){AIo.reply({name:t.name,role:lv?"sevgilin (yüzük taktınız, çift oldunuz); çok samimi, sıcak ve romantik konuş, 'aşkım', 'canım' gibi hitaplar kullan":"arkadaş",me:myName(),history:hist,text}).then(r=>fin(r||LL())).catch(()=>fin(LL()))}
+   else fin(LL())}
  /* ---------- Kırmızı zarf ---------- */
  function sendEnv(t){
   if(!t||t.group||t.sysOnly||String(t.id).indexOf("sys")===0)return;
   if(t.status==="pending"){toast("⏳ Zarf göndermek için önce "+t.name+" seni eklemeli");return}
   window.SeiboEnv.ask({to:t.name},(amt,note)=>{
-   const env={id:window.SeiboEnv.uid(),amt,note,from:myName(),st:1,who:t.name};
+   const env={id:window.SeiboEnv.uid(),amt,note,from:myName(),st:0};
    push(t,"me","🧧 Kırmızı zarf");t.msgs[t.msgs.length-1].env=env;save();draw();
-   window.__sbNet.sendOr(t.id,{type:"env",amt,note},()=>{window.SeiboEnv.gain(amt);toast("📡 Zarf gönderilemedi, altının iade edildi")});
-  });
+   setTimeout(()=>{if(!window.SeiboEnv.share(env,[t.name]))return;save();
+    push(t,"sys",window.SeiboEnv.summary(env));
+    setTimeout(()=>push(t,"th",pick(["Çok teşekkür ederim! 🥰","Vay be, sağ ol 🧧❤️","Zarfı aldım, harikasın! 😍","Hayırlı olsun sana da 🎉"])),rnd(900,2200))},rnd(3500,9000))});
  }
  function maybeEnv(t){
   if(!t||t.group||t.sysOnly||String(t.id).indexOf("sys")===0||t.status!=="friend")return;
@@ -18161,11 +18061,11 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
  /* ---------- ekran ---------- */
  /* Mesaj seçme / silme durumu */
  let SEL=null,KEEPSC=false,LPF=false,LSEL=null;
- function dmProf(th){if(!th||th.sysOnly||String(th.id).indexOf("sys")===0||!window.__openUserProfile)return;const A=String(th.avatar||""),ph=A.indexOf("data:image")===0;window.__openUserProfile({id:th.group?"":th.id,name:String(th.name||"").replace(/\s*·\s*Yetkili$/,""),emoji:ph?"🧑":(A||"🧑"),photo:ph?A:""})}
+ function dmProf(th){if(!th||th.sysOnly||String(th.id).indexOf("sys")===0||!window.__openUserProfile)return;const A=String(th.avatar||""),ph=A.indexOf("data:image")===0;window.__openUserProfile({name:String(th.name||"").replace(/\s*·\s*Yetkili$/,""),emoji:ph?"🧑":(A||"🧑"),photo:ph?A:""})}
  function dmSelToggle(mi){if(!SEL)return;if(SEL.m[mi])delete SEL.m[mi];else SEL.m[mi]=1;draw()}
  function dmMenu(th){const canFam=!th.group&&!th.sysOnly&&String(th.id).indexOf("sys")!==0&&th.status==="friend";gSheet(`<h3>Seçenekler</h3>${canFam?`<button data-s="fam" style="display:block;width:100%;padding:14px;margin:6px 0;border:0;border-radius:14px;background:#fef3c7;color:#92400e;font-weight:800;font-size:15px;font-family:inherit">🏰 Aileye davet et</button>`:""}<button data-s="sel" style="display:block;width:100%;padding:14px;margin:6px 0;border:0;border-radius:14px;background:#eef2ff;color:#3730a3;font-weight:800;font-size:15px;font-family:inherit">☑️ Mesaj seç ve sil</button><button data-s="delc" style="display:block;width:100%;padding:14px;margin:6px 0;border:0;border-radius:14px;background:#fee2e2;color:#b91c1c;font-weight:800;font-size:15px;font-family:inherit">🗑 Sohbeti sil</button>${canFam?`<button data-s="unf" style="display:block;width:100%;padding:14px;margin:6px 0;border:0;border-radius:14px;background:#ffe4e6;color:#be123c;font-weight:800;font-size:15px;font-family:inherit">💔 Arkadaşlıktan çıkar</button>`:""}<button data-s="x" style="display:block;width:100%;padding:12px;margin:6px 0 0;border:0;border-radius:14px;background:#f1f5f9;color:#475569;font-weight:700;font-size:14px;font-family:inherit">Vazgeç</button><p class="g-note" style="margin:8px 0 0">İpucu: bir mesaja basılı tutarak sabitleme, silme ve diğer seçenekleri açabilirsin.</p>`,(b,el)=>{const a=b.dataset.s;el.remove();
    if(a==="unf"){dmUnfriend(th);return}
-   if(a==="fam"){const r=window.__famInviteFriend&&window.__famInviteFriend({id:th.id,name:th.name,avatar:th.emo||th.avatar});if(!r){toast("⚠️ Aile sistemi hazır değil");return}toast(r.msg);if(r.ok)push(th,"sys","🏰 "+r.fam+" ailesine davet gönderildi");return}
+   if(a==="fam"){const r=window.__famInviteFriend&&window.__famInviteFriend({id:th.id,name:th.name,avatar:th.avatar});if(!r){toast("⚠️ Aile sistemi hazır değil");return}toast(r.msg);if(r.ok)push(th,"sys","🏰 "+r.fam+" ailesine davet gönderildi");return}
    if(a==="sel"){if(!th.msgs.length){toast("Silinecek mesaj yok");return}SEL={id:th.id,m:{}};draw()}
    else if(a==="delc"){gConfirm("Bu sohbet silinsin mi? Mesajlar geri getirilemez.","Sohbeti Sil",()=>{delChat(th);cur=null;SEL=null;save();badge();draw();toast("🗑 Sohbet silindi")})}})}
  function delChat(t){t.msgs=[];t.pin=null;t.pinT=0;t.unread=0;t.del=1}
@@ -18323,7 +18223,7 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
   const gApps=()=>{if(!Array.isArray(D.gapps))D.gapps=[];return D.gapps};
   const gAppsPend=()=>gApps().filter(a=>a.st==="p"&&D.th[a.gid]&&gMgr(D.th[a.gid].group)).length;
   const gAppOn=g=>gMgr(g)&&g.open!==false&&(g.join||0)===1;
-  function gAppsTick(){return;
+  function gAppsTick(){
    const A=gApps(),now=Date.now(),STEP=20*60000;let ch=false;
    groups().forEach(t=>{const g=t.group;if(!gAppOn(g)){g.apLast=0;return}
     let n;if(!g.apLast){n=rnd(2,3)}else{const k=Math.floor((now-g.apLast)/STEP);n=Math.min(4,k);if(!n)return}
@@ -18363,7 +18263,6 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
    {num:"30481736",name:"Siro Fanları",em:"🐧",own:["Burak","🎮"],cnt:120,join:0,lv:5,cls:"Oyun-Mobil",intro:"Siro hayranlarının resmi olmayan evi 🐧"},
    {num:"41592847",name:"Dil Öğrenenler",em:"🗣️",own:["Selin","🌷"],cnt:36,join:0,lv:2,cls:"Öğren-Dil",intro:"İngilizce, Almanca, İspanyolca pratik odası."}
   ];
-  G_PUB.length=0;
   const gPubMine=p=>groups().some(t=>String(t.group.num)===p.num);
   function gPubFind(q){q=String(q||"").trim().toLocaleLowerCase("tr");if(!q)return [];return G_PUB.filter(p=>!gPubMine(p)&&(p.name.toLocaleLowerCase("tr").indexOf(q)>=0||p.num.indexOf(q)>=0))}
   function sPub(s){const p=G_PUB.find(x=>x.num===s.num);if(!p)return "";const cap=(GLV.find(x=>x.lv===p.lv)||GLV[0]).cap;
@@ -18399,9 +18298,8 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
   function gDayExp(t,kind,who,amt){const g=t.group,d=gDayObj(g);
    if(kind==="msg"){if(d.msg>=180)return;const a=Math.min(20,180-d.msg);d.msg+=a;if(who==="me")d.mine.msg+=a;gAddExp(t,a)}
    else{const room=Math.max(0,Math.floor(Number(amt)||0));if(room<=0)return;d.gift+=room;d.mine.gift+=room;gAddExp(t,room)}}
-  function gBots(t,text){const g=t.group;if(!t.netId)t.netId=String(window.state.userId)+"_"+t.id;save();
-   const members=g.members.map(m=>m.id==="me"?{id:String(window.state.userId),name:myName(),avatar:"🧑",role:m.role||"member"}:{id:String(m.id),name:m.name,avatar:m.avatar||"🧑",role:m.role||"member"});
-   if(window.__sbNet)__sbNet.gmsg({netId:t.netId,gname:t.name,members},text)}
+  function gBots(t,text){const g=t.group,o=g.members.filter(m=>m.id!=="me");if(!o.length)return;const n=Math.min(o.length,Math.random()<.35?2:1),ch=[];while(ch.length<n){const m=pick(o);if(ch.indexOf(m)<0)ch.push(m)}
+   ch.forEach((m,i)=>setTimeout(()=>{if(!D.th[t.id])return;gPush(t,{k:"th",who:m.name,avatar:m.avatar,text:local(text,m.name,myName())});gDayExp(t,"msg",m.id)},rnd(900,2400)+i*rnd(1400,2800)))}
   function gSend(t,text){const rt=window.__rp?__rp.take("dm:"+t.id):null;gPush(t,rt?{k:"me",text,rt}:{k:"me",text});gDayExp(t,"msg","me");gBots(t,text)}
   function gCreate(name,ids){
    const members=[{id:"me",name:myName(),avatar:null,role:"owner"}];ids.forEach(id=>{const f=D.th[id];if(f)members.push({id:f.id,name:f.name,avatar:f.avatar,role:"member"})});
@@ -18421,6 +18319,7 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
    try{showGiftSendAnimation(gift,q)}catch(e){}
    try{syncUI()}catch(e){}try{saveToLocalStorage()}catch(e){}
    push(t,"me","🎁 "+gift.icon+" "+gift.name+(q>1?" ×"+q:"")+" gönderdi ("+fmtN(cost)+" 🪙)"+(gb?" • +"+fmtN(gb)+" 🪙 kazandın":""));try{sfxOk()}catch(e){}
+   setTimeout(()=>{if(D.th[t.id])push(t,"th",pick(["Teşekkürler "+myName()+"! 🥰","Vay be, ne güzel hediye 😍","Eline sağlık 🎁","Çok naziksin, sağ ol ❤️"]))},rnd(1200,2600));
    return true}
   function meGift(t,gift,q){q=Math.max(1,Number(q)||1);const s=ST(),cost=Number(gift.price||0)*q;
    if(!giftVipOk(gift))return false;
@@ -18440,7 +18339,7 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
    const tm=to?t.group.members.find(m=>String(m.id)===String(to)):null;
    gPush(t,{k:"gift",who:myName(),text:"🎁 "+gift.icon+" "+gift.name+(q>1?" ×"+q:"")+(tm?" → "+mNm(tm):"")+" gönderdi ("+fmtN(cost)+" 🪙)"});if(t.group.giftSnd)sfxOk();
    gDayExp(t,"gift","me",Math.floor(cost/5));
-   const o=tm&&tm.id!=="me"?[tm]:t.group.members.filter(m=>m.id!=="me");try{if(window.__korAdd&&o.length){const ch2=Math.round(Math.max(50,cost*10)/(tm&&tm.id!=="me"?1:o.length));o.forEach(m=>window.__korAdd(String(m.name||"").replace(/\s*·\s*Yetkili$/,""),ch2))}}catch(e){}return true}
+   const o=tm&&tm.id!=="me"?[tm]:t.group.members.filter(m=>m.id!=="me");try{if(window.__korAdd&&o.length){const ch2=Math.round(Math.max(50,cost*10)/(tm&&tm.id!=="me"?1:o.length));o.forEach(m=>window.__korAdd(String(m.name||"").replace(/\s*·\s*Yetkili$/,""),ch2))}}catch(e){}if(o.length)setTimeout(()=>{const m=pick(o);if(D.th[t.id])gPush(t,{k:"th",who:m.name,avatar:m.avatar,text:pick(["Teşekkürler "+myName()+"! 🥰","Vay be, ne güzel hediye 😍","Eline sağlık 🎁"])})},rnd(1200,2600));return true}
   /* Grup hediye paneli: odadaki hediye paneliyle aynı (tüm hediyeler, kategoriler, alıcı, adet) */
   const GGS={sel:null,qty:1,to:"",cat:"all",tid:null};
   function gGiftSheet(t){GGS.tid=t.id;if(!t.group)GGS.to=t.id;else if(!t.group.members.some(m=>String(m.id)===String(GGS.to)))GGS.to="";gGiftPaint()}
@@ -18490,13 +18389,10 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
    const m=document.getElementById("dm-msgs");if(m)m.scrollTop=m.scrollHeight;const i=document.getElementById("dm-in");if(i){i.value=ov;i.focus()}}
   const gEnvNames=t=>t.group.members.filter(m=>m.id!=="me").map(m=>m.name);
   function gSendEnv(t){
-   const ids=t.group.members.filter(m=>m.id!=="me"&&/^\d{6,12}$/.test(String(m.id))).map(m=>String(m.id));
-   if(!ids.length){toast("⚠️ Grupta zarf alacak kimse yok");return}
    window.SeiboEnv.ask({to:t.name},(amt,note)=>{
-    const per=Math.floor(amt/ids.length);window.SeiboEnv.gain(amt-per*ids.length);
-    gPush(t,{k:"me",text:"🧧 Kırmızı zarf",env:{id:window.SeiboEnv.uid(),amt,note,from:myName(),st:1,who:ids.length+" üye"}});
-    if(per<1){window.SeiboEnv.gain(per*ids.length);return}
-    ids.forEach(id=>window.__sbNet.sendOr(id,{type:"env",amt:per,note},()=>window.SeiboEnv.gain(per)))});
+    const env={id:window.SeiboEnv.uid(),amt,note,from:myName(),st:0};
+    gPush(t,{k:"me",text:"🧧 Kırmızı zarf",env});
+    setTimeout(()=>{if(!D.th[t.id]||!window.SeiboEnv.share(env,gEnvNames(t)))return;gPush(t,{k:"sys",text:window.SeiboEnv.summary(env)})},rnd(3500,9000))});
   }
   function gAct(b){
    const a=b.dataset.g,id=b.dataset.id,s=V[V.length-1],t=id?D.th[id]:null;
@@ -18585,7 +18481,7 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
   cur=id&&D.th[id]?id:null;if(cur){D.th[cur].unread=0;save()}badge();draw()}
  window.dmOpen=open;
  window.dmSystem=function(text,txt,go){try{sync();const id="sys_siro";let t=D.th[id];if(!t)t=D.th[id]={id,name:"Siro",avatar:SIRO_IMG,status:"friend",sent:0,unread:0,msgs:[],last:Date.now(),sysOnly:true};t.name="Siro";t.avatar=SIRO_IMG;t.sysOnly=true;push(t,"th",text,go===false?null:{txt:txt||"Kontrol et",go:go||"family"})}catch(e){}};
- window.__dmFriends=function(){try{sync()}catch(e){}return Object.values(D.th).filter(t=>t.status==="friend"&&!t.sysOnly&&!t.group&&String(t.id).indexOf("sys")!==0).map(t=>({id:t.id,name:t.name,avatar:t.emo||t.avatar}))};
+ window.__dmFriends=function(){try{sync()}catch(e){}return Object.values(D.th).filter(t=>t.status==="friend"&&!t.sysOnly&&!t.group&&String(t.id).indexOf("sys")!==0).map(t=>({id:t.id,name:t.name,avatar:t.avatar}))};
  window.dmSend=function(id,text){try{sync()}catch(e){}return send(id,text)};
  window.dmSys=function(id,text){try{sync();const t=D.th[id];if(t)push(t,"sys",text)}catch(e){}};
  window.dmIncoming=function(id,text){try{sync();const t=D.th[id];if(t)push(t,"th",text)}catch(e){}};
@@ -18605,7 +18501,7 @@ function nm(x){const n=String(x.name||"").replace(/\s*·\s*Yetkili$/,"");return 
   document.querySelectorAll(".dm-ov,.rg-ov,.bg-ov").forEach(e=>{e.style.visibility=""});
   setTimeout(()=>{gGiftSheet(t);GGS.to="me";gGiftPaint()},120);return true}catch(e){console.error(e);return false}};
  window.__dmSys=function(o){try{sync();const t=Object.values(D.th).find(x=>!x.group&&x.name===o.name);if(!t)return false;push(t,"sys",o.text);save();return true}catch(e){return false}};
- window.__dmGroupRows=function(){try{sync()}catch(e){}return Object.values(D.th).filter(t=>t.group).map(t=>({id:t.id,netId:t.netId||"",name:String(t.name||"Grup"),avatar:t.avatar||"👥",exp:Number(t.group.exp||0),n:(t.group.members||[]).length,lv:gLv(t.group).lv,mgr:!!gMgr(t.group)}))};
+ window.__dmGroupRows=function(){try{sync()}catch(e){}return Object.values(D.th).filter(t=>t.group).map(t=>({id:t.id,name:String(t.name||"Grup"),avatar:t.avatar||"👥",exp:Number(t.group.exp||0),n:(t.group.members||[]).length,lv:gLv(t.group).lv,mgr:!!gMgr(t.group)}))};
  window.__dmGiftFor=function(o){try{sync();const nm0=String(o&&o.name||"").trim();if(!nm0)return false;
   const t=Object.values(D.th).find(x=>!x.group&&!x.sysOnly&&String(x.id).indexOf("sys")!==0&&String(x.name||"").replace(/\s*·\s*Yetkili$/,"")===nm0);
   if(!t){toast("➕ Hediye göndermek için önce arkadaş ekle; hediye Mesaj bölümünden gönderilir.");return true}
@@ -19335,7 +19231,7 @@ setTimeout(function(){try{const ob=document.getElementById('modal-onboarding');i
 /* Profil sayfası: fotoğrafa dokun -> karakter (tamamı) */
 (function(){let heroOn=false;
 const st=document.createElement('style');st.textContent='.f3-hero .f3-hero-av[data-ch]{font-size:0!important;overflow:hidden!important;box-sizing:border-box!important;padding:0!important;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.22),rgba(255,255,255,0) 62%),#2a0a10!important;border-radius:50%!important;align-items:center!important;justify-content:center!important}.f3-hero .f3-hero-av[data-ch] svg{width:100%!important;height:100%!important;max-width:none!important;display:block}.f3-hero-av{cursor:pointer}';document.head.appendChild(st);
-const mine=av=>{const h=av.closest('.f3-hero');return !!(h&&!h.getAttribute('data-pn')&&h.querySelector('.f3-set'))};
+const mine=av=>!!(av.parentElement&&av.parentElement.querySelector('.f3-set'));
 const pnOf=av=>{const h=av.closest&&av.closest('.f3-hero');return h?h.getAttribute('data-pn'):null};const othOn=new Set();
   function hit(x,y){const l=document.querySelectorAll('.f3-hero-av');for(const a of l){const r=a.getBoundingClientRect();if(r.width>0&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom&&(mine(a)||pnOf(a))){const pg=a.closest('.f2-pg');if(!pg||getComputedStyle(pg).display!=='none')return a;}}return null;}
 function charHtml(av){let L,gr;const pn=av&&!mine(av)?pnOf(av):null;if(pn){const o=window.__charFor(pn);L=o.look;gr=o.girl}else{L=CH().look;gr=isGirl()}return svg(L,gr).replace('viewBox="0 0 200 340"','viewBox="16 0 168 168" preserveAspectRatio="xMidYMid slice"').replace('style="height:100%;max-width:100%"','style="width:100%;height:100%;display:block"');}
@@ -20635,7 +20531,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
   window.__vipOfName=function(n){
     try{var s=window.state||state;if(s&&n&&n===s.username)return Math.min(10,Number(s.vipLevel||0))}catch(e){}
     if(KNOWN.hasOwnProperty(n))return KNOWN[n];
-    return Math.min(10,Number((window.__sbVip||{})[n])||0);
+    var r=hh(n)%100;return r<30?0:r<48?1:r<61?2:r<72?3:r<81?4:r<87?5:r<91?6:r<94?7:r<96?8:r<98?9:10;
   };
   window.__fxTiers=TI;window.__fxPerk=PERK;
   function avH(emoji,photo){return photo?'<img class="fx-pf" alt="" src="'+esc(photo)+'">':(emoji?esc(emoji):"")}
@@ -20753,7 +20649,6 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
     })();
     /* Adında "Yüce" geçen odalar listede gösterilmez */
     ROOMS = ROOMS.filter(function (r) { return !/y[üu]ce/i.test(String(r.name || "")); });
-    ROOMS = [];
     var MINE_NAME = "❤️💛";
 
     var tab = "mine", sub = "son", q = "";
@@ -20846,14 +20741,14 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         if (now >= w.next) w.next = now + 5000 + Math.random() * 35000;
         return w.n;
     }
-    function shown(r) { if (r.id !== "mine") { return lastShown[r.id] = (view.on || minimized) && cur && cur.id === r.id ? onlineCount() : (r.online || 0); }
+    function shown(r) {
         if (r.id === "mine") { var lvm = (view.on || minimized) && cur && cur.mine ? { on: Math.max(1, onlineCount()) } : myRoomLive(); lastShown.mine = lvm.on; return lvm.on; }
         var inR = (view.on || minimized) && cur && cur.id === r.id;
         var n = inR ? onlineCount() : drift(r.id, rcGet(r.id) || (r.online > 0 ? Math.max(4, r.online) : 0));
         lastShown[r.id] = n; return n;
     }
     /* Odaya girince sayı listedekiyle aynı olsun */
-    function fillTo(want) { return;
+    function fillTo(want) {
         if (!cur || !want || passOn()) return;
         var g = 0;
         while (onlineCount() < want && ++g < 2000) {
@@ -20870,7 +20765,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         try { if (cur && cur.id === id && bg && (bg.phase === "lobby" || bg.phase === "play")) return true; } catch (e) {}
         return !!(bingoRooms[id] && bingoRooms[id] > Date.now());
     }
-    function bingoAmbient() { return;
+    function bingoAmbient() {
         var now = Date.now(), k = Object.keys(bingoRooms).filter(function (id) { if (bingoRooms[id] > now) return true; delete bingoRooms[id]; return false; });
         if (k.length < 3 && Math.random() < 0.6) { var pool = ROOMS.slice().sort(function (x, y) { return shown(y) - shown(x); }).slice(0, 30), rm = pool[Math.floor(Math.random() * pool.length)]; if (rm && !rm.pass && rm.id !== "mine" && !(cur && cur.id === rm.id)) bingoRooms[rm.id] = now + (2 + Math.random() * 5) * 60000; }
     }
@@ -20959,7 +20854,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
     }
     function listVisible() { var l = $("rm-list"); return !!(l && l.offsetParent && !(view && view.on)); }
     function liveTick() {
-        var seen = {}; return;
+        var seen = {};
         function step(r) {
             if (!r || !r.g || seen[r.id] || (cur && cur.id === r.id)) return;
             seen[r.id] = 1;
@@ -20983,7 +20878,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
     }
     setInterval(function () { try { liveTick(); } catch (e) { console.error(e); } }, 4000);
     /* aynı anda 1-3 oda zarf atabilir; sıralama yenilenir */
-    function zarfLoop() { return;
+    function zarfLoop() {
         try {
             zarfSpawn(1 + Math.floor(Math.random() * 3));
             if (listVisible()) render();
@@ -21054,7 +20949,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
             if (cost) {
                 try { var fg = giftList().filter(function (x) { return x.id === fee.id; })[0]; if (fg) showGiftSendAnimation(fg, 1); } catch (e) {}
                 try { if (cur.host && cur.host.host && window.__korAdd) window.__korAdd(cur.host.host, Math.max(50, cost * 10)); } catch (e) {}
-                try { s.charm = Number(s.charm || 0) + Math.max(50, cost * 10); var gr0 = gRoom(); gr0.tot += cost; try { if (window.__sbNet && window.__sbNet.roomExp) window.__sbNet.roomExp(cost); } catch (e) {} gr0.log.unshift({ t: Date.now(), n: me().name, e: me().emoji, g: cost }); gr0.log = gr0.log.slice(0, 400); saveG(); } catch (e) {}
+                try { s.charm = Number(s.charm || 0) + Math.max(50, cost * 10); var gr0 = gRoom(); gr0.tot += cost; gr0.log.unshift({ t: Date.now(), n: me().name, e: me().emoji, g: cost }); gr0.log = gr0.log.slice(0, 400); saveG(); } catch (e) {}
             }
             store.fans.push(cur.id); if (store.follow.indexOf(cur.id) < 0) store.follow.push(cur.id);
             save(); paintFollow(); try { syncUI(); } catch (e) {}
@@ -21080,7 +20975,6 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
             if (e.key !== "Enter") return;
             if (!canChat()) { toast("🔒 Genel sohbet kapalı: yalnızca oda sahibi, yardımcı ve adminler yazabilir"); paintInput(); return; }
             var v = this.value.trim(); if (!v) return;
-            if (window.__sbNet) __sbNet.roomSay(cur, v);
             addMsg('<span class="by">' + nmH(me().name) + ':</span> ' + (window.__rp ? __rp.q({ rt: __rp.take("room") }) : "") + window.__vipTxt(vipOfN(me().name), esc(v)));
             this.value = "";
         });
@@ -21391,7 +21285,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         if (window.__famFullProfile) {
             try {
                 var m0 = me(), isMe0 = p.n === m0.name, lv0 = isMe0 ? m0.lv : (p.lv || 6);
-                window.__famFullProfile({ key: p.n, emoji: p.e || p.emoji, photo: isMe0 ? (p.photo || m0.photo) : p.photo, charm: isMe0 ? ((st() || {}).charm || 0) : rcP({ n: p.n, lv: lv0 }).v, isSelf: isMe0, mgr: isStaff(), g: p.g });
+                window.__famFullProfile({ key: p.n, emoji: p.e || p.emoji, photo: isMe0 ? (p.photo || m0.photo) : p.photo, charm: isMe0 ? ((st() || {}).charm || 0) : charmOfP({ n: p.n, lv: lv0 }).v, isSelf: isMe0, mgr: isStaff(), g: p.g });
                 return;
             } catch (e) { console.error(e); }
         }
@@ -21403,7 +21297,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
             if (cfg.helpers.some(function (x) { return x.name === name; })) role = "helper";
             else if (cfg.admins.some(function (x) { return x.name === name; })) role = "admin";
         }
-        var lv = isMe ? m.lv : (p.lv || 6), chv = rcP({ n: name, lv: lv }).v;
+        var lv = isMe ? m.lv : (p.lv || 6), chv = charmOfP({ n: name, lv: lv }).v;
         var vip = window.__vipOfName ? window.__vipOfName(name) : 0;
         if (isMe) vip = Number((st() || {}).vipLevel || 0);
         var fam = isMe ? !!(st() || {}).family : hsh(name) % 2 === 0, uid = isMe ? m.uid : (p.id || "10000000");
@@ -21466,7 +21360,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         var pr = { n: s.me ? m0.name : nm0, e: s.emoji, photo: s.photo, role: role0, g: s.g || "m", lv: s.me ? m0.lv : (s.lv || 6), id: s.me ? m0.uid : String(s.uid || (10000000 + (i * 7919311 + String(nm0).length * 104729) % 89999999)) };
         window.__rmLastP = pr;
         if (window.__famFullProfile) {
-            try { window.__famFullProfile({ key: pr.n, emoji: pr.e, photo: pr.photo, charm: s.me ? ((st() || {}).charm || 0) : rcP({ n: pr.n, lv: pr.lv }).v, isSelf: !!s.me, mgr: isStaff(), g: pr.g }); return; } catch (e) { console.error(e); }
+            try { window.__famFullProfile({ key: pr.n, emoji: pr.e, photo: pr.photo, charm: s.me ? ((st() || {}).charm || 0) : charmOfP({ n: pr.n, lv: pr.lv }).v, isSelf: !!s.me, mgr: isStaff(), g: pr.g }); return; } catch (e) { console.error(e); }
         }
         showProfile(pr);
     }
@@ -21721,7 +21615,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
     function R(k, label, val, sub) { return '<button class="sr" data-k="' + k + '"><span class="l">' + label + (sub ? '<small>' + sub + "</small>" : "") + '</span><span class="v">' + (val == null ? "" : val) + "</span>" + CHEV + "</button>"; }
     function T(k, label, on, desc) { return '<div class="sr tg" data-t="' + k + '"><span class="l">' + label + '</span><i class="sw' + (on ? " on" : "") + '"></i></div>' + (desc ? '<div class="sd">' + desc + "</div>" : ""); }
     function fmtT(t) { var d = new Date(t), p = function (n) { return (n < 10 ? "0" : "") + n; }; return p(d.getDate()) + "." + p(d.getMonth() + 1) + " " + p(d.getHours()) + ":" + p(d.getMinutes()); }
-    var PEOPLE = [];
+    var PEOPLE = [{ name: "Mira", emoji: "👩‍🎤", g: "f" }, { name: "Deniz", emoji: "😎", g: "m" }, { name: "Aras", emoji: "🧑‍🚀", g: "m" }, { name: "Kaan", emoji: "🧔", g: "m" }, { name: "Elif", emoji: "👩", g: "f" }, { name: "Naz", emoji: "💃", g: "f" }, { name: "Tuna", emoji: "🦁", g: "m" }, { name: "Bora", emoji: "🐺", g: "m" }, { name: "Işıl", emoji: "✨", g: "f" }, { name: "Melis", emoji: "🌸", g: "f" }];
     /* Yetki verilebilecek kişiler: oda üyeleri (takip eden / hayran / odaya giren) + odadakiler + tanıdıklar */
     function candList() {
         var out = [], seen = {}, myn = me().name;
@@ -22024,41 +21918,8 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         if (roomOwned()) { var m = me(); var mi = null; try { mi = window.__rmInfo({ id: "mine", mine: true }); } catch (e) {} out.push({ id: "mine", n: (cfg && cfg.name) || MINE_NAME, av: cfg && cfg.cover ? '<img alt="" src="' + cfg.cover + '">' : avHtml(m.photo, m.emoji), v: weekly ? real("mine") : Math.max(real("mine"), mi ? mi.exp : 0), lv: mi ? mi.lv : 1, sub: "Senin odan", me: true }); }
         return out;
     };
-    window.__rmScore = function (id) { var r = null; ROOMS.forEach(function (x) { if (x.id === id) r = x; }); if (!r) return null; var L = window.__rkLive; var base = 180000 + hsh(r.id + "k") * 61 + r.online * 9000, g = gstore[id];
-        if (r.md === 1) { var rx = Math.floor(((window.__sbExp || {})[id] || 0) / 10); return Math.max(rx, g ? Math.floor(g.tot / 10) : 0); }
-        return Math.floor(base * (L ? L.grow(r.id) : 1)) + (g ? Math.floor(g.tot / 10) : 0); };
-    window.__rmOpenRoom = function (id) { if (String(id).indexOf("u_") === 0 && window.__sbRooms) window.__sbRooms.join(id); else openRoom(id); };
-    window.__sbRooms = {
-        seats: function (map, myUid) {
-            var ch = false;
-            for (var i = 0; i < seats.length; i++) {
-                var s = seats[i], r = map[i];
-                if (s && s.me) continue;
-                if (r && r.uid !== myUid) { if (!s || s.name !== r.name || (s.photo || null) !== (r.photo || null) || s.emoji !== (r.emoji || "👤")) { seats[i] = { name: r.name, emoji: r.emoji || "👤", photo: r.photo || null, role: "member", net: 1, g: r.g === "f" ? "f" : "m", uid: r.id || undefined }; ch = true; } }
-                else if (s && s.net) { seats[i] = null; ch = true; }
-            }
-            if (ch) { paintSeats(); refreshCount(); memRefresh(); }
-        },
-        stand: function () { if (mySeat > -1) { seats[mySeat] = null; mySeat = -1; micOn = false; paintMic(); paintSeats(); } },
-        micFail: function () { micOn = false; paintMic(); paintSeats(); },
-        audio: function () { return { mic: micOn && mySeat > -1 && !mutedS[mySeat], seat: mySeat, sound: soundOn }; },
-        state: function () { return cur && (view.on || minimized) ? { id: cur.id, mine: !!cur.mine, name: cur.mine ? ((cfg && cfg.name) || MINE_NAME) : cur.name, tag: cur.mine ? ((cfg && cfg.tag) || "Sohbet") : (cur.host && cur.host.tag) || "Sohbet", locked: !!(cur.mine && cfg.pass), me: me() } : null; },
-        list: function (arr) { var sig = JSON.stringify(arr); if (sig === this._sig) return; this._sig = sig; ROOMS = arr; var l = $("rm-list"); if (l && l.offsetParent && !view.on) render(); },
-        people: function (arr) {
-            var old = {}; present.forEach(function (x) { old[x.name] = 1; });
-            present = arr.filter(function (p) { return p.name !== me().name; }).map(function (p) { if (!old[p.name]) addJoinMsg(p.name, p.emoji, p.vip); return { name: p.name, emoji: p.emoji || "👤", g: p.g === "f" ? "f" : "m", id: p.id || "", photo: p.photo || null, fan: false, crowd: false }; });
-            refreshCount(); memRefresh();
-        },
-        msg: function (name, text) { addMsg('<span class="by">' + nmH(name) + ':</span> ' + esc(text)); },
-        join: function (k) {
-            try {
-                if (cur && (view.on || minimized)) { if (cur.id === k) { if (minimized) restoreRoom(); return; } closeRoom(); }
-                var f = ROOMS.filter(function (x) { return x.id === k; })[0];
-                if (!f) { toast("⚠️ Oda şu an açık değil"); return; }
-                openRoom(k);
-            } catch (e) { console.error(e); }
-        }
-    };
+    window.__rmScore = function (id) { var r = null; ROOMS.forEach(function (x) { if (x.id === id) r = x; }); if (!r) return null; var L = window.__rkLive; var base = 180000 + hsh(r.id + "k") * 61 + r.online * 9000, g = gstore[id]; return Math.floor(base * (L ? L.grow(r.id) : 1)) + (g ? Math.floor(g.tot / 10) : 0); };
+    window.__rmOpenRoom = function (id) { openRoom(id); };
     /* Oda "açık" sayılır: sahibi içerideyse YA DA admin / yardımcılardan biri odayı açmışsa (sahibi odada olmasa bile) */
     function staffLive() {
         var all = (cfg.helpers || []).map(function (x) { return { p: x, r: "Yardımcı" }; }).concat((cfg.admins || []).map(function (x) { return { p: x, r: "Admin" }; }));
@@ -22075,7 +21936,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         try { present.forEach(function (x) { if (x && (x.role === "admin" || x.role === "helper")) add(x.name, x.role === "helper" ? "Yardımcı" : "Admin"); }); } catch (e) {}
         return out;
     }
-    function myRoomLive() { return { on: cur && cur.id === "mine" && (view.on || minimized) ? onlineCount() : 0, by: "" };
+    function myRoomLive() {
         if (cur && cur.id === "mine") return { on: Math.max(1, onlineCount()), by: "" };
         if (cfg.staffOpen === false || cfg.pass) return { on: 0, by: "" };
         var kl = keepLive(); if (kl) return { on: Math.max(1, drift("mine", rcGet("mine") || kl.on)), by: kl.by };
@@ -22086,7 +21947,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         return { on: Math.max(1, drift("mine", rcGet("mine") || Math.max(staff.length, base + hsh(staff[0].n + ":" + slot) % 5 - 2))), by: staff[0].r + " " + staff[0].n };
     }
     window.__rmProfileRooms = function (key, isSelf) {
-        var out = { mine: null, joined: [] }, h = hsh(String(key)); if (!isSelf) return out;
+        var out = { mine: null, joined: [] }, h = hsh(String(key));
         function card(r) { return { id: r.id, name: r.name, tag: r.tag, on: shown(r), av: '<span style="background:linear-gradient(135deg,' + r.g[0] + ',' + r.g[1] + ')">' + esc(r.emoji) + '</span>' }; }
         if (isSelf) {
             if (roomOwned()) { var m = me(); out.mine = { id: "mine", name: (cfg && cfg.name) || MINE_NAME, tag: (cfg && cfg.tag) || "Sohbet", on: myRoomLive().on, by: myRoomLive().by, av: cfg && cfg.cover ? '<img alt="" src="' + cfg.cover + '">' : avHtml(m.photo, m.emoji) }; }
@@ -22098,10 +21959,9 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         return out;
     };
     window.__rmGift = function (r) {
-        var g = gstore[r && r.id], rk = r && (r.id === "mine" ? window.__sbMyKey : r.id), rx = rk && window.__sbExp ? Math.floor((window.__sbExp[rk] || 0) / 10) : 0;
-        if (!g) return { exp: rx, day: 0 };
+        var g = gstore[r && r.id]; if (!g) return { exp: 0, day: 0 };
         var d = 0; g.log.forEach(function (l) { if (l.t >= dayStart()) d += l.g; });
-        return { exp: Math.max(Math.floor(g.tot / 10), rx), day: Math.floor(d / 10) };
+        return { exp: Math.floor(g.tot / 10), day: Math.floor(d / 10) };
     };
     function hsh(s) { var h = 7; s = String(s); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1000003; return h; }
     function fmtN(n) { return Number(n).toLocaleString("tr-TR"); }
@@ -22114,17 +21974,17 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
     /* ---- Üye / Çevrimiçi / Katkı paneli ---- */
     var mem = document.createElement("div"); mem.id = "rm-mem"; document.body.appendChild(mem);
     var memTab = "on", memSub = "g", memQ = "";
-    function mk(p, role) { var h = hsh(p.name); return { n: p.name, e: p.emoji, photo: p.photo || null, role: role, g: p.g || "m", lv: 4 + h % 7, id: p.id ? String(p.id) : String(10000000 + h * 71 % 89999999), act: ["Bugün", "1 gün önce", "2 gün önce", "4 gün önce"][h % 4] }; }
-    function selfP(role) { var m = me(); return { n: m.name, e: m.emoji, photo: m.photo, role: role, g: (st() || {}).gender === "female" ? "f" : "m", lv: m.lv, id: m.uid, act: "Bugün" }; }
+    function mk(p, role) { var h = hsh(p.name); return { n: p.name, e: p.emoji, photo: p.photo || null, role: role, g: p.g || "m", lv: 4 + h % 7, id: String(10000000 + h * 71 % 89999999), act: ["Bugün", "1 gün önce", "2 gün önce", "4 gün önce"][h % 4] }; }
+    function selfP(role) { var m = me(); return { n: m.name, e: m.emoji, photo: m.photo, role: role, g: "m", lv: m.lv, id: m.uid, act: "Bugün" }; }
     function onlineList() {
         var out = [], seen = {}, bl = blockedNames();
         seats.forEach(function (s) {
             if (!s) return;
-            var p = s.me ? selfP(roleOf(s)) : mk({ name: s.name || "Kullanıcı", emoji: s.emoji, photo: s.photo, g: s.g, id: s.uid }, roleOf(s));
+            var p = s.me ? selfP(roleOf(s)) : mk({ name: s.name || "Kullanıcı", emoji: s.emoji }, roleOf(s));
             if (s.me) p.act = "Bugün"; if (seen[p.n]) return; seen[p.n] = 1; out.push(p);
         });
         if (!seen[me().name]) { seen[me().name] = 1; out.push(selfP(roleOf({ me: true }))); }
-        present.forEach(function (x) { if (seen[x.name] || bl.indexOf(x.name) > -1) return; seen[x.name] = 1; out.push(mk({ name: x.name, emoji: x.emoji, g: x.g, photo: x.photo, id: x.id }, "member")); });
+        present.forEach(function (x) { if (seen[x.name] || bl.indexOf(x.name) > -1) return; seen[x.name] = 1; out.push(mk({ name: x.name, emoji: x.emoji, g: x.g }, "member")); });
         return out;
     }
     function memberList() {
@@ -22144,7 +22004,6 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         return '<svg width="30" height="27" viewBox="0 0 24 22"><path d="M2 7l5 4 5-8 5 8 5-4-2 12H4z" fill="' + c + '"/><text x="12" y="17" text-anchor="middle" font-size="9" font-weight="800" fill="#fff" font-family="sans-serif">' + n + "</text></svg>";
     }
     var memP = {};
-    function rcP(o) { var c = window.__sbCharm ? window.__sbCharm(o.n) : null; return c == null ? charmOfP(o) : { v: c }; }
     function charmOfP(p) {
         var v = 0;
         try {
@@ -22299,7 +22158,6 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         try { if (pExp > 0) addExpAndLevelUp(pExp); } catch (e) {}
         var lvBefore = 0; try { lvBefore = window.__rmInfo ? window.__rmInfo(cur).lv : 0; } catch (e) {}
         var gr = gRoom(), before = Math.floor(gr.tot / 10); gr.tot += cost;
-        try { if (window.__sbNet && window.__sbNet.roomExp) window.__sbNet.roomExp(cost); } catch (e) {}
         var delta = Math.floor(gr.tot / 10) - before, m = me();
         gr.log.unshift({ t: Date.now(), n: m.name, e: m.emoji, g: cost }); gr.log = gr.log.slice(0, 400); saveG();
         var fam = 0; if (delta > 0 && s.family && typeof window.famAddAct === "function") fam = window.famAddAct(delta) || 0;
@@ -22648,7 +22506,9 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         mySeat = -1; micOn = false; closedS = []; mutedS = []; closePop();
         if (r.mine) { seats[0] = { me: true, name: m.name, emoji: m.emoji, photo: m.photo }; mySeat = 0; }
         else {
-
+            seats[0] = { host: true, name: r.host.host, emoji: r.host.emoji, photo: null, role: "owner" };
+            seats[2] = { name: "Mira", emoji: "👩‍🎤", photo: null, role: "helper", lv: 12 };
+            seats[3] = { name: "Deniz", emoji: "😎", photo: null, role: "admin", lv: 9 };
         }
         $("rm-title").innerHTML = esc(r.name);
         $("rm-hex").innerHTML = window.__rmHex ? window.__rmHex(Math.min(10, Math.max(1, (window.__rmInfo ? window.__rmInfo(r).lv : lvOf()))), 34) : "";
@@ -22674,7 +22534,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         render();
     }
     /* Kendi odamıza girince: yardımcı / adminler koltuklarda, oda üyeleri odada olsun (oda boş görünmesin) */
-    function seedMyRoom() { return;
+    function seedMyRoom() {
         if (!cur || !cur.mine || cfg.pass || cfg.staffOpen === false) return;
         var staff = (cfg.helpers || []).concat(cfg.admins || []), myn = me().name, used = {};
         used[myn] = 1;
@@ -22894,7 +22754,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
     function closeDlg() { dg.classList.remove("on"); dg.innerHTML = ""; dg.setAttribute("data-k", ""); }
     /* ===== Odadaki (çevrimiçi) kişiler =====
        Davet listesi, mikrofon sırası, piyango, Büyük Kazanan vb. yalnızca GERÇEKTEN odada olan kişileri kullanır. */
-    var SIM_VISITORS = false;   /* false yaparsan odaya kendiliğinden ziyaretçi gelmez (yalnızca "Hayranları topla" ile gelir) */
+    var SIM_VISITORS = true;   /* false yaparsan odaya kendiliğinden ziyaretçi gelmez (yalnızca "Hayranları topla" ile gelir) */
     var present = [], visT = null;
     function blockedNames() { return (cfg.blocked || []).map(function (x) { return x.name; }); }
     function isSeatedName(n) { return seats.some(function (s) { return s && s.name === n; }); }
@@ -22993,7 +22853,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
     function passBring() { if (passOn()) passFriends().forEach(function (f, i) { if (!passLocked(f.name)) passJoin(f, 1500 + i * 1200); }); }
     var passT = [];
     /* Bazı arkadaşlar mesajdan şifre ister */
-    function passAsk() { return;
+    function passAsk() {
         passT.forEach(clearTimeout); passT = [];
         if (!cfg.pass) return;
         var L = passFriends().filter(function (f) { return (cfg.passAsked || []).indexOf(f.name) < 0 && (cfg.passOk || []).indexOf(f.name) < 0; });
@@ -23035,7 +22895,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         return true;
     }
     /* Odaya gelen bot, boş koltuk varsa kısa süre sonra oturur */
-    function botSit(name) { return;
+    function botSit(name) {
         var rid = cur && cur.id;
         setTimeout(function () {
             if (!cur || cur.id !== rid || tools.queue) return;
@@ -23461,7 +23321,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         audience().forEach(function (p) { bwSchedule({ name: p.name, emoji: p.emoji }); });
     }
     function bwOnJoin(p) { if (bw.phase === "lobby") bwSchedule({ name: p.name, emoji: p.emoji }); }
-    function bwSchedule(p) { return;
+    function bwSchedule(p) {
         if (bw.phase !== "lobby" || Math.random() > 0.75) return;
         bwT(function () {
             if (bw.phase !== "lobby" || bw.players.length >= BW_MAX || bwHas(p.name)) return;
@@ -23768,7 +23628,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         var u = drEl.querySelector('[data-d="un"]'), r = drEl.querySelector('[data-d="re"]');
         if (u) u.classList.toggle("dis", !dr.undo.length); if (r) r.classList.toggle("dis", !dr.redo.length);
     }
-    function drSimStart() { return;
+    function drSimStart() {
         var x = dr.W / 2, y = dr.H / 2, a = Math.random() * 6.28, n = 0;
         dr.color = DRC[1 + Math.floor(Math.random() * 8)];
         drSim = setInterval(function () {
@@ -23987,17 +23847,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         else if (k === "go") sendEnv();
     });
     function sendEnv() {
-        var c0 = envCfg, ids0 = window.__sbNet.roomIds();
-        if (!ids0.length) { toast("⚠️ Odada zarf alacak başka kimse yok"); return; }
-        var g0 = envGold(), a0 = Math.floor(c0.amt), per0 = Math.floor(a0 / ids0.length);
-        if (per0 < 1) { toast("⚠️ Tutar kişi sayısına göre çok küçük"); return; }
-        a0 = per0 * ids0.length;
-        if (!window.SeiboEnv.pay(a0)) return;
-        ids0.forEach(function (id) { window.__sbNet.sendOr(id, { type: "env", amt: per0, note: (c0.tab === "m" && c0.msg) || "Odadan kırmızı zarf" }, function () { window.SeiboEnv.gain(per0); }); });
-        closeEnvPage(); try { syncUI(); } catch (e) {}
-        var t0 = "🧧 " + fmtN(a0) + " altınlık kırmızı zarf gönderdi! (kişi başı " + fmtN(per0) + ", Mesajlar'dan aç)";
-        addMsg('<span class="by">' + nmH(me().name) + ":</span> " + esc(t0)); window.__sbNet.roomSay(cur, t0);
-        return;
+        if (env) { toast("Şu an aktif bir kırmızı zarf var"); return; }
         var c = envCfg, msg = c.tab === "m" ? String(c.msg || "").trim() : "";
         if (c.tab === "m" && !msg) { toast("Önce bir ileti yaz"); return; }
         var s = st() || {}, g = envGold();
@@ -24101,7 +23951,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         ["pointerdown", "pointerup", "click", "touchstart", "touchmove", "contextmenu", "wheel"].forEach(function (t) { rain.addEventListener(t, function (e) { if (!e.target.closest || !e.target.closest(".ev")) { e.preventDefault(); e.stopPropagation(); } }, { passive: false }); });
         var hud = document.createElement("div"); hud.className = "hud"; hud.id = "rm-rain-hud"; rain.appendChild(hud); envHud();
         say("🧧 Kırmızı zarf yağıyor! Odadaki herkes topluyor, payına düşen " + fmtN(pool) + " altını kap!");
-        if (false) { var P = people().filter(function (p) { return !p.me; }).slice(0, 5); P.forEach(function (p, i) { setTimeout(function () { if (env) addMsg('<span class="by">' + nmH(p.n) + ":</span> " + window.__vipTxt(vipOfN(p.n), esc(env.msg))); }, 500 + i * 450); }); }
+        if (env.msg) { var P = people().filter(function (p) { return !p.me; }).slice(0, 5); P.forEach(function (p, i) { setTimeout(function () { if (env) addMsg('<span class="by">' + nmH(p.n) + ":</span> " + window.__vipTxt(vipOfN(p.n), esc(env.msg))); }, 500 + i * 450); }); }
         clearInterval(envSpawn);
         envSpawn = setInterval(function () {
             if (!env) { clearInterval(envSpawn); return; }
@@ -24218,7 +24068,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         return true;
     }
     function envSimStop() { clearTimeout(envSimT); envSimT = null; }
-    function envSimStart() { return;
+    function envSimStart() {
         envSimStop();
         (function next(first) {
             envSimT = setTimeout(function () {
@@ -24292,7 +24142,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
     var CN1 = ["Ahmet", "Mehmet", "Ayşe", "Fatma", "Emre", "Burak", "Cem", "Derya", "Ege", "Gökhan", "Hakan", "İrem", "Jale", "Kübra", "Leyla", "Murat", "Nihan", "Okan", "Pınar", "Rana", "Sinan", "Tolga", "Umut", "Yasin", "Zehra", "Buse", "Ceren", "Eren", "Furkan", "Gizem"];
     var CE1 = ["😎", "🙂", "😄", "🥰", "😍", "🤩", "🧑‍🎤", "👩", "🧔", "🦁", "🐺", "🌸", "✨", "🔥", "💃", "🕺", "🎧", "🌹"];
     function crowdStop() { crowdT.forEach(clearTimeout); crowdT = []; }
-    function crowdStart() { return;
+    function crowdStart() {
         crowdStop(); if (!cur) return;
         if (CROWD_DAILY) {
             var d = {}; try { d = JSON.parse(localStorage.getItem(CROWDK) || "{}") || {}; } catch (e) { d = {}; }
@@ -24484,7 +24334,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
     function invitePick(p) {
         pickSeat(p.n, function (t) { invitePerson(p, t); qDlg(); }, qDlg, -1);
     }
-    function qStart() { return;
+    function qStart() {
         clearInterval(qTimer); if (!tools.queue) return;
         qTimer = setInterval(function () {
             if (!view.on || !tools.queue || !cur || queue.length >= 6) return;
@@ -24528,7 +24378,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
             seats[j] = null; scores[j] = 0; say(nm + " koltuktan indi"); paintSeats();
         }
     }
-    function seatStart() { return;
+    function seatStart() {
         seatStop();
         (function next() {
             seatT = setTimeout(function () { try { seatStep(); } catch (e) {} next(); }, env ? 1500 + Math.random() * 2500 : 9000 + Math.random() * 12000);
@@ -24607,7 +24457,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         war.votes[who] = side; war[side === "a" ? "sa" : "sb"]++;
         say("🗳️ " + who + " oyunu " + war[side].n + " tarafına verdi"); paintWar(); return true;
     }
-    function warBots() { return;
+    function warBots() {
         if (war.rule === "people") {
             var V = audience().filter(function (p) { return !(war.votes || {})[p.name]; });
             if (V.length && Math.random() < 0.5) warVote(Math.random() < 0.5 ? "a" : "b", V[Math.floor(Math.random() * V.length)].name);
@@ -24649,7 +24499,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
 
     /* ---- Bingo: katılımcılar sırayla gelir ---- */
     var bgJ = null;
-    function bgJoinStart() { return;
+    function bgJoinStart() {
         clearTimeout(bgJ);
         var max = 50 + Math.floor(Math.random() * 2751);   /* en fazla 2800 kişi */
         (function next() {
@@ -24897,11 +24747,9 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
         function invStop() { invT.forEach(clearTimeout); invT = []; invNext = 0; }
         function emoOf(a) { a = String(a || ""); return a && Array.from(a).length <= 4 ? a : "👤"; }
         /* Davet edilenler odaya sırayla gelir */
-        function realId(x) { var id = String((x && x.k) || "").replace(/^[a-z]:/, ""); return /^\d{6,12}$/.test(id) ? id : null; }
-        function netInv(items) { items.forEach(function (x) { var id = realId(x); if (id && window.__sbNet && window.__sbNet.roomInv) window.__sbNet.roomInv(id); }); }
         function comeIn(items) {
             var room = cur;
-            items.filter(function (x) { return !realId(x); }).forEach(function (x) {
+            items.forEach(function (x) {
                 var now = Date.now(); invNext = Math.max(invNext, now) + 1100 + Math.random() * 1900;
                 invT.push(setTimeout(function () { if (!cur || cur !== room) return; joinPresent({ name: x.n, emoji: emoOf(x.a), g: x.g || "m", fol: Math.random() < 0.85 }, false); }, invNext - now));
             });
@@ -25132,7 +24980,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
                 sheet._sent = (sheet._sent || []).concat(fresh.map(function (x) { return x.k; }));
                 var posted = false;
                 if (invTab === "fam" && cur) posted = !!(window.__famPostRoomInvite && window.__famPostRoomInvite({ id: cur.id, name: cur.name, rid: cur.rid }));
-                if (fresh.length) { netInv(fresh); comeIn(fresh); }
+                if (fresh.length) comeIn(fresh);
                 if (n || posted) {
                     sys("💌 " + (invTab === "fam" ? "Aile üyelerine" : "Arkadaşlara") + " davet gönderildi (" + (n || ls.length) + " kişi)." + (posted ? " Aile sohbetine oda daveti atıldı." : "") + " Sırayla odaya geliyorlar.");
                     toast(posted ? "🏰 Oda daveti aile sohbetine gönderildi" : "💌 " + n + " kişiye davet gönderildi");
@@ -25143,7 +24991,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
             var k = b.getAttribute("data-k"); if (invited[k]) return;
             invited[k] = 1; sys("💌 " + esc(b.getAttribute("data-n")) + " odaya davet edildi."); toast("💌 Davet gönderildi");
             var one = (sheet._list || []).filter(function (x) { return x.k === k; })[0];
-            sheet._sent = (sheet._sent || []).concat([k]); if (one) { netInv([one]); comeIn([one]); }
+            sheet._sent = (sheet._sent || []).concat([k]); if (one) comeIn([one]);
             paintInv();
         });
         function closeSheet() { sheet.classList.remove("on"); sheet.innerHTML = ""; }
@@ -25201,7 +25049,7 @@ body.dark-theme .tt-card,.f3-dark .tt-card{background:#1e293b;border-color:#3341
             chip.onclick = function () { toast("💗 Hayran toplama: " + mmss(gt.until - Date.now()) + " kaldı • " + gt.joined + " hayran katıldı"); };
             function tick() { var l = gt.until - Date.now(); if (l <= 0) { gatherStop("💗 Hayran toplama süresi bitti. Hayranlar odadan ayrıldı."); return; } var b = chip.querySelector("b"); if (b) b.textContent = mmss(l); }
             tick(); gt.tick = setInterval(tick, 1000);
-            function joinSome() { return;
+            function joinSome() {
                 if (gt.joined >= gt.total) { clearInterval(gt.joinT); return; }
                 var bl = blockedNames(), cand = PEOPLE.filter(function (p) { return p.name !== me().name && !isSeatedName(p.name) && !present.some(function (x) { return x.name === p.name; }) && bl.indexOf(p.name) < 0; });
                 if (!cand.length) { clearInterval(gt.joinT); return; }
@@ -25759,7 +25607,6 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
   window.__rgRingHTML=function(id,w){try{return ringSVG(ringById(id),w,"")}catch(e){return ""}};
   window.__rgRingIds=function(){return RINGS.map(function(r){return r.id})};
   window.__rgCurRingId=function(){try{return box().cur}catch(e){return "silver"}};
-  window.__rgPub=function(){try{var c=cp();if(!c)return null;var a=String(c.avatar||"");return{r:box().cur||"silver",n:String(c.name||"").replace(/[<>"'&]/g,"").slice(0,40),a:a&&a.length<=8&&a.indexOf("data:")!==0?a:"",w:Number(c.wish)||0}}catch(e){return null}};
   function ringById(id){for(var i=0;i<RINGS.length;i++)if(RINGS[i].id===id)return RINGS[i];return RINGS[0]}
   function curRing(){return ringById(box().cur)}
   /* ---- 30 farklı model: her birinin şekli ayrı ---- */
@@ -25991,8 +25838,7 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
       '<button class="go" data-rg="divask"'+(c.divDue?" disabled":"")+'>🤝 '+(c.divDue?"Davet gönderildi, yanıt bekleniyor":"Anlaşmalı boşan • ücretsiz")+'</button><p class="h">Siro karşı tarafa boşanma daveti gönderir. Kabul ederse boşanırsınız.</p>'+
       '<button class="go gray" data-rg="sheetclose">Vazgeç</button>');
   }
-  function doDivorce(how,fromNet){
-    if(!fromNet){var c0=cp();if(c0)window.__sbNet.sendOr(c0.id,{type:"divdone"})}
+  function doDivorce(how){
     var c=cp(),s=S();if(!c)return;
     var nm=c.name,bx=box(),ul=usedRings(c);
     if(ul.indexOf("silver")>=0)bx.silverUsed=true;
@@ -26005,7 +25851,7 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
   }
   /* Anlaşmalı boşanma davetinin yanıtı (uygulama kapansa da kayıtta bekler) */
   setInterval(function(){
-    return;
+    var c=cp();if(!c||!c.divDue||Date.now()<c.divDue)return;
     delete c.divDue;
     if(Math.random()<0.8){siro("✅ "+c.name+" boşanma davetini kabul etti.");doDivorce("anlaşmalı")}
     else{save();kill("rg-sheet");siro("❌ "+c.name+" boşanma davetini reddetti. Tekrar davet gönderebilir ya da zorla boşanabilirsin.")}
@@ -26043,31 +25889,21 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
     b.cur=r.id;
     var fr=friendsList(),ex=fr.filter(function(f){return String(f.id)===String(pickSel.id)})[0];
     if(!ex&&Array.isArray(s.friends))s.friends.push({id:pickSel.id,name:pickSel.name,avatar:pickSel.avatar,online:false,symbol:null});
-    var who=pickSel;kill("rg-sheet");pickSel=null;save();
-    window.__sbNet.sendOr(who.id,{type:"ring",ring:r.id},function(){toast("📡 Teklif gönderilemedi")},function(){
-      b.sent=b.sent||{};b.sent[String(who.id)]=r.id;save();toast("💍 "+who.name+" kişisine teklif gönderildi, cevabı bekleniyor")});
+    var who=pickSel,ok=Math.random()<.5;kill("rg-sheet");
+    layer("rg-prop","rg-prop",'<div class="rg-wrap" style="align-items:center;justify-content:center;text-align:center;background:none"><div class="rg-grid"></div><div class="rr">'+ringSVG(r,130)+'</div><h2 id="rg-ph">💍 '+esc(who.name)+'\'a yüzük teklif edildi…</h2><p id="rg-pp">Cevap bekleniyor</p></div>');
+    var pr=document.querySelector("#rg-prop .rg-wrap");if(pr){pr.style.display="flex"}
+    setTimeout(function(){var h=document.getElementById("rg-ph"),p=document.getElementById("rg-pp"),msg=who.name+" kişisi yüzük teklifini "+(ok?"kabul etti":"reddetti");
+      if(h)h.textContent=ok?"💞 "+who.name+" kabul etti!":"💔 "+who.name+" reddetti";if(p)p.textContent=ok?"Artık bir çiftsiniz 🎉":"Bu sefer olmadı…";
+      toast("📢 Sistem: "+msg);try{if(window.dmSystem)window.dmSystem("💍 "+msg,"Tamam","close")}catch(e){}},1500);
+    setTimeout(function(){
+      if(!ok){pickSel=null;save();try{sync()}catch(e){}kill("rg-prop");try{renderCard()}catch(e){}return}
+      var __ex=(s.exCouples&&(s.exCouples[String(who.id)]||s.exCouples["n:"+who.name]))||null,__keep=__ex?Math.max(0,Number(__ex.elapsed)||0):0;
+  if(__ex&&s.exCouples){delete s.exCouples[String(who.id)];delete s.exCouples["n:"+who.name]}
+  s.couple={id:who.id,name:who.name,avatar:who.avatar,since:(__ex&&Number(__ex.since)>0?Number(__ex.since):Date.now()-__keep),used:[r.id],love:520,wish:0,bg:"violet",giftPerm:"all",gifts:[{t:Date.now(),txt:"💍 "+r.n+" takıldı",},],lastLove:""};
+      pickSel=null;save();sync();kill("rg-prop");tab="box";renderCard();openHome();
+    },2900);
   }
-  function marry(who,rid){
-    var s=S(),r=ringById(rid);
-    s.couple={id:who.id,name:who.name,avatar:who.avatar,since:Date.now(),used:[r.id],love:520,wish:0,bg:"violet",giftPerm:"all",gifts:[{t:Date.now(),txt:"💍 "+r.n+" takıldı"}],lastLove:""};
-    save();try{sync()}catch(e){}try{renderCard()}catch(e){}
-  }
-  window.__rgNet={
-    ask:function(who,rid){
-      if(cp())return false;
-      var r=ringById(rid);if(!r)return false;
-      if(!confirm("💍 "+who.name+" sana "+r.n+" ile yüzük teklif ediyor. Kabul ediyor musun?"))return false;
-      marry(who,r.id);return true},
-    res:function(who,ok){
-      var b=box(),rid=b.sent&&b.sent[who.id];if(!rid)return;delete b.sent[who.id];
-      if(ok&&!cp()){b.cur=rid;marry(who,rid);toast("💞 "+who.name+" teklifini kabul etti!")}else{save();toast("💔 "+who.name+" teklifini reddetti")}},
-    div:function(who,kind){
-      var c=cp();if(!c||String(c.id)!==who.id)return;
-      if(kind==="ask"){var y=confirm(who.name+" anlaşmalı boşanmak istiyor. Kabul ediyor musun?");window.__sbNet.sendOr(who.id,{type:"divres",ok:y});if(y)doDivorce("anlaşmalı",1)}
-      else if(kind==="yes"){if(c.divDue)doDivorce("anlaşmalı",1)}
-      else if(kind==="no"){delete c.divDue;save();toast("❌ "+who.name+" boşanmayı reddetti")}
-      else doDivorce("karşı taraf ayrıldı",1)}
-  };
+
 
   /* ---------- Yüzük Mağazası + Sohbetten yüzük takma ---------- */
   var RING_KOR_MIN=3000;
@@ -26179,7 +26015,7 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
     if(a==="otab"){if(OTH){OTH.tab=t.getAttribute("data-t")||"box";drawOth()}return}
     if(a==="oprof"){if(!OTH||!window.__openUserProfile)return;var w=t.getAttribute("data-w"),nm=w==="o"?OTH.owner:OTH.d.name,hh=w==="o"?OTH.ownerAv:OTH.d.pa,tmp=document.createElement("div");tmp.innerHTML=hh;var im=tmp.querySelector("img");window.__openUserProfile({name:nm,emoji:(tmp.textContent||"").trim()||"🧑",photo:im?im.getAttribute("src"):""});return}
     if(a==="home"){e.stopPropagation();var m=document.getElementById("modal-my-profile-preview");openHome();return}
-    if(a==="uprof"){if(!window.__openUserProfile)return;if(t.getAttribute("data-w")==="me"){window.__openUserProfile({isSelf:true})}else if(c){window.__openUserProfile({id:c.id,name:c.name,emoji:c.avatar||"🧑",photo:c.photo||""})}return}
+    if(a==="uprof"){if(!window.__openUserProfile)return;if(t.getAttribute("data-w")==="me"){window.__openUserProfile({isSelf:true})}else if(c){window.__openUserProfile({name:c.name,emoji:c.avatar||"🧑",photo:c.photo||""})}return}
     if(a==="pick"){openPick();return}
     if(a==="pickfor"){var p=null;try{p=inspectedPlayer}catch(x){}if(p){try{closeModal("modal-other-profile")}catch(x){}openPick(p)}return}
     if(a==="close"){kill("rg-more");kill("rg-home");return}
@@ -26210,7 +26046,7 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
     if(a==="divforceok"){if(!c)return;var fee=forceCost(c);
       if(!s.fullAccountUnlocked){if(Number(s.coins||0)<fee){toast("⚠️ Yetersiz altın! "+fee+" 🪙 gerekiyor");return}s.coins=Number(s.coins||0)-fee}else{try{window.__ttlSpend&&window.__ttlSpend(fee)}catch(x){}}
       doDivorce("zorla, "+fee+" 🪙 ödendi");return}
-    if(a==="divask"){if(!c||c.divDue)return;c.divDue=Date.now();window.__sbNet.sendOr(c.id,{type:"divask"});save();kill("rg-sheet");
+    if(a==="divask"){if(!c||c.divDue)return;c.divDue=Date.now()+8000+Math.floor(Math.random()*12000);save();kill("rg-sheet");
       siro("📨 "+c.name+" kişisine senin adına boşanma daveti gönderdim. Yanıtını buradan bildireceğim.");
       try{window.__dmSys({name:c.name,text:"📨 Siro boşanma daveti gönderdi"})}catch(x){}
       toast("📨 Siro boşanma davetini gönderdi");return}
@@ -26256,8 +26092,6 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
   function rgH(x){var h=7;x=String(x);for(var i=0;i<x.length;i++)h=(h*31+x.charCodeAt(i))%1000003;return h}
   var SIMN=["Elif","Mert","Zeynep","Kaan","Defne","Burak","Selin","Emre","Ceren","Onur","Melis","Arda","Naz","Cem","İpek","Yiğit","Deniz","Ece","Tuna","Aslı"],SIME=["🌹","🌸","😎","🦋","🔥","💫","🌙","🐱","🦊","🍀","👑","💎"];
   function simCouple(n){
-    var real=window.__sbRing?window.__sbRing(n):undefined;
-    if(real!==undefined){if(!real)return null;return{name:real.n||"Eş",av:real.a||"💍",wish:Number(real.w)||0,frame:1+rgH("rg:"+n+"|"+real.n)%4,ring:ringById(real.r)}}
     var h=rgH("rg:"+n);if(h%100>=30)return null;
     var rs=RINGS.length>1?RINGS.slice(1):RINGS;
     return {name:SIMN[h%SIMN.length]+(10+(h>>3)%90),av:SIME[(h>>5)%SIME.length],wish:1000+(h*7919)%60000000,frame:1+(h>>7)%4,ring:rs[(h>>2)%rs.length]};
@@ -26294,11 +26128,11 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
     drawOth();
   }
   window.__rgHero=function(h){
-    var c=cp(),b=h.querySelector(".rg-hero-badge"),pn=h.getAttribute("data-pn"),own=!pn&&!!h.querySelector(".f3-set"),d=null;
+    var c=cp(),b=h.querySelector(".rg-hero-badge"),own=!!h.querySelector(".f3-set"),pn=h.getAttribute("data-pn"),d=null;
     if(own){if(c)d={ring:curRing(),wish:c.wish||0,pa:ptAv(c),frame:cxFrame(c),name:c.name,home:1}}
     else if(pn){
       if(c&&pn===c.name)d={ring:curRing(),wish:c.wish||0,pa:myAv(),frame:cxFrame(c),name:myName(),home:1};
-      else if(window.__rkCp&&window.__rkCp[pn]&&!(window.__sbRing&&window.__sbRing(pn)!==undefined)){var rk=window.__rkCp[pn],rh=rgH("rg:"+[pn,rk.name].sort().join("|"));d={ring:ringById(rk.rid),wish:1000+(rh*7919)%60000000,frame:1+(rh>>7)%4,pa:rk.pa,name:rk.name}}
+      else if(window.__rkCp&&window.__rkCp[pn]){var rk=window.__rkCp[pn],rh=rgH("rg:"+[pn,rk.name].sort().join("|"));d={ring:ringById(rk.rid),wish:1000+(rh*7919)%60000000,frame:1+(rh>>7)%4,pa:rk.pa,name:rk.name}}
       else{var sc=simCouple(pn);if(sc)d={ring:sc.ring,wish:sc.wish,pa:avHTML(null,sc.av),frame:sc.frame,name:sc.name}}
     }
     if(!d){if(b)b.remove();return}
@@ -26534,12 +26368,7 @@ body.dark-theme .rg-card .t{color:#fbcfe8}
     try{
       window.__viaUP=true;
       if(o.isSelf){window.__famFullProfile({isSelf:true});window.__profDM=null}
-      else{
-        var show=function(u){window.__famFullProfile({key:o.name,emoji:(u&&u.avatar)||o.emoji||"🧑",photo:(u&&u.photo)||o.photo||"",charm:u?u.charm:3000+hsh(o.name)%60000,vip:u?u.vip:undefined,lv:u&&u.lv?u.lv:undefined})};
-        show(window.__sbUser&&window.__sbUser(o.name,o.id));
-        var mark=window.__profDM={name:o.name};
-        if(window.__sbProfile)window.__sbProfile(o.name,o.id).then(function(u){if(!u||window.__profDM!==mark||!anyPage())return;window.__viaUP=true;try{show(u)}finally{window.__viaUP=false}});
-      }
+      else{window.__famFullProfile({key:o.name,emoji:o.emoji||"🧑",photo:o.photo||"",charm:3000+hsh(o.name)%60000});window.__profDM={name:o.name}}
     }catch(e){console.error(e);window.__viaUP=false;restore();return}
     window.__viaUP=false;
     var pp=document.getElementById("fam2-prof");if(pp)pp.scrollTop=0;
@@ -30842,8 +30671,7 @@ html.nrx-on body>*:not(#nrx),html.nrx-on body>*:not(#nrx) *{animation-play-state
             const w = V.who, sym = V.sym, rel = V.rel;
             close();
             if (!w || bond(w.name) || pend(w.name) || used() >= d.slots || !korOk(w)) return;
-            d.pending.push({ name: w.name, avatar: w.avatar || "🧑", photo: w.photo || "", rel, sym, at: Date.now(), due: 9e15, accept: false });
-            window.__sbNet.bf(w.name, { type: "bf", rel, sym: String(sym) }, () => { d.pending = d.pending.filter(x => x.name !== w.name); save(); toast("📡 Davet gönderilemedi: kişi bulunamadı"); });
+            d.pending.push({ name: w.name, avatar: w.avatar || "🧑", photo: w.photo || "", rel, sym, at: Date.now(), due: Date.now() + 6000 + Math.random() * 7000, accept: Math.random() < 0.8 });
             save(); SND.send();
             toast(`📨 ${w.name} kişisine davet gönderildi, yanıt bekleniyor`);
             siro(`📨 ${w.name} kişisine "${sym}" sembolüyle ${REL[rel][0]} yakın arkadaşlık daveti gönderdim. Yanıt bekleniyor, cevap gelince sana buradan haber vereceğim.`);
@@ -30950,14 +30778,6 @@ html.nrx-on body>*:not(#nrx),html.nrx-on body>*:not(#nrx) *{animation-play-state
         else if (a === "show") { b.show = Number(el.dataset.i); save(); close(); page(V); }
     }
     /* ---------- Davet yanıtları: Siro tekrar mesaj atar ---------- */
-    window.__bfNet = {
-        ask: (who, rel, sym) => {
-            if (!REL[rel]) return false; if (bond(who.name)) return true;
-            if (!confirm(`💞 ${who.name} seninle "${REL[rel][0]}" yakın arkadaş olmak istiyor. Kabul ediyor musun?`)) return false;
-            D().list.push({ name: who.name, avatar: who.avatar, photo: "", rel, sym, since: Date.now(), aff: 0, wall: [sym] }); save(); return true;
-        },
-        res: (who, ok) => { const p = D().pending.find(x => x.name === who.name); if (!p) return; p.accept = !!ok; p.due = Date.now(); resolvePending(); }
-    };
     function resolvePending() {
         const d = D(), now = Date.now(), due = d.pending.filter(p => p.due <= now);
         if (!due.length) return;
@@ -31281,12 +31101,7 @@ html.nrx-on body>*:not(#nrx),html.nrx-on body>*:not(#nrx) *{animation-play-state
   window.sbInspectedMessage = function () {
     var p = window.inspectedPlayer; if (p) sbMessage(p, opAdd, function () { closeModal("modal-other-profile"); });
   };
-  window.sbAddById = async function () {
-    var inp0 = document.getElementById("friend-id-input"), raw = inp0 ? inp0.value.trim() : "", found;
-    if (!raw) return showToast("⚠️ Oyuncu ID gir");
-    if (raw === String(state.userId)) return showToast("⚠️ Bu senin kendi ID'n");
-    try { found = await window.__sbNet.find(raw); } catch (e) { return showToast("📡 Bağlantı yok, tekrar dene"); }
-    if (!found) return showToast("⚠️ Bu ID ile kayıtlı oyuncu bulunamadı");
+  window.sbAddById = function () {
     var i = document.getElementById("friend-id-input"), v = i ? i.value.trim() : "";
     var p = v && buildInspectablePlayer(v);
     if (!p) return addFriendById();
@@ -31294,8 +31109,7 @@ html.nrx-on body>*:not(#nrx),html.nrx-on body>*:not(#nrx) *{animation-play-state
     var old = list("friends").find(function (f) { return [f.id, f.name].some(function (x) { return keys.indexOf(String(x).toLocaleLowerCase("tr")) > -1; }); });
     if (old) return ask(old.name + " zaten ekli. Bu kullanıcı arkadaş listende var.", [], "Tamam");
     if (isBlocked(p)) return showToast("⛔ " + p.name + " engelli. Önce engeli kaldır.");
-    p.name = found.name; p.avatar = found.avatar;
-    askAdd(p.name, function () { addFriendById(); var f = list("friends").find(function (x) { return String(x.id) === raw; }); if (f) { f.name = found.name; f.avatar = found.avatar; } save(); window.__sbNet.req(raw); });
+    askAdd(p.name, function () { addFriendById(); save(); });
   };
 })();
 </script>
@@ -31306,543 +31120,39 @@ html.nrx-on body>*:not(#nrx),html.nrx-on body>*:not(#nrx) *{animation-play-state
 #kiy-field span{position:absolute;bottom:0;transform:translateX(-50%);color:#111}
 #kiy-field small{display:block;font-size:10px;font-weight:800}
 #kiy-owl{font-size:36px}
-#kiy input{padding:12px;border-radius:10px;margin:4px;text-align:center;color:#111;background:#fff}
 #kiy-go{width:100%;padding:22px!important;background:#22c55e;color:#052e16;font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none}
 </style>
 <div id="kiy">
 <button id="kiy-x" style="float:right">✕</button><h2>Kırmızı Işık, Yeşil Işık</h2>
-<p id="kiy-msg" aria-live="polite"></p>
-<div id="kiy-lobby"><input id="kiy-name" maxlength="14" placeholder="Adın"><br><button id="kiy-create">Oda kur</button><br><input id="kiy-code" inputmode="numeric" maxlength="5" placeholder="Oda kodu"><button id="kiy-join">Katıl</button><br><button id="kiy-solo">Tek başına (bilgisayara karşı)</button></div>
-<div id="kiy-play" hidden><p id="kiy-room"></p><div id="kiy-owl">🌙</div><div id="kiy-field"></div>
-<button id="kiy-go">Basılı tut ve koş</button><button id="kiy-start">Başlat</button></div>
+<p id="kiy-msg" aria-live="polite"></p><div id="kiy-owl">🦉</div><div id="kiy-field"></div>
+<button id="kiy-go">Basılı tut ve koş</button><button id="kiy-start">Başlat</button>
+<p style="opacity:.7;font-size:12px">Rakipler bilgisayar tarafından yönetilir.</p>
 </div>
 <script>
 (function(){
-const CFG={apiKey:"AIzaSyBR8q2dO-ZMobENhlfleJa5EUrNUGpp4rc",authDomain:"seiboplay.firebaseapp.com",databaseURL:"https://seiboplay-default-rtdb.europe-west1.firebasedatabase.app",projectId:"seiboplay",appId:"1:681578894026:web:50d81ddd8b1e929c389a33"};
-const $=i=>document.getElementById("kiy"+(i?"-"+i:""));
-const esc=t=>String(t).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
-const say=t=>$("msg").textContent=t;
-let db,uid,offset=0,ref,code,room,solo,me,round=0,sched,hold=0,raf,last,sent=0;
-const load=u=>new Promise((ok,no)=>{const e=document.createElement("script");e.src=u;e.onload=ok;e.onerror=()=>{e.remove();no(new Error("İnternet bağlantısı yok"));};document.head.appendChild(e);});
-window.seiboConnect=async()=>{await connect();return{db,uid};};
-let connecting=null;
-function connect(){
- if(uid)return Promise.resolve();
- if(!connecting)connecting=doConnect().catch(e=>{connecting=null;throw e});
- return connecting;
-}
-async function doConnect(){
- if(uid)return;
- if(!window.firebase)await load("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");
- for(const m of ["auth","database"])if(!firebase[m])await load("https://www.gstatic.com/firebasejs/10.12.2/firebase-"+m+"-compat.js");
- if(!firebase.apps.length)firebase.initializeApp(CFG);
- uid=(await firebase.auth().signInAnonymously()).user.uid;db=firebase.database();
- db.ref(".info/serverTimeOffset").on("value",s=>offset=s.val()||0);
-}
-const now=()=>Date.now()+(solo?0:offset);
-/* Tüm cihazlar aynı başlangıç anından aynı ışık sırasını üretir */
-function plan(seed){let a=seed>>>0;const rnd=()=>(a=(Math.imul(a,1664525)+1013904223)>>>0)/4294967296;const L=[];let t=0,red=false;while(t<65){const d=1.5+rnd()*2.5;L.push({end:t+=d,red});red=!red;}return L;}
-const myName=()=>{const n=$("name").value.trim()||"Oyuncu";try{localStorage.setItem("kiyName",n)}catch(e){}return n;};
-function show(){$("lobby").hidden=true;$("play").hidden=false;draw();cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(tick);}
-function list(){if(solo)return solo;const P=(room&&room.players)||{};return Object.keys(P).map(k=>k===uid&&me?me:P[k].r===round?P[k]:{name:P[k].name,y:0});}
-function draw(){const L=list();$("field").innerHTML=L.map((p,i)=>`<span style="left:${(i+.5)*100/L.length}%;bottom:${Math.min(p.y||0,82)}%">${p.out?"💥":p.win?"🏆":"🏃"}<small>${esc(p.name)}</small></span>`).join("");}
-function fresh(n){return{name:n,y:0,out:false,win:false,r:round};}
-function push(){if(ref&&me)ref.child("players/"+uid).set(me).catch(fail);}
-function fail(e){say("Hata: "+(e.message||e));}
-function tick(t){const d=Math.min(.1,(t-last)/1000);last=t;raf=requestAnimationFrame(tick);
- const el=round?(now()-round)/1000:-99;let red=false,warn=false;
- const host=solo||(room&&(room.host===uid||!(room.players||{})[room.host]));
- const running=round&&el<60&&list().some(p=>!p.out&&!p.win);
- $("start").hidden=!host||(running&&el>-4);$("start").textContent=round?"Yeni tur":"Başlat";
- if(!round)say(host?"Herkes katılınca Başlat’a bas.":"Kurucunun başlatması bekleniyor…");
- else if(el<0)say("Hazır ol… "+Math.ceil(-el));
- else if(running){const i=sched.findIndex(p=>el<p.end),p=sched[i];red=p.red;warn=!red&&p.end-el<.6;
-  say((warn?"⚠️ Baykuş dönüyor…":red?"🔴 Dur!":"🟢 Koş!")+" • "+Math.ceil(60-el)+" sn");
-  if(me&&!me.out&&!me.win&&hold){if(red)me.out=true;else{me.y=+(me.y+d*7).toFixed(2);if(me.y>=82)me.win=true;}if(me.out||me.win||t-sent>200){sent=t;push();}}
-  if(solo)solo.forEach((b,i)=>{if(!i||b.out||b.win)return;if(!red&&!warn){b.y+=d*b.v;if(b.y>=82)b.win=true;}if(red&&b.seen!==p.end){b.seen=p.end;if(Math.random()<.07)b.out=true;}});
- }else{const w=list().filter(p=>p.win).map(p=>p.name);say((me&&me.win?"🏆 Kazandın!":me&&me.out?"💥 Elendin!":"Tur bitti.")+(w.length?" Bitirenler: "+w.join(", "):""));}
- $("owl").textContent=red?"🦉":"🌙";$("").style.background=red?"#4c1218":"#10262b";draw();}
-function begin(start,seed){round=start;sched=plan(seed);hold=0;me=fresh(me?me.name:myName());if(!solo)push();}
-function watch(c){code=c;ref=db.ref("kiy/rooms/"+c);$("room").textContent="Oda kodu: "+c+" — arkadaşlarına söyle";
- ref.child("players/"+uid).onDisconnect().remove();
- ref.on("value",s=>{room=s.val();if(!room)return;if(room.start&&room.start!==round)begin(room.start,room.seed);},fail);show();}
-async function enter(create){try{say("Bağlanıyor…");await connect();me=null;round=0;room=null;
- let c=$("code").value.trim();
- if(create){c=String(10000+Math.floor(Math.random()*90000));if((await db.ref("kiy/rooms/"+c+"/host").get()).exists())return say("Tekrar dene.");}
- else if(!/^\d{5}$/.test(c))return say("5 haneli oda kodunu yaz.");
- const r=db.ref("kiy/rooms/"+c),v=(await r.get()).val();
- if(!create){if(!v||!v.players)return say("Oda bulunamadı.");if(Object.keys(v.players).length>=8&&!v.players[uid])return say("Oda dolu.");}
- if(create)await r.update({host:uid,start:0,seed:0});
- me=fresh(myName());await r.child("players/"+uid).set(me);watch(c);}catch(e){fail(e);}}
-function leave(){cancelAnimationFrame(raf);if(ref){ref.off();ref.child("players/"+uid).remove().catch(()=>{});ref=null;}room=solo=me=null;round=hold=0;$("lobby").hidden=false;$("play").hidden=true;$("").style.background="#10262b";say("Oda kur ya da arkadaşının koduyla katıl.");}
-if($("btn"))$("btn").onclick=()=>{leave();try{$("name").value=localStorage.getItem("kiyName")||""}catch(e){}$("").style.display="block";};
-$("x").onclick=()=>{leave();$("").style.display="none";};
-$("create").onclick=()=>enter(true);$("join").onclick=()=>enter(false);
-$("solo").onclick=()=>{me=fresh(myName());solo=[me].concat(["Zeyno","Kaan","Elif","Defne"].map(n=>({name:n,y:0,v:5+Math.random()*2.5})));round=0;$("room").textContent="Rakipler bilgisayar";show();};
-$("start").onclick=()=>{const start=Date.now()+(solo?0:offset)+3000,seed=Math.floor(Math.random()*1e9);
- if(solo){solo.forEach(b=>{b.y=0;b.out=b.win=false;});round=start;sched=plan(seed);me=solo[0]=fresh(me.name);}else ref.update({host:uid,start,seed}).catch(fail);};
-$("go").onpointerdown=e=>{e.preventDefault();hold=1;};
+const $=i=>document.getElementById("kiy"+i);let on=0,left,red,next,turn,hold=0,last,raf,R=[];
+const say=t=>$("-msg").textContent=t;
+function draw(){$("-field").innerHTML=R.map((r,i)=>`<span style="left:${12+i*19}%;bottom:${Math.min(r.y,82)}%">${r.out?"💥":r.win?"🏆":"🏃"}<small>${r.n}</small></span>`).join("");}
+function end(t){on=0;hold=0;cancelAnimationFrame(raf);const w=R.filter(r=>r.win).map(r=>r.n);say(t+(w.length?" Bitirenler: "+w.join(", "):""));$("-start").textContent="Tekrar oyna";}
+function light(v){red=v;$("-owl").textContent=v?"🦉":"🌙";$("").style.background=v?"#4c1218":"#10262b";}
+function step(t){if(!on)return;const d=Math.min(.1,(t-last)/1000);last=t;left-=d;next-=d;
+ if(next<=0){if(!red&&!turn){turn=1;next=.6;}else{const v=!red;turn=0;light(v);next=1.5+Math.random()*2.5;if(v)R.forEach((r,i)=>{if(i&&!r.out&&!r.win&&Math.random()<.07)r.out=1;});}}
+ say((turn?"⚠️ Baykuş dönüyor…":red?"🔴 Dur!":"🟢 Koş!")+" • "+Math.ceil(left)+" sn");
+ R.forEach((r,i)=>{if(r.out||r.win)return;if(i?!red&&!turn:hold){if(!i&&red){r.out=1;return;}r.y+=d*r.v;if(r.y>=82)r.win=1;}});
+ draw();const me=R[0];
+ if(me.out)return end("💥 Kıpırdadın, elendin!");if(me.win)return end("🏆 Çizgiyi geçtin!");if(left<=0)return end("⏰ Süre doldu!");
+ raf=requestAnimationFrame(step);}
+function reset(){cancelAnimationFrame(raf);on=0;hold=0;light(false);R=["Sen","Zeyno","Kaan","Elif","Defne"].map((n,i)=>({n,y:0,v:i?5+Math.random()*2.5:7}));draw();}
+$("-btn").onclick=()=>{reset();$("").style.display="block";say("Başlat’a bas, yeşilde koş.");};
+$("-x").onclick=()=>{reset();$("").style.display="none";};
+$("-start").onclick=()=>{reset();on=1;left=60;turn=0;next=3;last=performance.now();raf=requestAnimationFrame(step);};
+$("-go").onpointerdown=e=>{e.preventDefault();hold=1;};
 ["pointerup","pointercancel","blur"].forEach(n=>addEventListener(n,()=>hold=0));
-$("go").oncontextmenu=e=>e.preventDefault();
+$("-go").oncontextmenu=e=>e.preventDefault();
 })();
 </script>
 <style>#modal-settings #st-sub{display:none}#modal-settings .st-body.sub>*:not(#st-sub){display:none!important}#modal-settings .st-body.sub>#st-sub{display:block}</style>
 <script>function stSub(v){const b=document.querySelector("#modal-settings .st-body");b.classList.toggle("sub",v);b.scrollTop=0;}
 document.addEventListener("click",e=>{if(e.target.id==="modal-settings"||e.target.closest("#modal-settings .st-x"))stSub(false);},true);</script>
-
-<script id="seibo-online">
-/* ===== SeiboPlay online katmanı (Firebase Realtime Database, "seibo/" altında) ===== */
-(function(){
-"use strict";
-var roomUsers={},seatOff=null,mySeatRef=null,seatIdx=-1,seatMap={},peers={},mic=null,micAsk=false,famRole=null,raidOff=null,byName={},lastGift=null,db,uid,ready,myId,roomKey=null,roomOff=null,famId=null,famOff=null,pres=null;
-var S=function(){return state};
-var me=function(){return{name:String(S().username||"Oyuncu").slice(0,40),avatar:String(S().avatar||"🧑").slice(0,16),g:S().gender==="female"?"f":"m"}};
-var photoC={},lastPh=null,UN={},UO={},presData=null,wasOff=false,metaSig="";
-function fetchPh(k){R("photos/"+k).get().then(function(s){var v=s.val();v=typeof v==="string"&&/^data:image\/jpeg;base64,[\w+\/=]+$/.test(v)&&v.length<40000?v:"";var c=photoC[k];if(c)c.ok=1;if(c&&c.v!==v){c.v=v;if(roomKey){applySeats();pushPeople()}}}).catch(function(){})}
-function photoOf(k){if(!k)return null;var c=photoC[k];if(!c){c=photoC[k]={v:"",t:Date.now()};fetchPh(k)}else if(Date.now()-c.t>120000){c.t=Date.now();fetchPh(k)}return c.v||null}
-var idUid={};
-function friendPhotos(){
-  if(uid&&window.__dmNet&&window.__dmNet.photos)window.__dmNet.photos(photoForId);
-  var fr=S().friends;if(!Array.isArray(fr)||!uid)return;var ch=false;
-  fr.forEach(function(f){
-    var id=String(f.id);if(!/^\d{6,12}$/.test(id))return;
-    var u=idUid[id];
-    if(u===undefined){idUid[id]=null;R("ids/"+id).get().then(function(s){idUid[id]=s.val()||false}).catch(function(){delete idUid[id]});return}
-    if(!u)return;
-    var p=photoOf(u)||"",c=photoC[u];
-    if(c&&c.ok&&(f.photo||"")!==p){f.photo=p;ch=true}
-  });
-  if(ch){try{saveToLocalStorage();syncUI();renderOnlineModal()}catch(e){}}
-}
-function photoForId(id){
-  var u=idUid[id];
-  if(u===undefined){idUid[id]=null;R("ids/"+id).get().then(function(s){idUid[id]=s.val()||false}).catch(function(){delete idUid[id]});return null}
-  if(!u)return null;
-  var p=photoOf(u)||"";return photoC[u]&&photoC[u].ok?p:null;
-}
-function publishPhoto(){
-  var p=S().customPhoto;
-  if(!p||typeof p!=="string"){if(lastPh){lastPh="";R("photos/"+uid).remove().catch(fail)}return}
-  if(p===lastPh)return;lastPh=p;
-  fetch(p).then(function(r){return r.blob()}).then(function(b){return createImageBitmap(b)}).then(function(bm){
-    var c=document.createElement("canvas");c.width=c.height=96;var k=Math.max(96/bm.width,96/bm.height),w=bm.width*k,h=bm.height*k;
-    c.getContext("2d").drawImage(bm,(96-w)/2,(96-h)/2,w,h);return c.toDataURL("image/jpeg",.7)
-  }).then(function(d){return R("photos/"+uid).set(d)}).catch(function(e){lastPh=null;console.warn("foto:",e)});
-}
-window.__sbRing=function(n){var u=UO[n];return u?(u.rg||null):undefined};
-window.__sbCharm=function(n){var u=UN[n];return u?(Number(u.charm)||0):null};
-var R=function(p){return db.ref("seibo/"+p)};
-/* Başka oyuncunun yayınladığı gerçek profil (kendi kaydım hariç) */
-function cleanLook(o){var r={};Object.keys(o||{}).forEach(function(k){var v=String(o[k]);if(/^\w{1,20}$/.test(k)&&/^[\w#-]{0,40}$/.test(v))r[k]=v});return r}
-function findUser(name,id){
-  if(id){for(var k in UO){if(String(UO[k].id)===String(id))return UO[k]}return null}
-  return UO[name]||null;
-}
-function pub(u,photo){return{id:String(u.id||""),avatar:String(u.avatar||"🧑").replace(/[<>"'&]/g,""),charm:Number(u.charm)||0,vip:Math.min(10,Number(u.vip)||0),lv:Number(u.lv)||0,photo:photo||""}}
-window.__sbUser=function(name,id){var u=findUser(name,id);if(!u)return null;var c=photoC[u._k];return pub(u,c&&c.v)};
-window.__sbProfile=function(name,id){
-  if(!db)return Promise.resolve(null);
-  var u=findUser(name,id),key=u?Promise.resolve(u._k):(/^\d{6,12}$/.test(String(id||""))?R("ids/"+id).get().then(function(s){return s.val()}):Promise.resolve(null));
-  return key.then(function(k){
-    if(!k||k===uid)return null;
-    return Promise.all([R("users/"+k).get(),R("photos/"+k).get()]).then(function(a){
-      var v=a[0].val(),p=a[1].val();if(!v)return null;
-      p=typeof p==="string"&&/^data:image\/jpeg;base64,[\w+\/=]+$/.test(p)&&p.length<40000?p:"";
-      return pub(v,p);
-    });
-  }).catch(function(){return null});
-};
-(function(){var old=window.__charFor;if(!old)return;window.__charFor=function(n){var u=findUser(n);if(!u||!u.ch)return old(n);var c=(u.rk&&u.rk.ch)||{};return{look:cleanLook(u.ch.look),girl:!!u.ch.girl,v:Number(c.v)||0,n:Number(c.n)||0}}})();
-var TS=function(){return firebase.database.ServerValue.TIMESTAMP};
-var toast=function(m){try{showToast(m)}catch(e){}};
-var warned=0,tries=0,retry=null;
-function why(e){var c=String((e&&(e.code||"")+" "+(e.message||""))||e);
-  if(/admin-restricted|operation-not-allowed|configuration-not-found/i.test(c))return "Firebase'de Anonim giriş kapalı";
-  if(/permission.denied/i.test(c))return "Firebase veritabanı kuralları izin vermiyor";
-  if(/unauthorized-domain|referer/i.test(c))return "Bu adres Firebase'de yetkili değil";
-  return (e&&(e.code||e.message))||e;}
-function fail(e){console.warn("online:",e);if(!warned++)toast("📡 Online sunucuya bağlanılamadı ("+why(e)+")");}
-/* Bot sürümünden kalan verileri bir kez temizle */
-function cleanOld(){
-  if(localStorage.getItem("seibo_online_v1"))return;
-  ["seibo_room_live_v1","seibo_room_snap_v1","seibo_room_keep_v1","seibo_room_count_v1"].forEach(function(k){localStorage.removeItem(k)});
-  if(Array.isArray(S().friends))S().friends=[];
-  S().rivalFamilies=[];
-  localStorage.removeItem("seiboDM_v1");
-  localStorage.setItem("seibo_online_v1","1");
-  try{saveToLocalStorage()}catch(e){}
-  location.reload();
-}
-function claimId(){
-  function tryId(id,n){
-    return R("ids/"+id).transaction(function(v){return v===null||v===uid?uid:undefined},undefined,false).then(function(r){
-      if(r.committed&&r.snapshot.val()===uid)return id;
-      if(n>8)throw new Error("ID alınamadı");
-      return tryId(String(100000000+Math.floor(Math.random()*900000000)),n+1);
-    },function(e){
-      if(n>3||!/permission.denied/i.test(String(e&&(e.code||e.message))))throw e;
-      return tryId(String(100000000+Math.floor(Math.random()*900000000)),n+1);
-    });
-  }
-  var cur=String(S().userId||"");
-  if(!/^\d{6,12}$/.test(cur)||cur==="247153324")cur=String(100000000+Math.floor(Math.random()*900000000));
-  return tryId(cur,0).then(function(id){myId=id;if(String(S().userId)!==id){S().userId=id;try{saveToLocalStorage();syncUI()}catch(e){}}});
-}
-function connect(){
-  if(ready)return ready;
-  ready=window.seiboConnect().then(function(c){db=c.db;uid=c.uid;return claimId()}).then(start);
-  ready.then(function(){tries=0},function(e){ready=null;fail(e);clearTimeout(retry);retry=setTimeout(connect,Math.min(60000,3000*Math.pow(2,tries++)))});
-  return ready;
-}
-function sendOr(toId,o,bad,good){
-  connect().then(function(){return R("ids/"+toId).get()}).then(function(s){
-    if(!s.exists()||s.val()===uid)throw new Error("alıcı yok");
-    var m=me();o.uid=uid;o.id=myId;o.name=m.name;o.avatar=m.avatar;o.t=TS();
-    return R("inbox/"+s.val()).push(o);
-  }).then(function(){good&&good()},function(e){console.warn(e);bad&&bad()});
-}
-function idOf(name){
-  var f=(S().friends||[]).filter(function(x){return x.name===name&&/^\d{6,12}$/.test(String(x.id))});
-  if(f.length===1)return String(f[0].id);
-  var r=Object.keys(roomUsers).filter(function(k){return k!==uid&&roomUsers[k].name===name});
-  if(r.length===1&&roomUsers[r[0]].id)return String(roomUsers[r[0]].id);
-  var u=byName[name]||[];
-  return u.length===1?u[0]:null; /* aynı isimde iki kişi varsa göndermeyiz */
-}
-function send(toId,o){
-  return connect().then(function(){return R("ids/"+toId).get()}).then(function(s){
-    if(!s.exists()||s.val()===uid)return;
-    var m=me();o.uid=uid;o.id=myId;o.name=m.name;o.avatar=m.avatar;o.t=TS();
-    return R("inbox/"+s.val()).push(o);
-  }).catch(fail);
-}
-var asked={};
-function onInbox(snap){
-  var o=snap.val();if(!o)return;
-  R("ids/"+o.id).get().then(function(s){
-    snap.ref.remove();
-    if(s.val()!==o.uid)return; /* gönderen ID'sinin gerçekten sahibi mi */
-    var who={id:String(o.id),name:String(o.name||"Oyuncu").slice(0,40),avatar:String(o.avatar||"🧑").slice(0,16)};
-    who.name=who.name.replace(/[<>"'&]/g,"");who.avatar=who.avatar.replace(/[<>"'&]/g,"");
-    if((S().blockedUsers||[]).some(function(b){return String(b.id)===who.id}))return;
-    var fr=Array.isArray(S().friends)?S().friends:(S().friends=[]);
-    var has=fr.some(function(f){return String(f.id)===who.id});
-    function add(){if(!fr.some(function(f){return String(f.id)===who.id}))fr.push({id:who.id,name:who.name,avatar:who.avatar,online:true,symbol:null});try{saveToLocalStorage();syncUI();renderOnlineModal()}catch(e){}}
-    if(o.type==="req"){
-      if(has){window.__dmNet.accepted(who);send(who.id,{type:"accept"});return}
-      if(asked[who.id])return;asked[who.id]=1;
-      if(confirm(who.name+" (ID: "+who.id+") seni arkadaş olarak eklemek istiyor. Kabul ediyor musun?")){add();send(who.id,{type:"accept"});toast("🎉 "+who.name+" artık arkadaşın")}
-    }else if(o.type==="accept"){
-      if(has)window.__dmNet.accepted(who);
-    }else if(o.type==="msg"){
-      window.__dmNet.in(who,String(o.text||"").slice(0,2000));
-    }else if(o.type==="env"){
-      var amt=Math.floor(Number(o.amt));
-      if(amt>0&&amt<=1000000){window.__dmNet.env(who,amt,String(o.note||"").slice(0,60));toast("🧧 "+who.name+" sana kırmızı zarf gönderdi")}
-    }else if(o.type==="gift"){
-      var ch=Math.min(1e9,Math.floor(Number(o.charm)));
-      if(ch>0){S().charm=(Number(S().charm)||0)+ch;
-        var g=o.gift;if(g&&g.id){var W=S().giftWall||(S().giftWall={}),k=String(g.id);if(/^[\w-]+$/.test(k)&&k!=="__proto__"){W[k]=W[k]||{name:String(g.name||"Hediye").replace(/[<>"'&]/g,""),icon:String(g.icon||"🎁").replace(/[<>"'&]/g,""),count:0};W[k].count+=Math.max(1,Math.min(1e5,Math.floor(Number(g.q)||1)))}}
-        try{saveToLocalStorage();syncUI()}catch(e){}
-        toast("🎁 "+who.name+" sana hediye gönderdi (+"+ch.toLocaleString("tr-TR")+" cazibe)");}
-    }else if(o.type==="ring"){
-      var ok=window.__rgNet.ask(who,String(o.ring));send(who.id,{type:"ringres",ok:ok});
-    }else if(o.type==="ringres"){window.__rgNet.res(who,!!o.ok);
-    }else if(o.type==="divask"){window.__rgNet.div(who,"ask");
-    }else if(o.type==="divres"){window.__rgNet.div(who,o.ok?"yes":"no");
-    }else if(o.type==="divdone"){window.__rgNet.div(who,"done");
-    }else if(o.type==="bf"){
-      send(who.id,{type:"bfres",ok:window.__bfNet.ask(who,String(o.rel),String(o.sym||"💞").replace(/[<>"'&]/g,"").slice(0,40))});
-    }else if(o.type==="bfres"){window.__bfNet.res(who,!!o.ok);
-    }else if(o.type==="faminv"){
-      var fn=String(o.famName||"aile").replace(/[<>"'&]/g,""),ok2=confirm("🏰 "+who.name+" seni "+fn+" ailesine davet ediyor. Katılmak istiyor musun?")&&window.__sbFam.join(String(o.fam));
-      send(who.id,{type:"faminvres",ok:!!ok2});
-    }else if(o.type==="roominv"){
-      var rk=String(o.room||"");if(!/^[\w-]+$/.test(rk))return;
-      var rn=String(o.roomName||"Oda").replace(/[<>"'&]/g,"");
-      toast("💌 "+who.name+" seni “"+rn+"” odasına davet etti");
-      if(confirm("🎤 "+who.name+" seni “"+rn+"” odasına davet ediyor. Katılmak istiyor musun?"))window.__sbRooms.join(rk);
-    }else if(o.type==="faminvres"){toast(o.ok?"🎉 "+who.name+" aile davetini kabul etti":"❌ "+who.name+" aile davetini kabul etmedi");
-    }else if(o.type==="raidres"){
-      window.__sbFam.raidResult(String(o.famName||"Aile").replace(/[<>"'&]/g,""),String(o.kind),Math.max(0,Math.min(5000,Math.floor(Number(o.amt)||0))));
-    }else if(o.type==="gmsg"&&o.g&&Array.isArray(o.g.members)){
-      var g={netId:String(o.g.netId),gname:String(o.g.gname||"Grup").slice(0,60),members:o.g.members.slice(0,200).map(function(x){return{id:String(x.id),name:String(x.name||"").replace(/[<>"'&]/g,""),avatar:String(x.avatar||"🧑").replace(/[<>"'&]/g,""),role:/^(owner|admin)$/.test(x.role)?x.role:"member"}})};
-      window.__dmNet.group(g,{name:who.name,avatar:who.avatar,text:String(o.text||"").slice(0,2000)});
-    }
-  }).catch(fail);
-}
-function publishMe(){
-  var m=me();publishPhoto();
-  var d={id:myId,name:m.name,avatar:m.avatar,charm:Number(S().charm)||0,vip:Math.min(10,Number(S().vipLevel)||0),vipTot:Number(S().vipSpendAccumulator)||0,rg:(window.__rgPub?window.__rgPub():null)};
-  var x=Object.assign({},d),ch=window.__charMine&&window.__charMine();
-  try{x.lv=Number(getPlayerLevel())||1}catch(e){x.lv=Number(S().level)||1}
-  if(ch)x.ch={look:cleanLook(ch.look),girl:!!ch.girl};
-  try{if(window.__rkMine)x.rk=window.__rkMine()}catch(e){console.warn("sıralama:",e)}
-  /* eski veritabanı kuralları yeni alanları reddederse temel bilgiler yine yayınlansın */
-  R("users/"+uid).set(x).catch(function(){return R("users/"+uid).set(d)}).catch(fail);
-}
-function leaveRoom(){
-  if(roomOff){roomOff();roomOff=null}
-  if(seatOff){seatOff();seatOff=null}
-  dropSeat();seatMap={};roomUsers={};
-  Object.keys(peers).forEach(dropPeer);stopMic();
-  if(pres){pres.onDisconnect().cancel();pres.remove();pres=null}
-  roomKey=null;
-}
-function roomTick(){
-  var st=window.__sbRooms&&window.__sbRooms.state();
-  var key=st?(st.mine?"u_"+uid:st.id):null;
-  if(key===roomKey){
-    if(key&&st.mine){var sg=st.name+"|"+st.tag+"|"+(st.locked?1:0);if(sg!==metaSig){metaSig=sg;R("rooms/"+key+"/meta").set({name:String(st.name).slice(0,60),tag:st.tag,owner:uid,locked:!!st.locked}).catch(fail)}}
-    return;
-  }
-  leaveRoom();if(!key)return;
-  roomKey=key;
-  pres=R("rooms/"+key+"/users/"+uid);
-  pres.onDisconnect().remove();
-  presData={id:myId,name:st.me.name,emoji:String(st.me.emoji||"👤").slice(0,16),g:me().g};
-  pres.set(presData).catch(fail);
-  if(st.mine){metaSig=st.name+"|"+st.tag+"|"+(st.locked?1:0);R("rooms/"+key+"/meta").set({name:String(st.name).slice(0,60),tag:st.tag,owner:uid,locked:!!st.locked}).catch(fail)}
-  var ur=R("rooms/"+key+"/users"),since=Date.now()-1500,cr=R("roomchat/"+key).orderByChild("t").startAt(since);
-  var f1=ur.on("value",function(s){roomUsers=s.val()||{};pushPeople()},fail);
-  var f2=cr.on("child_added",function(s){var m=s.val();if(m&&m.uid!==uid)window.__sbRooms.msg(String(m.name),String(m.text))},fail);
-  var sr=R("rooms/"+key+"/seats"),f3=sr.on("value",function(s){seatMap=s.val()||{};applySeats()},fail);
-  seatOff=function(){sr.off("value",f3)};
-  roomOff=function(){ur.off("value",f1);cr.off("child_added",f2)};
-}
-/* Aynı isimli kullanıcılar (ör. ikisi de "Yeni kullanıcı") birbirini gizlemesin: ismin sonuna ID'den kısa bir ek */
-function nameCnt(){var c={};c[me().name]=1;Object.keys(roomUsers).forEach(function(k){if(k===uid)return;var n=String((roomUsers[k]||{}).name);c[n]=(c[n]||0)+1});return c}
-function dn(k,c){var u=roomUsers[k]||{},n=String(u.name);return c[n]>1?n+" #"+String(u.id||k).slice(-3):n}
-function pushPeople(){
-  var a=[],c=nameCnt();Object.keys(roomUsers).forEach(function(k){if(k===uid)return;var u=roomUsers[k]||{};a.push({name:dn(k,c),emoji:u.emoji,g:u.g==="f"?"f":"m",id:u.id?String(u.id):"",photo:photoOf(k)})});
-  window.__sbRooms.people(a);
-}
-function dropSeat(){
-  if(mySeatRef){mySeatRef.onDisconnect().cancel();mySeatRef.remove().catch(function(){});mySeatRef=null}
-  seatIdx=-1;
-}
-function applySeats(){
-  var map={},c=nameCnt();Object.keys(seatMap).forEach(function(i){var x=seatMap[i],u=x&&roomUsers[x.uid];if(u)map[i]={uid:x.uid,name:dn(x.uid,c),emoji:x.emoji,g:(x.g||u.g)==="f"?"f":"m",id:u.id?String(u.id):"",photo:photoOf(x.uid)}});
-  window.__sbRooms.seats(map,uid);
-}
-function seatTick(){
-  if(!roomKey)return;
-  var a=window.__sbRooms.audio(),want=a.seat;
-  if(want!==seatIdx){
-    dropSeat();
-    if(want>-1){
-      seatIdx=want;var key=roomKey,ref=R("rooms/"+key+"/seats/"+want),m=me();
-      ref.transaction(function(v){return v===null||v.uid===uid||!roomUsers[v.uid]?{uid:uid,name:m.name,emoji:String(S().avatar||"👤").slice(0,16),g:m.g}:undefined},undefined,false).then(function(r){
-        if(roomKey!==key||seatIdx!==want){if(r.committed)ref.remove();return}
-        if(r.committed){mySeatRef=ref;ref.onDisconnect().remove()}
-        else{seatIdx=-1;window.__sbRooms.stand();toast("⚠️ Bu koltuk dolu")}
-      }).catch(fail);
-    }
-  }
-  applySeats();
-  voiceTick(a);
-}
-/* ---- Sesli mikrofon: WebRTC (eşler arası), sinyalleşme Firebase üzerinden ---- */
-var ICE={iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}]};
-function stopMic(){if(mic){mic.getTracks().forEach(function(t){t.stop()});mic=null}}
-function setTracks(){
-  var t=mic?mic.getAudioTracks()[0]:null;
-  Object.keys(peers).forEach(function(k){var p=peers[k],tr=p.pc.getTransceivers()[0];if(tr&&tr.sender.track!==t)tr.sender.replaceTrack(t).catch(function(){})});
-}
-function dropPeer(k){var p=peers[k];if(!p)return;delete peers[k];try{p.pc.close()}catch(e){}p.au.remove()}
-function mkPeer(k,sid){
-  var pc=new RTCPeerConnection(ICE),au=document.createElement("audio");
-  au.autoplay=true;au.setAttribute("playsinline","");au.style.display="none";document.body.appendChild(au);
-  var p=peers[k]={pc:pc,au:au,sid:sid,t:Date.now()};
-  pc.ontrack=function(e){au.srcObject=new MediaStream([e.track]);au.play().catch(function(){})};
-  pc.onconnectionstatechange=function(){if(/failed|closed/.test(pc.connectionState)&&peers[k]===p)dropPeer(k)};
-  return p;
-}
-function gathered(pc){return new Promise(function(ok){
-  if(pc.iceGatheringState==="complete")return ok();
-  var done=function(){ok()};setTimeout(done,2500);
-  pc.addEventListener("icegatheringstatechange",function(){if(pc.iceGatheringState==="complete")done()});
-})}
-function signal(to,p){
-  R("rtc/"+to).push({from:uid,room:roomKey,sid:p.sid,type:p.pc.localDescription.type,sdp:p.pc.localDescription.sdp}).catch(fail);
-}
-function call(k){
-  var p=mkPeer(k,Math.random().toString(36).slice(2));
-  p.pc.addTransceiver("audio",{direction:"sendrecv"});setTracks();
-  p.pc.createOffer().then(function(o){return p.pc.setLocalDescription(o)}).then(function(){return gathered(p.pc)}).then(function(){if(peers[k]===p)signal(k,p)}).catch(function(e){console.warn(e);dropPeer(k)});
-}
-function onSignal(snap){
-  var o=snap.val();snap.ref.remove();
-  if(!o||o.room!==roomKey||!roomUsers[o.from])return;
-  var k=o.from;
-  if(o.type==="offer"){
-    dropPeer(k);var p=mkPeer(k,o.sid),pc=p.pc;
-    pc.setRemoteDescription({type:"offer",sdp:o.sdp}).then(function(){
-      var tr=pc.getTransceivers()[0];tr.direction="sendrecv";
-      return tr.sender.replaceTrack(mic?mic.getAudioTracks()[0]:null);
-    }).then(function(){return pc.createAnswer()}).then(function(a){return pc.setLocalDescription(a)}).then(function(){return gathered(pc)}).then(function(){if(peers[k]===p)signal(k,p)}).catch(function(e){console.warn(e);dropPeer(k)});
-  }else if(o.type==="answer"){
-    var q=peers[k];if(q&&q.sid===o.sid&&q.pc.signalingState==="have-local-offer")q.pc.setRemoteDescription({type:"answer",sdp:o.sdp}).catch(function(e){console.warn(e)});
-  }
-}
-function voiceTick(a){
-  Object.keys(peers).forEach(function(k){var p=peers[k];if(!roomUsers[k]||(p.pc.connectionState!=="connected"&&Date.now()-p.t>25000))dropPeer(k);else p.au.muted=!a.sound});
-  Object.keys(roomUsers).forEach(function(k){if(k!==uid&&uid<k&&!peers[k])call(k)});
-  if(a.mic&&!mic&&!micAsk){
-    micAsk=true;
-    (navigator.mediaDevices?navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}):Promise.reject(new Error("https gerekli"))).then(function(s){
-      micAsk=false;if(!roomKey||!window.__sbRooms.audio().mic){s.getTracks().forEach(function(t){t.stop()});return}
-      mic=s;setTracks();
-    },function(e){micAsk=false;window.__sbRooms.micFail();toast("🎙️ Mikrofon açılamadı: izin ver ve siteyi https ile aç")});
-  }else if(!a.mic&&mic){stopMic();setTracks()}
-}
-/* ---- Aileler arası çalma: baskını kurbanın liderinin cihazı işler ---- */
-function onRaid(snap){
-  var o=snap.val();snap.ref.remove();if(!o)return;
-  var by=String(o.by||"Oyuncu").replace(/[<>"'&]/g,""),res=window.__sbFam.raided(String(o.famName||"Bir").replace(/[<>"'&]/g,""),by);
-  if(!res)return;
-  var f=window.__sbFam.mine();
-  send(String(o.id),{type:"raidres",famName:f?f.name:"Aile",kind:res.kind,amt:res.amt});
-}
-function famTick(){
-  var f=window.__sbFam&&window.__sbFam.mine();
-  var id=f?f.id.replace(/[.#$\[\]\/]/g,"_"):null;
-  if(id!==famId){
-    if(famOff){famOff();famOff=null}
-    if(raidOff){raidOff();raidOff=null}famRole=null;
-    if(famId)R("fammem/"+famId+"/"+uid).remove().catch(function(){});
-    famId=id;
-    if(id){
-      var mr=R("fammem/"+id),cr=R("famchat/"+id).limitToLast(60);
-      var a=mr.on("value",function(s){var v=s.val()||{},L=[];Object.keys(v).forEach(function(k){if(k!==uid)L.push({id:String(v[k].id),name:String(v[k].name).replace(/[<>"'&]/g,""),avatar:String(v[k].avatar||"🧑").replace(/[<>"'&]/g,""),role:/^(leader|coleader|admin)$/.test(v[k].role)?v[k].role:"member"})});window.__sbFam.members(L)},fail);
-      var b=cr.on("child_added",function(s){var m=s.val();if(m&&m.uid!==uid)window.__sbFam.msg(String(m.name),String(m.text),Number(m.t))},fail);
-      famOff=function(){mr.off("value",a);cr.off("child_added",b)};
-    }
-  }
-  if(f&&f.role==="leader"&&!raidOff){
-    var rr=R("famraids/"+id),h=rr.on("child_added",onRaid,fail);raidOff=function(){rr.off("child_added",h)};
-  }else if((!f||f.role!=="leader")&&raidOff){raidOff();raidOff=null}
-  if(f){
-    var m=me();
-    R("fammem/"+id+"/"+uid).set({id:myId,name:m.name,avatar:m.avatar,role:f.role||"member"}).catch(fail);
-    if(f.role==="leader")R("fams/"+id).set({id:f.id,name:f.name,slogan:f.slogan,emblem:f.emblem,level:f.level,activity:f.activity,vault:f.vault,shields:f.shields,owner:uid}).catch(fail);
-  }
-}
-function start(){
-  publishMe();setInterval(publishMe,30000);
-  db.ref(".info/connected").on("value",function(s){
-    if(s.val()!==true){wasOff=true;return}
-    if(!wasOff)return;wasOff=false;publishMe();
-    if(pres&&presData){pres.onDisconnect().remove();pres.set(presData).catch(fail);mySeatRef=null;seatIdx=-1}
-  });
-  R("inbox/"+uid).on("child_added",onInbox,fail);
-  R("rtc/"+uid).remove().then(function(){R("rtc/"+uid).on("child_added",onSignal,fail)});
-  setInterval(seatTick,700);setInterval(friendPhotos,5000);
-  R("users").limitToLast(200).on("value",function(s){
-    var v=s.val()||{},P=[],V={};byName={};UN={};UO={};
-    Object.keys(v).forEach(function(k){var u=v[k];if(k!==uid&&u&&u.name&&u.id)(byName[u.name]=byName[u.name]||[]).push(String(u.id))});
-    Object.keys(v).forEach(function(k){var u=v[k],n=String(u.name||"").replace(/[<>"'&]/g,"");V[n]=u.vip||0;UN[n]=u;if(u.id)UN[n+" #"+String(u.id).slice(-3)]=u;if(k!==uid){u._k=k;UO[n]=u;if(u.id)UO[n+" #"+String(u.id).slice(-3)]=u}if(k!==uid)P.push({key:k,rk:u.rk||{},ch:u.ch?{look:cleanLook(u.ch.look),girl:!!u.ch.girl}:null,get ph(){return photoOf(k)||""},name:n,avatar:String(u.avatar||"🧑").replace(/[<>"'&]/g,""),charm:Number(u.charm)||0,vip:Math.min(10,Number(u.vip)||0),vipTot:Number(u.vipTot)||0})});
-    window.__sbPlayers=P;window.__sbVip=V;
-  },fail);
-  R("rooms").on("value",function(s){
-    var v=s.val()||{},L=[],X={};
-    Object.keys(v).forEach(function(k){
-      var r=v[k]||{},n=r.users?Object.keys(r.users).length:0;
-      X[k]=Number(r.exp)||0;
-      if(!r.meta||!n||r.meta.locked||k==="u_"+uid||!/^[\w-]+$/.test(k))return;
-      L.push({id:k,name:String(r.meta.name||"Oda"),tag:r.meta.tag==="Müzik"?"Müzik":"Sohbet",online:n,emoji:"💬",g:["#4f46e5","#06b6d4"],host:"",md:1});
-    });
-    window.__sbExp=X;window.__sbMyKey="u_"+uid;
-    window.__sbRooms.list(L);
-  },fail);
-  R("fams").limitToLast(300).on("value",function(s){
-    var v=s.val()||{},L=[];
-    Object.keys(v).forEach(function(k){var f=v[k],c=function(x){return String(x||"").replace(/[<>"'&]/g,"")};if(f&&f.name)L.push({id:c(f.id||k),name:c(f.name),slogan:c(f.slogan),emblem:c(f.emblem)||"🏰",level:Math.min(11,Number(f.level)||1),activity:Number(f.activity)||0,vault:Math.max(0,Math.floor(Number(f.vault)||0)),shields:Math.max(0,Math.floor(Number(f.shields)||0))})});
-    window.__sbFam.list(L);
-  },fail);
-  R("moments").orderByChild("t").limitToLast(60).on("value",function(s){window.__sbMom(s.val()||{},uid)},fail);
-  setInterval(roomTick,700);setInterval(famTick,5000);famTick();
-}
-var VMAX=15*1024*1024,CH=512*1024;
-function upVideo(id,blob){
-  if(blob.size>VMAX){toast("⚠️ Video 15 MB'tan büyük: sadece bu telefonda görünecek");return Promise.resolve(0)}
-  toast("⏫ Video yükleniyor…");
-  return new Promise(function(ok,no){var fr=new FileReader();fr.onload=function(){ok(fr.result)};fr.onerror=no;fr.readAsDataURL(blob)}).then(function(u){
-    var parts=[];for(var i=0;i<u.length;i+=CH)parts.push(u.slice(i,i+CH));
-    return parts.reduce(function(p,c,n){return p.then(function(){return R("momvid/"+id+"/"+n).set({uid:uid,d:c})})},Promise.resolve()).then(function(){return parts.length});
-  });
-}
-document.addEventListener("click",function(e){
-  var b=e.target.closest&&e.target.closest("[data-sbvid]");if(!b||b.disabled)return;
-  b.disabled=true;b.textContent="⏳ Yükleniyor…";
-  R("momvid/"+b.dataset.sbvid).get().then(function(s){
-    var v=s.val()||{},u="",n=Number(b.dataset.n);
-    for(var i=0;i<n;i++){if(!v[i])throw new Error("eksik parça");u+=v[i].d}
-    if(!/^data:video\/[\w.+-]+(;codecs=[^;,]+)?;base64,/.test(u))throw new Error("geçersiz video");
-    return fetch(u).then(function(r){return r.blob()});
-  }).then(function(bl){
-    var el=document.createElement("video");el.className="mm-media";el.controls=true;el.playsInline=true;el.src=URL.createObjectURL(bl);b.replaceWith(el);
-  }).catch(function(x){console.warn(x);b.disabled=false;b.textContent="▶ Tekrar dene"});
-},true);
-function shrink(blob){
-  if(!blob)return Promise.resolve("");
-  return createImageBitmap(blob).then(function(b){
-    var k=Math.min(1,720/Math.max(b.width,b.height)),c=document.createElement("canvas");
-    c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext("2d").drawImage(b,0,0,c.width,c.height);
-    return c.toDataURL("image/jpeg",.7);
-  }).catch(function(){return""});
-}
-window.__sbNet={
-  sendOr:sendOr,
-  roomExp:function(c){
-    c=Math.floor(Number(c));if(!roomKey||!(c>0))return;
-    R("rooms/"+roomKey+"/exp").transaction(function(v){return (Number(v)||0)+c},undefined,false).catch(fail);
-  },
-  roomInv:function(toId){
-    var st=window.__sbRooms&&window.__sbRooms.state();
-    if(!roomKey||!st)return;
-    if(st.locked){toast("⚠️ Şifreli odalar online davet alamaz");return}
-    sendOr(String(toId),{type:"roominv",room:roomKey,roomName:String(st.name||"Oda").slice(0,60)},function(){toast("📡 Davet gönderilemedi (kişi çevrimdışı olabilir)")});
-  },
-  roomIds:function(){return Object.keys(roomUsers).filter(function(k){return k!==uid&&roomUsers[k].id}).map(function(k){return String(roomUsers[k].id)})},
-  gift:function(name,v){var id=idOf(name);if(!id||id===myId)return;var g=lastGift&&Date.now()-lastGift.t<1500?lastGift.g:null;
-    setTimeout(function(){if(!g&&lastGift&&Date.now()-lastGift.t<500)g=lastGift.g;send(id,{type:"gift",charm:v,gift:g||null})},60)},
-  bf:function(name,o,bad){var id=idOf(name);if(!id)return setTimeout(bad,0);sendOr(id,o,bad)},
-  raid:function(fid,o){connect().then(function(){o.uid=uid;o.id=myId;o.by=me().name;o.t=TS();return R("famraids/"+String(fid).replace(/[.#$\[\]\/]/g,"_")).push(o)}).catch(fail)},
-  find:function(id){
-    if(!/^\d{6,12}$/.test(id))return Promise.resolve(null);
-    return connect().then(function(){return R("ids/"+id).get()}).then(function(s){
-      if(!s.exists())return null;
-      return R("users/"+s.val()).get().then(function(u){u=u.val()||{};return{name:String(u.name||"Oyuncu").replace(/[<>"'&]/g,""),avatar:String(u.avatar||"🧑").replace(/[<>"'&]/g,"")}});
-    });
-  },
-  req:function(id){send(id,{type:"req"})},
-  dm:function(id,text){send(String(id),{type:"msg",text:text.slice(0,2000)})},
-  gmsg:function(g,text){g.members.forEach(function(m){if(/^\d{6,12}$/.test(m.id)&&m.id!==myId)send(m.id,{type:"gmsg",g:g,text:text.slice(0,2000)})})},
-  roomSay:function(cur,text){if(!roomKey)return;var m=me();R("roomchat/"+roomKey).push({uid:uid,name:m.name,text:String(text).slice(0,500),t:TS()}).catch(fail)},
-  famSay:function(text){if(!famId)return;var m=me();R("famchat/"+famId).push({uid:uid,name:m.name,text:String(text).slice(0,500),t:TS()}).catch(fail)},
-  momPub:function(p,blob,kind){
-    if((p.aud||"all")!=="all")return;
-    var tx=p.tx||"",co=p.co||0,isV=kind==="v"&&blob;
-    connect().then(function(){return Promise.all([shrink(isV?null:blob),isV?upVideo(p.id,blob):0])}).then(function(a){
-      if(!tx&&!a[0]&&!a[1])return;
-      var m=me();return R("moments/"+p.id).set({uid:uid,by:m.name,av:m.avatar,tx:tx.slice(0,2000),img:a[0],vid:a[1],co:co,t:TS()});
-    }).catch(fail);
-  },
-  momLike:function(id,on){connect().then(function(){var r=R("moments/"+id);return r.child("uid").get().then(function(s){if(!s.exists())return;var m=me();return r.child("likes/"+uid).set(on?{n:m.name,a:m.avatar,t:TS()}:null)})}).catch(fail)},
-  momCmt:function(id,tx){connect().then(function(){var r=R("moments/"+id);return r.child("uid").get().then(function(s){if(!s.exists())return;var m=me();return r.child("cmts").push({uid:uid,n:m.name,a:m.avatar,tx:tx.slice(0,500),t:TS()})})}).catch(fail)},
-  momDel:function(id){connect().then(function(){var r=R("moments/"+id);return r.child("uid").get().then(function(s){if(s.val()===uid)return r.remove().then(function(){return R("momvid/"+id).remove()})})}).catch(fail)}
-};
-function boot(){
-  cleanOld();
-  var orig=window.showGiftSendAnimation;
-  if(typeof orig==="function")window.showGiftSendAnimation=function(g,q){if(g&&g.id)lastGift={t:Date.now(),g:{id:String(g.id),name:String(g.name||""),icon:String(g.icon||"🎁"),q:q||1}};return orig.apply(this,arguments)};
-  connect();
-}
-if(document.readyState==="complete")boot();else addEventListener("load",boot);
-addEventListener("online",function(){connect()});
-})();
-
-</script>
 </body>
 </html>
