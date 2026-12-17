@@ -3024,6 +3024,7 @@ window.envCoverAdd=function(i){var a=window.envCoverOwned();if(a.indexOf(i)<0)a.
                 <button onclick="sbAddById()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black active:scale-95 transition">Ekle</button>
             </div>
             <button id="kiy-btn" class="mx-3 mt-3 py-3 rounded-xl bg-emerald-600 text-white text-sm font-black">🚦 Kırmızı Işık, Yeşil Işık oyna</button>
+            <button id="on-btn" class="mx-3 mt-2 py-3 rounded-xl bg-indigo-600 text-white text-sm font-black">🌐 Online Profil, Arkadaş ve Mesaj</button>
             <div id="online-players-list" class="p-4 space-y-2.5 overflow-y-auto no-scrollbar flex-1"></div>
         </div>
     </div>
@@ -31120,39 +31121,134 @@ html.nrx-on body>*:not(#nrx),html.nrx-on body>*:not(#nrx) *{animation-play-state
 #kiy-field span{position:absolute;bottom:0;transform:translateX(-50%);color:#111}
 #kiy-field small{display:block;font-size:10px;font-weight:800}
 #kiy-owl{font-size:36px}
+#kiy input{padding:12px;border-radius:10px;margin:4px;text-align:center;color:#111;background:#fff}
 #kiy-go{width:100%;padding:22px!important;background:#22c55e;color:#052e16;font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none}
 </style>
 <div id="kiy">
 <button id="kiy-x" style="float:right">✕</button><h2>Kırmızı Işık, Yeşil Işık</h2>
-<p id="kiy-msg" aria-live="polite"></p><div id="kiy-owl">🦉</div><div id="kiy-field"></div>
-<button id="kiy-go">Basılı tut ve koş</button><button id="kiy-start">Başlat</button>
-<p style="opacity:.7;font-size:12px">Rakipler bilgisayar tarafından yönetilir.</p>
+<p id="kiy-msg" aria-live="polite"></p>
+<div id="kiy-lobby"><input id="kiy-name" maxlength="14" placeholder="Adın"><br><button id="kiy-create">Oda kur</button><br><input id="kiy-code" inputmode="numeric" maxlength="5" placeholder="Oda kodu"><button id="kiy-join">Katıl</button><br><button id="kiy-solo">Tek başına (bilgisayara karşı)</button></div>
+<div id="kiy-play" hidden><p id="kiy-room"></p><div id="kiy-owl">🌙</div><div id="kiy-field"></div>
+<button id="kiy-go">Basılı tut ve koş</button><button id="kiy-start">Başlat</button></div>
 </div>
 <script>
 (function(){
-const $=i=>document.getElementById("kiy"+i);let on=0,left,red,next,turn,hold=0,last,raf,R=[];
-const say=t=>$("-msg").textContent=t;
-function draw(){$("-field").innerHTML=R.map((r,i)=>`<span style="left:${12+i*19}%;bottom:${Math.min(r.y,82)}%">${r.out?"💥":r.win?"🏆":"🏃"}<small>${r.n}</small></span>`).join("");}
-function end(t){on=0;hold=0;cancelAnimationFrame(raf);const w=R.filter(r=>r.win).map(r=>r.n);say(t+(w.length?" Bitirenler: "+w.join(", "):""));$("-start").textContent="Tekrar oyna";}
-function light(v){red=v;$("-owl").textContent=v?"🦉":"🌙";$("").style.background=v?"#4c1218":"#10262b";}
-function step(t){if(!on)return;const d=Math.min(.1,(t-last)/1000);last=t;left-=d;next-=d;
- if(next<=0){if(!red&&!turn){turn=1;next=.6;}else{const v=!red;turn=0;light(v);next=1.5+Math.random()*2.5;if(v)R.forEach((r,i)=>{if(i&&!r.out&&!r.win&&Math.random()<.07)r.out=1;});}}
- say((turn?"⚠️ Baykuş dönüyor…":red?"🔴 Dur!":"🟢 Koş!")+" • "+Math.ceil(left)+" sn");
- R.forEach((r,i)=>{if(r.out||r.win)return;if(i?!red&&!turn:hold){if(!i&&red){r.out=1;return;}r.y+=d*r.v;if(r.y>=82)r.win=1;}});
- draw();const me=R[0];
- if(me.out)return end("💥 Kıpırdadın, elendin!");if(me.win)return end("🏆 Çizgiyi geçtin!");if(left<=0)return end("⏰ Süre doldu!");
- raf=requestAnimationFrame(step);}
-function reset(){cancelAnimationFrame(raf);on=0;hold=0;light(false);R=["Sen","Zeyno","Kaan","Elif","Defne"].map((n,i)=>({n,y:0,v:i?5+Math.random()*2.5:7}));draw();}
-$("-btn").onclick=()=>{reset();$("").style.display="block";say("Başlat’a bas, yeşilde koş.");};
-$("-x").onclick=()=>{reset();$("").style.display="none";};
-$("-start").onclick=()=>{reset();on=1;left=60;turn=0;next=3;last=performance.now();raf=requestAnimationFrame(step);};
-$("-go").onpointerdown=e=>{e.preventDefault();hold=1;};
+const CFG={apiKey:"AIzaSyBR8q2dO-ZMobENhlfleJa5EUrNUGpp4rc",authDomain:"seiboplay.firebaseapp.com",databaseURL:"https://seiboplay-default-rtdb.europe-west1.firebasedatabase.app",projectId:"seiboplay",appId:"1:681578894026:web:50d81ddd8b1e929c389a33"};
+const $=i=>document.getElementById("kiy"+(i?"-"+i:""));
+const esc=t=>String(t).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+const say=t=>$("msg").textContent=t;
+let db,uid,offset=0,ref,code,room,solo,me,round=0,sched,hold=0,raf,last,sent=0;
+const load=u=>new Promise((ok,no)=>{const e=document.createElement("script");e.src=u;e.onload=ok;e.onerror=()=>{e.remove();no(new Error("İnternet bağlantısı yok"));};document.head.appendChild(e);});
+window.seiboConnect=async()=>{await connect();return{db,uid};};
+async function connect(){
+ if(uid)return;
+ if(!window.firebase)await load("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");
+ for(const m of ["auth","database"])if(!firebase[m])await load("https://www.gstatic.com/firebasejs/10.12.2/firebase-"+m+"-compat.js");
+ if(!firebase.apps.length)firebase.initializeApp(CFG);
+ uid=(await firebase.auth().signInAnonymously()).user.uid;db=firebase.database();
+ db.ref(".info/serverTimeOffset").on("value",s=>offset=s.val()||0);
+}
+const now=()=>Date.now()+(solo?0:offset);
+/* Tüm cihazlar aynı başlangıç anından aynı ışık sırasını üretir */
+function plan(seed){let a=seed>>>0;const rnd=()=>(a=(Math.imul(a,1664525)+1013904223)>>>0)/4294967296;const L=[];let t=0,red=false;while(t<65){const d=1.5+rnd()*2.5;L.push({end:t+=d,red});red=!red;}return L;}
+const myName=()=>{const n=$("name").value.trim()||"Oyuncu";try{localStorage.setItem("kiyName",n)}catch(e){}return n;};
+function show(){$("lobby").hidden=true;$("play").hidden=false;draw();cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(tick);}
+function list(){if(solo)return solo;const P=(room&&room.players)||{};return Object.keys(P).map(k=>k===uid&&me?me:P[k].r===round?P[k]:{name:P[k].name,y:0});}
+function draw(){const L=list();$("field").innerHTML=L.map((p,i)=>`<span style="left:${(i+.5)*100/L.length}%;bottom:${Math.min(p.y||0,82)}%">${p.out?"💥":p.win?"🏆":"🏃"}<small>${esc(p.name)}</small></span>`).join("");}
+function fresh(n){return{name:n,y:0,out:false,win:false,r:round};}
+function push(){if(ref&&me)ref.child("players/"+uid).set(me).catch(fail);}
+function fail(e){say("Hata: "+(e.message||e));}
+function tick(t){const d=Math.min(.1,(t-last)/1000);last=t;raf=requestAnimationFrame(tick);
+ const el=round?(now()-round)/1000:-99;let red=false,warn=false;
+ const host=solo||(room&&(room.host===uid||!(room.players||{})[room.host]));
+ const running=round&&el<60&&list().some(p=>!p.out&&!p.win);
+ $("start").hidden=!host||(running&&el>-4);$("start").textContent=round?"Yeni tur":"Başlat";
+ if(!round)say(host?"Herkes katılınca Başlat’a bas.":"Kurucunun başlatması bekleniyor…");
+ else if(el<0)say("Hazır ol… "+Math.ceil(-el));
+ else if(running){const i=sched.findIndex(p=>el<p.end),p=sched[i];red=p.red;warn=!red&&p.end-el<.6;
+  say((warn?"⚠️ Baykuş dönüyor…":red?"🔴 Dur!":"🟢 Koş!")+" • "+Math.ceil(60-el)+" sn");
+  if(me&&!me.out&&!me.win&&hold){if(red)me.out=true;else{me.y=+(me.y+d*7).toFixed(2);if(me.y>=82)me.win=true;}if(me.out||me.win||t-sent>200){sent=t;push();}}
+  if(solo)solo.forEach((b,i)=>{if(!i||b.out||b.win)return;if(!red&&!warn){b.y+=d*b.v;if(b.y>=82)b.win=true;}if(red&&b.seen!==p.end){b.seen=p.end;if(Math.random()<.07)b.out=true;}});
+ }else{const w=list().filter(p=>p.win).map(p=>p.name);say((me&&me.win?"🏆 Kazandın!":me&&me.out?"💥 Elendin!":"Tur bitti.")+(w.length?" Bitirenler: "+w.join(", "):""));}
+ $("owl").textContent=red?"🦉":"🌙";$("").style.background=red?"#4c1218":"#10262b";draw();}
+function begin(start,seed){round=start;sched=plan(seed);hold=0;me=fresh(me?me.name:myName());if(!solo)push();}
+function watch(c){code=c;ref=db.ref("kiy/rooms/"+c);$("room").textContent="Oda kodu: "+c+" — arkadaşlarına söyle";
+ ref.child("players/"+uid).onDisconnect().remove();
+ ref.on("value",s=>{room=s.val();if(!room)return;if(room.start&&room.start!==round)begin(room.start,room.seed);},fail);show();}
+async function enter(create){try{say("Bağlanıyor…");await connect();me=null;round=0;room=null;
+ let c=$("code").value.trim();
+ if(create){c=String(10000+Math.floor(Math.random()*90000));if((await db.ref("kiy/rooms/"+c+"/host").get()).exists())return say("Tekrar dene.");}
+ else if(!/^\d{5}$/.test(c))return say("5 haneli oda kodunu yaz.");
+ const r=db.ref("kiy/rooms/"+c),v=(await r.get()).val();
+ if(!create){if(!v||!v.players)return say("Oda bulunamadı.");if(Object.keys(v.players).length>=8&&!v.players[uid])return say("Oda dolu.");}
+ if(create)await r.update({host:uid,start:0,seed:0});
+ me=fresh(myName());await r.child("players/"+uid).set(me);watch(c);}catch(e){fail(e);}}
+function leave(){cancelAnimationFrame(raf);if(ref){ref.off();ref.child("players/"+uid).remove().catch(()=>{});ref=null;}room=solo=me=null;round=hold=0;$("lobby").hidden=false;$("play").hidden=true;$("").style.background="#10262b";say("Oda kur ya da arkadaşının koduyla katıl.");}
+$("btn").onclick=()=>{leave();try{$("name").value=localStorage.getItem("kiyName")||""}catch(e){}$("").style.display="block";};
+$("x").onclick=()=>{leave();$("").style.display="none";};
+$("create").onclick=()=>enter(true);$("join").onclick=()=>enter(false);
+$("solo").onclick=()=>{me=fresh(myName());solo=[me].concat(["Zeyno","Kaan","Elif","Defne"].map(n=>({name:n,y:0,v:5+Math.random()*2.5})));round=0;$("room").textContent="Rakipler bilgisayar";show();};
+$("start").onclick=()=>{const start=Date.now()+(solo?0:offset)+3000,seed=Math.floor(Math.random()*1e9);
+ if(solo){solo.forEach(b=>{b.y=0;b.out=b.win=false;});round=start;sched=plan(seed);me=solo[0]=fresh(me.name);}else ref.update({host:uid,start,seed}).catch(fail);};
+$("go").onpointerdown=e=>{e.preventDefault();hold=1;};
 ["pointerup","pointercancel","blur"].forEach(n=>addEventListener(n,()=>hold=0));
-$("-go").oncontextmenu=e=>e.preventDefault();
+$("go").oncontextmenu=e=>e.preventDefault();
 })();
 </script>
 <style>#modal-settings #st-sub{display:none}#modal-settings .st-body.sub>*:not(#st-sub){display:none!important}#modal-settings .st-body.sub>#st-sub{display:block}</style>
 <script>function stSub(v){const b=document.querySelector("#modal-settings .st-body");b.classList.toggle("sub",v);b.scrollTop=0;}
 document.addEventListener("click",e=>{if(e.target.id==="modal-settings"||e.target.closest("#modal-settings .st-x"))stSub(false);},true);</script>
+<style>
+#on{position:fixed;inset:0;z-index:100000;background:#111827;color:#fff;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));display:none}
+#on input{width:100%;padding:12px;border-radius:10px;margin:4px 0;color:#111;background:#fff}
+#on button{border:0;border-radius:10px;padding:10px 14px;margin:4px 4px 4px 0;background:#4f46e5;color:#fff;font-weight:800}
+#on .row{display:flex;justify-content:space-between;align-items:center;background:#1f2937;border-radius:10px;padding:8px 10px;margin:6px 0}
+#on-log{height:52vh;overflow:auto;background:#1f2937;border-radius:12px;padding:8px}
+#on-log p{margin:6px 0;overflow-wrap:anywhere}
+</style>
+<div id="on"><button id="on-x" style="float:right">✕</button><h2>Online</h2><p id="on-msg" aria-live="polite"></p>
+<div id="on-home"><input id="on-name" maxlength="20" placeholder="Adın"><input id="on-bio" maxlength="140" placeholder="Hakkında"><button id="on-save">Profili kaydet</button>
+<p id="on-code"></p><input id="on-find" inputmode="numeric" maxlength="6" placeholder="Arkadaşının kodu"><button id="on-add">İstek gönder</button>
+<h3>İstekler</h3><div id="on-req"></div><h3>Arkadaşlar</h3><div id="on-fr"></div></div>
+<div id="on-chat" hidden><button id="on-back">‹ Geri</button><b id="on-who"></b><div id="on-log"></div><input id="on-text" maxlength="500" placeholder="Mesaj yaz"><button id="on-send">Gönder</button></div></div>
+<script>
+(function(){
+const $=i=>document.getElementById("on"+(i?"-"+i:""));
+const esc=t=>String(t).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+const say=t=>$("msg").textContent=t, fail=e=>say("Hata: "+(e.message||e));
+let db,uid,code,chat,subs=[];
+const listen=(path,fn)=>{const r=db.ref(path);r.on("value",s=>fn(s.val()||{}),fail);subs.push(r);return r;};
+const user=async id=>(await db.ref("users/"+id).get()).val()||{name:"Oyuncu"};
+const pair=o=>"chats/"+(uid<o?uid+"/"+o:o+"/"+uid);
+async function people(ids,box,html){const L=await Promise.all(ids.map(async id=>[id,await user(id)]));$(box).innerHTML=L.map(([id,u])=>`<div class="row"><span><b>${esc(u.name)}</b><br><small>${esc(u.bio||"")}</small></span><span>${html(id)}</span></div>`).join("")||"<small>Henüz yok</small>";}
+async function open(){
+ $("").style.display="block";say("Bağlanıyor…");
+ try{({db,uid}=await window.seiboConnect());
+  const me=(await db.ref("users/"+uid).get()).val()||{};
+  code=me.code;
+  for(let i=0;!code&&i<5;i++){const c=String(100000+Math.floor(Math.random()*900000));if(!(await db.ref("codes/"+c).get()).exists()){await db.ref("codes/"+c).set(uid);code=c;await db.ref("users/"+uid).set({name:"Oyuncu",bio:"",code});}}
+  $("name").value=me.name||"";$("bio").value=me.bio||"";$("code").textContent="Arkadaşlık kodun: "+code;
+  stop();
+  listen("requests/"+uid,v=>people(Object.keys(v),"req",id=>`<button data-yes="${id}">Kabul</button><button data-no="${id}">Sil</button>`).catch(fail));
+  listen("friends/"+uid,v=>people(Object.keys(v),"fr",id=>`<button data-chat="${id}">Mesaj</button>`).catch(fail));
+  say("");
+ }catch(e){fail(e);}}
+function stop(){subs.forEach(r=>r.off());subs=[];}
+function home(){if(chat){db.ref(pair(chat)).off();chat=null;}$("chat").hidden=true;$("home").hidden=false;}
+async function talk(o){chat=o;$("home").hidden=true;$("chat").hidden=false;$("log").innerHTML="";$("who").textContent=(await user(o)).name;
+ db.ref(pair(o)).limitToLast(100).on("value",s=>{const v=s.val()||{};$("log").innerHTML=Object.values(v).map(m=>`<p style="text-align:${m.from===uid?"right":"left"}">${esc(m.text)}</p>`).join("");$("log").scrollTop=1e9;},fail);}
+const act=fn=>async()=>{try{await fn();}catch(e){fail(e);}};
+document.getElementById("on-btn").onclick=open;
+$("x").onclick=()=>{if(db){home();stop();}$("").style.display="none";};
+$("back").onclick=home;
+$("save").onclick=act(async()=>{await db.ref("users/"+uid).set({name:$("name").value.trim()||"Oyuncu",bio:$("bio").value.trim(),code});say("Profil kaydedildi.");});
+$("add").onclick=act(async()=>{const id=(await db.ref("codes/"+($("find").value.trim()||"0")).get()).val();if(!id)return say("Kod bulunamadı.");if(id===uid)return say("Bu senin kodun.");await db.ref("requests/"+id+"/"+uid).set(true);say("İstek gönderildi.");});
+$("").addEventListener("click",async e=>{const d=e.target.dataset;try{
+ if(d.yes)await db.ref().update({["friends/"+uid+"/"+d.yes]:true,["friends/"+d.yes+"/"+uid]:true,["requests/"+uid+"/"+d.yes]:null});
+ if(d.no)await db.ref("requests/"+uid+"/"+d.no).remove();
+ if(d.chat)await talk(d.chat);}catch(x){fail(x);}});
+$("send").onclick=act(async()=>{const text=$("text").value.trim();if(!text||!chat)return;$("text").value="";await db.ref(pair(chat)).push({from:uid,text,t:Date.now()});});
+})();
+</script>
 </body>
 </html>
