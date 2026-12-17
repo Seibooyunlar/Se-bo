@@ -17132,6 +17132,7 @@ window.addEventListener("load", bootSeiboPlayApp, { once: true });
     };
     function opBlock(m) {
         const ps = opPosts(m), last = ps[0];
+        if (!last) return "";
         const ic = last.img ? `<img src="${last.img}" alt="">` : "💬";
         const txt = last.tx ? esc(last.tx.slice(0, 44)) : "📷 Fotoğraf";
         return `<div class="f3-h f3-tap" data-a="opOpen" data-id="${esc(m.id)}"><b>Paylaşımlar <span>${ps.length}</span></b><i>›</i></div>
@@ -31252,7 +31253,13 @@ const say=t=>$("msg").textContent=t;
 let db,uid,offset=0,ref,code,room,solo,me,round=0,sched,hold=0,raf,last,sent=0;
 const load=u=>new Promise((ok,no)=>{const e=document.createElement("script");e.src=u;e.onload=ok;e.onerror=()=>{e.remove();no(new Error("İnternet bağlantısı yok"));};document.head.appendChild(e);});
 window.seiboConnect=async()=>{await connect();return{db,uid};};
-async function connect(){
+let connecting=null;
+function connect(){
+ if(uid)return Promise.resolve();
+ if(!connecting)connecting=doConnect().catch(e=>{connecting=null;throw e});
+ return connecting;
+}
+async function doConnect(){
  if(uid)return;
  if(!window.firebase)await load("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");
  for(const m of ["auth","database"])if(!firebase[m])await load("https://www.gstatic.com/firebasejs/10.12.2/firebase-"+m+"-compat.js");
@@ -31321,8 +31328,13 @@ var me=function(){return{name:String(S().username||"Oyuncu").slice(0,40),avatar:
 var R=function(p){return db.ref("seibo/"+p)};
 var TS=function(){return firebase.database.ServerValue.TIMESTAMP};
 var toast=function(m){try{showToast(m)}catch(e){}};
-var warned=0;
-function fail(e){console.warn("online:",e);if(!warned++)toast("📡 Online sunucuya bağlanılamadı ("+(e&&(e.code||e.message)||e)+")");}
+var warned=0,tries=0,retry=null;
+function why(e){var c=String((e&&(e.code||"")+" "+(e.message||""))||e);
+  if(/admin-restricted|operation-not-allowed|configuration-not-found/i.test(c))return "Firebase'de Anonim giriş kapalı";
+  if(/permission.denied/i.test(c))return "Firebase veritabanı kuralları izin vermiyor";
+  if(/unauthorized-domain|referer/i.test(c))return "Bu adres Firebase'de yetkili değil";
+  return (e&&(e.code||e.message))||e;}
+function fail(e){console.warn("online:",e);if(!warned++)toast("📡 Online sunucuya bağlanılamadı ("+why(e)+")");}
 /* Bot sürümünden kalan verileri bir kez temizle */
 function cleanOld(){
   if(localStorage.getItem("seibo_online_v1"))return;
@@ -31349,7 +31361,7 @@ function claimId(){
 function connect(){
   if(ready)return ready;
   ready=window.seiboConnect().then(function(c){db=c.db;uid=c.uid;return claimId()}).then(start);
-  ready.catch(function(e){ready=null;fail(e)});
+  ready.then(function(){tries=0},function(e){ready=null;fail(e);clearTimeout(retry);retry=setTimeout(connect,Math.min(60000,3000*Math.pow(2,tries++)))});
   return ready;
 }
 function sendOr(toId,o,bad,good){
